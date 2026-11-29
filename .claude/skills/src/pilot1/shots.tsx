@@ -123,7 +123,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
       <Stage look={xrayLook} dur={dur} cam={cam([0.0, 0.3, 4.6], [0.0, 0.0, 0], 40, [0.05, 0.3, 4.1], [0.05, 0.05, 0])}>
         <Backdrop c={XRAY_BG} />
         <BimetalNow dur={dur} />
-        <pointLight position={[0.8, -0.9, -0.8]} color="#ff3a18" intensity={6} distance={4} />
+        <pointLight position={[0.2, -0.8, -0.6]} color="#ff3a18" intensity={7} distance={4} />
       </Stage>
       <ProgressCards total={3} flips={[-1, S(dur) - 0.5]} active={1} y={CARDS.y} w={CARDS.w} />
     </>,
@@ -194,8 +194,10 @@ const BimetalNow: React.FC<{ dur: number }> = ({ dur }) => {
   const t = useT();
   const S = dur / 30;
   return (
-    <group position={[-0.62, -0.42, 0]} rotation={[0.35, -0.2, 0.4]} scale={0.78}>
-      <Bimetal bend={ease(ramp(t, 0.6, S * 0.55))} />
+    <group rotation={[0.4, -0.3, 0.3]} scale={0.72}>
+      <group position={[-0.75, 0.35, 0]}>
+        <Bimetal bend={ease(ramp(t, 0.6, S * 0.55))} />
+      </group>
     </group>
   );
 };
