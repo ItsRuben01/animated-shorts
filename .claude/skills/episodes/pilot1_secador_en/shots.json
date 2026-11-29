@@ -1,0 +1,17 @@
+[
+  {"id": 1, "piece": 1, "voice": "am_michael", "gap": 0.08, "emotion": "intrigued", "text": "You point a burning-hot wire at your head.", "sayTts": "[mischievously] You point a burning-hot wire... at your head."},
+  {"id": 2, "piece": 1, "voice": "am_michael", "gap": 0.3, "emotion": "amazed", "text": "And it pulls as much as a kettle: 2,000 watts.", "say": "And it pulls as much as a kettle: two thousand watts.", "sayTts": "[amazed] And it pulls as much as a kettle... two thousand watts!"},
+  {"id": 3, "piece": 2, "voice": "am_michael", "gap": 0.08, "emotion": "playful", "text": "How it heats, why it doesn't burn, and the fault that kills it.", "sayTts": "[playfully] How it heats, why it doesn't burn... and the fault that kills it."},
+  {"id": 4, "piece": 3, "voice": "am_michael", "gap": 0.08, "emotion": "curious", "text": "At the back, a fan sucks in cold air.", "sayTts": "[curious] At the back, a fan sucks in cold air."},
+  {"id": 5, "piece": 3, "voice": "am_michael", "gap": 0.08, "emotion": "dramatic", "text": "Then pushes it through a nickel-chrome wire wound on mica.", "sayTts": "[dramatic] Then pushes it through a nickel-chrome wire... wound on mica."},
+  {"id": 6, "piece": 3, "voice": "am_michael", "gap": 0.08, "emotion": "amazed", "text": "Current heats the wire, and the air comes out around 60 degrees.", "say": "Current heats the wire, and the air comes out around sixty degrees.", "sayTts": "[amazed] Current heats the wire... and the air comes out around sixty degrees!"},
+  {"id": 7, "piece": 4, "voice": "am_michael", "gap": 0.08, "emotion": "amazed", "text": "But that's not the wild part.", "sayTts": "[amazed] But that's not the wild part."},
+  {"id": 8, "piece": 5, "voice": "am_michael", "gap": 0.08, "emotion": "whispers", "text": "If the air stops, that wire turns red-hot.", "sayTts": "[whispers] If the air stops... that wire turns red-hot."},
+  {"id": 9, "piece": 5, "voice": "am_michael", "gap": 0.08, "emotion": "dramatic", "text": "So there's a strip of two metals: heat bends it and it cuts the power.", "sayTts": "[dramatic] So there's a strip of two metals: heat bends it... and it cuts the power!"},
+  {"id": 10, "piece": 6, "voice": "am_michael", "gap": 0.08, "emotion": "amazed", "text": "And here's the trick.", "sayTts": "[amazed] And here's the trick."},
+  {"id": 11, "piece": 7, "voice": "am_michael", "gap": 0.08, "emotion": "curious", "text": "Check the back grille. Fluff?", "sayTts": "[curious] Check the back grille. Fluff?"},
+  {"id": 12, "piece": 7, "voice": "am_michael", "gap": 0.08, "emotion": "dramatic", "text": "Less air gets in, it overheats, and the cut-off trips. It's one of the most common failures.", "sayTts": "[dramatic] Less air gets in, it overheats... and the cut-off trips. It's one of the most common failures."},
+  {"id": 13, "piece": 8, "voice": "am_michael", "gap": 0.08, "emotion": "warmly", "text": "Brush it clean with an old toothbrush.", "sayTts": "[warmly] Brush it clean with an old toothbrush."},
+  {"id": 14, "piece": 8, "voice": "am_michael", "gap": 0.08, "emotion": "excited", "text": "Comment «DRYER» and I'll DM you the step-by-step clean.", "sayTts": "[excited] Comment «DRYER» and I'll DM you the step-by-step clean!", "cta": {"keyword": "DRYER", "reply": "Here's how to clean your dryer!", "mode": "both"}},
+  {"id": 15, "piece": 8, "voice": "am_michael", "gap": 0.08, "emotion": "warmly", "text": "And follow to see inside the things in your hand.", "sayTts": "[warmly] And follow to see inside the things in your hand."}
+]

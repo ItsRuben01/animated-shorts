@@ -1,0 +1,17 @@
+[
+  {"id": 1, "piece": 1, "voice": "em_alex", "gap": 0.08, "emotion": "intrigued", "text": "Te apuntas a la cabeza un hilo de metal ardiendo.", "sayTts": "[mischievously] Te apuntas a la cabeza... un hilo de metal ardiendo."},
+  {"id": 2, "piece": 1, "voice": "em_alex", "gap": 0.3, "emotion": "amazed", "text": "Y gasta como un hervidor: 2.000 vatios.", "say": "Y gasta como un hervidor: dos mil vatios.", "sayTts": "[amazed] Y gasta como un hervidor... ¡dos mil vatios!"},
+  {"id": 3, "piece": 2, "voice": "em_alex", "gap": 0.08, "emotion": "playful", "text": "Cómo calienta, por qué no arde y el fallo que lo mata.", "sayTts": "[playfully] Cómo calienta, por qué no arde... y el fallo que lo mata."},
+  {"id": 4, "piece": 3, "voice": "em_alex", "gap": 0.08, "emotion": "curious", "text": "Detrás, un ventilador chupa aire frío.", "sayTts": "[curious] Detrás, un ventilador chupa aire frío."},
+  {"id": 5, "piece": 3, "voice": "em_alex", "gap": 0.08, "emotion": "dramatic", "text": "Y lo empuja por un hilo de níquel y cromo enrollado sobre mica.", "sayTts": "[dramatic] Y lo empuja por un hilo de níquel y cromo... enrollado sobre mica."},
+  {"id": 6, "piece": 3, "voice": "em_alex", "gap": 0.08, "emotion": "amazed", "text": "La corriente calienta el hilo y el aire sale a unos 60 grados.", "say": "La corriente calienta el hilo y el aire sale a unos sesenta grados.", "sayTts": "[amazed] La corriente calienta el hilo... ¡y el aire sale a unos sesenta grados!"},
+  {"id": 7, "piece": 4, "voice": "em_alex", "gap": 0.08, "emotion": "amazed", "text": "Pero eso no es lo más loco.", "sayTts": "[amazed] Pero eso no es lo más loco."},
+  {"id": 8, "piece": 5, "voice": "em_alex", "gap": 0.08, "emotion": "whispers", "text": "Si el aire se para, el hilo se pone al rojo vivo.", "sayTts": "[whispers] Si el aire se para... el hilo se pone al rojo vivo."},
+  {"id": 9, "piece": 5, "voice": "em_alex", "gap": 0.08, "emotion": "dramatic", "text": "Por eso lleva una tira de dos metales: con el calor se dobla y corta la corriente.", "sayTts": "[dramatic] Por eso lleva una tira de dos metales: con el calor se dobla... ¡y corta la corriente!"},
+  {"id": 10, "piece": 6, "voice": "em_alex", "gap": 0.08, "emotion": "amazed", "text": "Y aquí viene el truco.", "sayTts": "[amazed] Y aquí viene el truco."},
+  {"id": 11, "piece": 7, "voice": "em_alex", "gap": 0.08, "emotion": "curious", "text": "Mira la rejilla de atrás. ¿Pelusa?", "sayTts": "[curious] Mira la rejilla de atrás. ¿Pelusa?"},
+  {"id": 12, "piece": 7, "voice": "em_alex", "gap": 0.08, "emotion": "dramatic", "text": "Entra poco aire, se recalienta y salta el corte. Es de los fallos más comunes.", "sayTts": "[dramatic] Entra poco aire, se recalienta... y salta el corte. Es de los fallos más comunes."},
+  {"id": 13, "piece": 8, "voice": "em_alex", "gap": 0.08, "emotion": "warmly", "text": "Límpiala con un cepillo de dientes viejo.", "sayTts": "[warmly] Límpiala con un cepillo de dientes viejo."},
+  {"id": 14, "piece": 8, "voice": "em_alex", "gap": 0.08, "emotion": "excited", "text": "Comenta «SECADOR» y te mando cómo limpiarlo paso a paso.", "sayTts": "[excited] ¡Comenta «SECADOR» y te mando cómo limpiarlo paso a paso!", "cta": {"keyword": "SECADOR", "reply": "¡Aquí tienes cómo limpiar tu secador!", "channel": "nebuu3d", "mode": "both"}},
+  {"id": 15, "piece": 8, "voice": "em_alex", "gap": 0.08, "emotion": "warmly", "text": "Y sígueme para ver qué hay dentro de lo que tienes en la mano.", "sayTts": "[warmly] Y sígueme para ver qué hay dentro de lo que tienes en la mano."}
+]

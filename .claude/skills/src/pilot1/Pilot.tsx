@@ -18,19 +18,19 @@ const TXT = {
     kicker: "RAYOS X",
     title: ["¿QUÉ PASA", "DENTRO DE TU", "SECADOR?"],
     hi: 2,
-    sub: "20.000 RPM · 333 VUELTAS POR SEGUNDO",
-    labels: { motor: "MOTOR", motorN: "20.000 RPM", fan: "VENTILADOR", fanN: "333 vueltas/s", coil: "HILO AL ROJO", coilN: "≈ 500 °C" },
+    sub: "2.000 W · LO MISMO QUE UN HERVIDOR",
+    labels: { motor: "MOTOR", motorN: "chupa aire", fan: "VENTILADOR", fanN: "aire frío", coil: "NÍQUEL-CROMO", coilN: "sobre mica", air: "AIRE", airN: "≈ 60 °C" },
     cover: ["TU SECADOR", "POR DENTRO"],
-    coverSub: "UN HILO AL ROJO VIVO A 10 CM DE TU CABEZA",
+    coverSub: "EL FALLO QUE MATA A TU SECADOR",
   },
   en: {
     kicker: "X-RAY",
     title: ["WHAT'S INSIDE", "YOUR", "HAIR DRYER?"],
     hi: 2,
-    sub: "20,000 RPM · 333 SPINS EVERY SECOND",
-    labels: { motor: "MOTOR", motorN: "20,000 RPM", fan: "FAN", fanN: "333 spins/s", coil: "RED-HOT WIRE", coilN: "≈ 500 °C" },
+    sub: "2,000 W · AS MUCH AS A KETTLE",
+    labels: { motor: "MOTOR", motorN: "pulls air in", fan: "FAN", fanN: "cold air", coil: "NICKEL-CHROME", coilN: "on mica", air: "AIR OUT", airN: "≈ 60 °C" },
     cover: ["YOUR HAIR DRYER", "FROM INSIDE"],
-    coverSub: "A RED-HOT WIRE 10 CM FROM YOUR HEAD",
+    coverSub: "THE FAULT THAT KILLS YOUR DRYER",
   },
 };
 
@@ -183,7 +183,7 @@ const Hook: React.FC<{ lang: Lang }> = ({ lang }) => {
       <Kicker text={T.kicker} y={0.06} />
       <TitleCard lines={T.title} hi={T.hi} y={0.105} size={98} />
       <SubPill text={T.sub} y={0.86} size={38} />
-      <RpmDial x={0.8} y={0.7} value={lang === "es" ? "20.000" : "20,000"} unit="RPM" k={0.92} />
+      <RpmDial x={0.8} y={0.7} value={lang === "es" ? "2.000" : "2,000"} unit={lang === "es" ? "VATIOS" : "WATTS"} k={0.85} />
     </AbsoluteFill>
   );
 };
@@ -197,9 +197,10 @@ const Cutaway: React.FC<{ lang: Lang }> = ({ lang }) => {
         <Dryer pos={[0.0, 0.15, 0]} rot={[0.05, -0.25, 0.5]} s={0.92} cut rpm={4} heat={1} air={1} blur={1} />
       </Stage>
       <Kicker text={TXT[lang].kicker} y={0.06} />
-      <Callout at={[0.24, 0.47]} to={[0.06, 0.26]} title={L.fan} num={L.fanN} side="R" />
-      <Callout at={[0.35, 0.47]} to={[0.5, 0.19]} title={L.motor} num={L.motorN} color="#ffd23f" />
+      <Callout at={[0.19, 0.52]} to={[0.06, 0.26]} title={L.fan} num={L.fanN} side="R" />
+      <Callout at={[0.35, 0.47]} to={[0.06, 0.64]} side="R" title={L.motor} num={L.motorN} color="#ffd23f" />
       <Callout at={[0.6, 0.43]} to={[0.6, 0.72]} title={L.coil} num={L.coilN} color="#ff8a3d" />
+      <Callout at={[0.92, 0.33]} to={[0.94, 0.14]} title={L.air} num={L.airN} color="#ffd23f" side="L" />
     </AbsoluteFill>
   );
 };

@@ -78,26 +78,54 @@ const Coil: React.FC<{ heat: number }> = ({ heat }) => {
   );
 };
 
+// one twisted blade: a surface from hub (r0) to tip (r1), chord widening and pitch flattening outward
+const bladeGeometry = (r0: number, r1: number, c0: number, c1: number, p0: number, p1: number, sweep: number) => {
+  const n = 12, pos: number[] = [], idx: number[] = [];
+  for (let i = 0; i <= n; i++) {
+    const u = i / n, r = r0 + (r1 - r0) * u, c = c0 + (c1 - c0) * u, p = p0 + (p1 - p0) * u;
+    const a = sweep * u * u; // swept-back tip
+    for (const side of [-0.5, 0.5]) {
+      const tz = side * c * Math.cos(p), ty = side * c * Math.sin(p);
+      // radial along X, tangential along Z, axial along Y; then sweep around Y
+      const x = r, z = tz;
+      pos.push(x * Math.cos(a) + z * Math.sin(a), ty, -x * Math.sin(a) + z * Math.cos(a));
+    }
+    if (i < n) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+};
+
 const Fan: React.FC<{ angle: number; blur: number }> = ({ angle, blur }) => {
-  const blade = useMemo(() => new RoundedBoxGeometry(0.26, 0.03, 0.15, 2, 0.012), []);
+  const blade = useMemo(() => bladeGeometry(0.075, 0.335, 0.1, 0.2, 0.95, 0.5, 0.35), []);
   const n = 7;
   return (
-    <group position={[0, -0.68, 0]} rotation={[0, angle, 0]}>
-      <CylY r={0.085} h={0.12} ink><Phys color={DRYER.button} rough={0.3} /></CylY>
-      {Array.from({ length: n }, (_, i) => {
-        const a = (i / n) * Math.PI * 2;
-        return (
-          <group key={i} rotation={[0, a, 0]}>
-            <mesh geometry={blade} position={[0.21, 0, 0]} rotation={[0.45, 0, 0]} castShadow layers={LAYER_INK}>
-              <Phys color="#f4f7ff" rough={0.3} />
-            </mesh>
-          </group>
-        );
-      })}
+    <group position={[0, -0.7, 0]}>
+      {/* fixed shroud the fan spins inside */}
+      <Ring r={0.36} tube={0.022} y={0} color="#d8dbe6" ink />
+      {[0, 1, 2, 3].map((i) => (
+        <mesh key={i} rotation={[0, (i * Math.PI) / 2 + 0.4, 0]} position={[0, -0.06, 0]}>
+          <boxGeometry args={[0.72, 0.018, 0.022]} />
+          <Phys color="#d8dbe6" rough={0.4} />
+        </mesh>
+      ))}
+      <group rotation={[0, angle, 0]}>
+        {/* spinner cone + hub */}
+        <CylY r={0.085} h={0.09} ink><Phys color={DRYER.button} rough={0.3} /></CylY>
+        <CylY r={0.085} r2={0.01} h={0.1} y={-0.095}><Phys color={DRYER.button} rough={0.3} /></CylY>
+        {Array.from({ length: n }, (_, i) => (
+          <mesh key={i} geometry={blade} rotation={[0, (i / n) * Math.PI * 2, 0]} castShadow layers={LAYER_INK}>
+            <Phys color="#3fe6d6" rough={0.3} side={THREE.DoubleSide} />
+          </mesh>
+        ))}
+      </group>
       {blur > 0 ? (
         <mesh rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[0.09, 0.34, 64]} />
-          <meshBasicMaterial color="#fff6c8" transparent opacity={0.28 * blur} depthWrite={false} side={THREE.DoubleSide} />
+          <meshBasicMaterial color="#e8f6ff" transparent opacity={0.12 * blur} depthWrite={false} side={THREE.DoubleSide} />
         </mesh>
       ) : null}
     </group>
