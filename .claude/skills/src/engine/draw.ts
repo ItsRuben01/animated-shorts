@@ -45,6 +45,8 @@ export type ToonPose = {
   armL?: Arm; armR?: Arm; prop?: Prop; propHand?: "L" | "R";
   look?: number; // -1 .. 1 pupils left/right
   shiver?: boolean; sit?: boolean;
+  wind?: number;    // 0..1 hair blown by air (meme style, mop/side hair); default 0 = old look unchanged
+  windDir?: number; // -1 = blown to the left of the card (air coming from the right), +1 = to the right
 };
 
 export function drawToon(g: CanvasRenderingContext2D, s: ToonSpec, p: ToonPose) {
@@ -681,9 +683,18 @@ function drawFace(g: CanvasRenderingContext2D, f: FaceCfg, o: { t: number; look:
 }
 
 // ---------------------------------------------------------------- hair & hats (head-local units)
-function memeHair(g: CanvasRenderingContext2D, s: ToonSpec, out: number) {
+function memeHair(g: CanvasRenderingContext2D, s: ToonSpec, out: number, p?: ToonPose) {
   if (!s.hair) return;
   const hc = s.hair, style = s.hairline ?? "mop";
+  const wind = p?.wind ?? 0, wd = p?.windDir ?? -1, wt = p?.t ?? 0;
+  // wind: points higher on the head move more, with a fast flutter
+  const W = (x: number, y: number): [number, number] => {
+    if (!wind) return [x, y];
+    const lift = Math.max(0, -y) / 105;
+    const fl = Math.sin(wt * 23 + x * 0.06) * 0.5 + Math.sin(wt * 37 + y * 0.09) * 0.3;
+    return [x + wd * wind * lift * (26 + fl * 12), y - wind * lift * (8 + fl * 6)];
+  };
+  const L = (x: number, y: number) => { const [a, b] = W(x, y); g.lineTo(a, b); };
   if (style === "curly") {
     for (let i = 0; i <= 8; i++) {
       const a = Math.PI + 0.12 + (i / 8) * (Math.PI - 0.24);
@@ -702,6 +713,12 @@ function memeHair(g: CanvasRenderingContext2D, s: ToonSpec, out: number) {
     } else if (style === "side") {
       g.arc(0, 0, 104, Math.PI + 0.1, -0.1); g.lineTo(90, -4); g.lineTo(84, -34);
       g.quadraticCurveTo(10, -36, -50, -66); g.quadraticCurveTo(-78, -40, -92, -4);
+    } else if (wind) { // mop blown by air: the dome itself is a polyline so it can bend
+      for (let i = 0; i <= 24; i++) { const a = Math.PI + 0.1 + (i / 24) * (Math.PI - 0.2); const [x, y] = W(Math.cos(a) * 105, Math.sin(a) * 105); if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+      L(92, -4); L(84, -32);
+      const n = 8;
+      for (let i = 1; i < n; i++) { const x = 84 - (168 * i) / n; L(x, i % 2 ? -60 + Math.abs(x) * 0.16 : -40 + Math.abs(x) * 0.1); }
+      L(-84, -32); L(-92, -4);
     } else { // mop: rounded mop with a jagged fringe, like the reference
       g.arc(0, 0, 105, Math.PI + 0.1, -0.1); g.lineTo(92, -4); g.lineTo(84, -32);
       const n = 8;
@@ -710,6 +727,21 @@ function memeHair(g: CanvasRenderingContext2D, s: ToonSpec, out: number) {
     }
     g.closePath();
   };
+  // loose strands streaming downwind (drawn first so the mop overlaps their roots)
+  if (wind && (style === "mop" || style === "side")) {
+    for (let k = 0; k < 5; k++) {
+      const a = Math.PI + 0.5 + k * 0.42;
+      const rx = Math.cos(a) * 100, ry = Math.sin(a) * 100;
+      const len = (60 + k * 9) * wind, wav = Math.sin(wt * 25 + k * 1.7) * 14 * wind;
+      const strand = () => {
+        g.beginPath(); g.moveTo(rx, ry - 6);
+        g.quadraticCurveTo(rx + wd * len * 0.5, ry - 18 + wav, rx + wd * len, ry - 6 + wav * 1.4);
+        g.quadraticCurveTo(rx + wd * len * 0.5, ry + 4 + wav, rx, ry + 8);
+        g.closePath();
+      };
+      celFill(g, strand, hc, 4, 2); inkStroke(g, strand, out * 0.7);
+    }
+  }
   celFill(g, path, hc, 12, 4);
   inkStroke(g, path, out);
   if (style === "mop" || style === "side")
@@ -1001,7 +1033,7 @@ export function drawToonMeme(g: CanvasRenderingContext2D, s: ToonSpec, p: ToonPo
   inkStroke(g, headPath, o);
   const phones = s.headphones && s.hat !== "hardhat";
   if (phones) tube(g, Array.from({ length: 15 }, (_, i) => { const a = Math.PI + 0.3 + (i / 14) * (Math.PI - 0.6); return [Math.cos(a) * 112, Math.sin(a) * 112] as Pt; }), 11, "#5b5e63", o * 0.7, false);
-  memeHair(g, s, o);
+  memeHair(g, s, o, p);
   drawFace(g, faceFromPose(s, p), { t: p.t, look: p.look ?? 0, talk: !!p.talk, skin, moustache: !!s.moustache });
   if (s.freckles) {
     g.fillStyle = "rgba(150,80,50,0.45)";

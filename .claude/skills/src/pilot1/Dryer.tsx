@@ -7,7 +7,7 @@ import { useCurrentFrame, useVideoConfig } from "remotion";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { LAYER_INK, V3 } from "../engine/Stage";
 import { Bimetal, Lint } from "./parts";
-import { CoolButton, Cord, HeatingElement, Honeycomb, Mat, MotorDetail, RockerSwitch, Screw, labelTex } from "./detail";
+import { CoolButton, Cord, HandleInside, HeatingElement, Honeycomb, Mat, MotorDetail, MotorMount, RockerSwitch, Screw, labelTex } from "./detail";
 
 export const DRYER = {
   shell: "#ff4d6d",
@@ -230,6 +230,7 @@ export const Dryer: React.FC<DryerProps> = ({ pos = [0, 0, 0], rot = [0, 0, 0], 
   const h = val(heat, t), b = val(blur, t), a = val(air, t), gh = val(ghost, t), li = val(lint, t);
   const bm = bimetal === undefined ? undefined : val(bimetal, t);
   const handle = useMemo(() => new RoundedBoxGeometry(0.34, 1.15, 0.36, 4, 0.12), []);
+  const handleHalf = useMemo(() => new RoundedBoxGeometry(0.34, 1.15, 0.18, 4, 0.06), []);
   const btn = useMemo(() => new RoundedBoxGeometry(0.1, 0.17, 0.08, 2, 0.03), []);
   const cutTheta: [number, number] = [Math.PI * 0.34, Math.PI * 2 - Math.PI * 0.68]; // removes the side facing the camera (+Z)
   const shellTheta = cut ? cutTheta : undefined;
@@ -274,6 +275,7 @@ export const Dryer: React.FC<DryerProps> = ({ pos = [0, 0, 0], rot = [0, 0, 0], 
         {showInside ? (
           <>
             <Fan angle={angle} blur={b} />
+            <MotorMount theta={shellTheta} />
             <MotorDetail angle={angle} theta={shellTheta} />
             <HeatingElement heat={h} />
             {bm !== undefined ? <group position={[0, -0.16, -0.3]} rotation={[0, 0, 0]} scale={0.55}><Bimetal bend={bm} /></group> : null}
@@ -286,17 +288,26 @@ export const Dryer: React.FC<DryerProps> = ({ pos = [0, 0, 0], rot = [0, 0, 0], 
       </group>
 
       {/* handle (below the barrel, raked back) */}
-      <mesh geometry={handle} position={[-0.32, -0.88, 0]} rotation={[0, 0, 0.2]} castShadow receiveShadow layers={LAYER_INK}>
-        <Phys color={DRYER.shell} rough={0.3} clear={0.9} />
-      </mesh>
-      <RockerSwitch pos={[-0.18, -0.66, 0.185]} rot={[0, 0, 0.2]} />
-      <CoolButton pos={[-0.23, -0.9, 0.185]} rot={[0, 0, 0.2]} />
+      {cut ? (
+        // opened handle: back half of the shell, dark inside, and the electronics
+        <group position={[-0.32, -0.88, 0]} rotation={[0, 0, 0.2]}>
+          <mesh geometry={handleHalf} position={[0, 0, -0.09]} castShadow receiveShadow layers={LAYER_INK}><Phys color={DRYER.shell} rough={0.3} clear={0.9} /></mesh>
+          <mesh position={[0, 0, 0.002]}><planeGeometry args={[0.27, 1.06]} /><Phys color={DRYER.inside} rough={0.8} clear={0} /></mesh>
+          <HandleInside />
+        </group>
+      ) : (
+        <mesh geometry={handle} position={[-0.32, -0.88, 0]} rotation={[0, 0, 0.2]} castShadow receiveShadow layers={LAYER_INK}>
+          <Phys color={DRYER.shell} rough={0.3} clear={0.9} />
+        </mesh>
+      )}
+      {!cut ? <RockerSwitch pos={[-0.18, -0.66, 0.185]} rot={[0, 0, 0.2]} /> : null}
+      {!cut ? <CoolButton pos={[-0.23, -0.9, 0.185]} rot={[0, 0, 0.2]} /> : null}
       {/* grip ribs on the back of the handle */}
       {Array.from({ length: 6 }, (_, i) => (
         <mesh key={i} position={[-0.49 + i * 0.012, -0.75 - i * 0.075, 0]} rotation={[0, 0, 0.2]}><boxGeometry args={[0.03, 0.035, 0.3]} /><Phys color={DRYER.shellDark} rough={0.6} /></mesh>
       ))}
-      <Screw pos={[-0.36, -1.22, 0.185]} />
-      <Screw pos={[-0.27, -0.42, 0.185]} />
+      {!cut ? <Screw pos={[-0.36, -1.22, 0.185]} /> : null}
+      {!cut ? <Screw pos={[-0.27, -0.42, 0.185]} /> : null}
       <Cord from={[-0.2, -1.45, 0]} dir={0.2} />
     </group>
   );

@@ -181,7 +181,7 @@ const Hook: React.FC<{ lang: Lang }> = ({ lang }) => {
     <AbsoluteFill style={{ background: "#000" }}>
       <Stage look={hookLook} dur={90} cam={cam([0, -0.6, 6.2], [0, -0.95, 0], 42)} focusTarget={[0.5, -0.6, 1.0]}>
         <Backdrop c={HOOK_BG} />
-        <Toon spec={friend} pos={[-0.62, -3.55, -0.6]} h={3.6} seed={3} groundShadow={false} pose={{ face: "scream", armL: "up", armR: "down", look: 0.9 }} />
+        <Toon spec={friend} pos={[-0.62, -3.55, -0.6]} h={3.6} seed={3} groundShadow={false} pose={{ face: "scream", armL: "up", armR: "down", look: 0.9, wind: 1, windDir: -1 }} />
         <Dryer pos={[0.78, -0.55, 1.0]} rot={[0.12, Math.PI + 0.45, -0.1]} s={0.72} rpm={4} heat={1} air={1} />
       </Stage>
       <Kicker text={T.kicker} y={0.06} />

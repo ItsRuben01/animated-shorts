@@ -205,14 +205,14 @@ export const HeatingElement: React.FC<{ heat: number }> = ({ heat }) => {
   const mica = useMemo(() => new THREE.ExtrudeGeometry(micaShape(0.62, 0.8, 0.0455, 0.035), { depth: 0.012, bevelEnabled: false }), []);
   const mt = useMemo(() => micaTex(), []);
   const over = Math.max(0, heat - 1);
-  const c = new THREE.Color("#8a8a92").lerp(new THREE.Color("#ff7a2a"), Math.min(1, heat * 1.3)).lerp(new THREE.Color("#ff2a12"), Math.min(1, over)).getStyle();
+  const c = new THREE.Color("#c9ced8").lerp(new THREE.Color("#ff7a2a"), Math.min(1, heat * 1.3)).lerp(new THREE.Color("#ff2a12"), Math.min(1, over)).getStyle();
   const em = new THREE.Color("#ff4a10").lerp(new THREE.Color("#ff1a00"), Math.min(1, over)).getStyle();
   return (
     <>
       <mesh geometry={outer}><Mat color={c} metal={0.3} rough={0.35} emissive={em} ei={Math.min(1, heat) * 3.6 + over * 5} /></mesh>
       <mesh geometry={inner}><Mat color={c} metal={0.3} rough={0.35} emissive={em} ei={Math.min(1, heat) * 3.2 + over * 4.5} /></mesh>
       {/* notched mica cross */}
-      {[0, Math.PI / 2].map((r, i) => (
+      {[0, Math.PI / 3, (2 * Math.PI) / 3].map((r, i) => (
         <mesh key={i} geometry={mica} position={[0, 0.25, 0]} rotation={[0, r, 0]}>
           <Mat color="#d9b26a" map={mt} rough={0.6} clear={0.2} emissive="#ff9040" ei={Math.min(1.5, heat) * 0.1} />
         </mesh>
@@ -285,5 +285,61 @@ export const Cord: React.FC<{ from: V3; dir?: number; color?: string }> = ({ fro
       </group>
       <mesh geometry={cord}><Mat color={color} rough={0.6} clear={0.2} /></mesh>
     </>
+  );
+};
+
+// ---------- black plastic duct that holds the fan + motor (reference: real dryer teardowns) ----------
+export const MotorMount: React.FC<{ theta?: [number, number] }> = ({ theta }) => {
+  const th0 = theta?.[0] ?? 0, thL = theta?.[1] ?? Math.PI * 2;
+  return (
+    <group>
+      <mesh position={[0, -0.58, 0]} layers={LAYER_INK}><cylinderGeometry args={[0.41, 0.41, 0.56, 48, 1, true, th0, thL]} /><Mat color="#1d1a26" rough={0.55} side={THREE.DoubleSide} /></mesh>
+      <mesh position={[0, -0.3, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.41, 0.02, 8, 48]} /><Mat color="#2c2838" rough={0.5} /></mesh>
+      {/* ribs from the duct to the motor can */}
+      {[0.3, 1.35, 2.4, 3.45, 4.5, 5.55].map((a) => (
+        <mesh key={a} position={[Math.sin(a) * 0.29, -0.32, Math.cos(a) * 0.29]} rotation={[0, a, 0]}>
+          <boxGeometry args={[0.02, 0.05, 0.25]} /><Mat color="#2c2838" rough={0.5} />
+        </mesh>
+      ))}
+    </group>
+  );
+};
+
+// ---------- inside of the handle when the shell is opened: PCB, slide switch, coloured wires ----------
+const Wire: React.FC<{ pts: V3[]; color: string; r?: number }> = ({ pts, color, r = 0.012 }) => {
+  const geo = useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 40, r, 6, false), [pts.map((p) => p.join()).join("|")]);
+  return <mesh geometry={geo}><Mat color={color} rough={0.45} /></mesh>;
+};
+export const HandleInside: React.FC = () => {
+  const pcb = useMemo(() => canvasTex("pcb", 256, 512, (g) => {
+    g.fillStyle = "#1f7a3a"; g.fillRect(0, 0, 256, 512);
+    g.strokeStyle = "#c9a04a"; g.lineWidth = 5;
+    for (let i = 0; i < 14; i++) { g.beginPath(); const x = 20 + Math.random() * 216; g.moveTo(x, 20 + Math.random() * 100); g.lineTo(x, 200 + Math.random() * 200); g.lineTo(20 + Math.random() * 216, 480); g.stroke(); }
+    g.fillStyle = "#e8e2c8"; for (let i = 0; i < 30; i++) g.fillRect(Math.random() * 240, Math.random() * 500, 8, 8);
+  }), []);
+  return (
+    <group>
+      {/* PCB with chips, capacitors and resistors */}
+      <mesh position={[0, 0.12, 0.012]}><boxGeometry args={[0.2, 0.36, 0.016]} /><Mat color="#ffffff" map={pcb} rough={0.5} /></mesh>
+      <mesh position={[-0.03, 0.2, 0.03]}><boxGeometry args={[0.07, 0.05, 0.02]} /><Mat color="#15151a" rough={0.4} /></mesh>
+      <mesh position={[0.05, 0.06, 0.04]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.03, 0.03, 0.06, 20]} /><Mat color="#2e5aa8" rough={0.35} /></mesh>
+      <mesh position={[-0.05, 0.04, 0.035]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.022, 0.022, 0.05, 20]} /><Mat color="#15151a" rough={0.35} /></mesh>
+      {[0.26, 0.24, 0.22].map((y, i) => (
+        <group key={y} position={[0.055, y, 0.028]} rotation={[0, 0, Math.PI / 2]}>
+          <mesh><cylinderGeometry args={[0.008, 0.008, 0.05, 10]} /><Mat color="#d8c49a" rough={0.5} /></mesh>
+          <mesh><cylinderGeometry args={[0.0085, 0.0085, 0.008, 10]} /><Mat color={["#c0392b", "#8e44ad", "#d4a84a"][i]} /></mesh>
+        </group>
+      ))}
+      {/* slide switch with a blue slider and the red cool-shot button */}
+      <mesh position={[0.02, -0.17, 0.03]}><boxGeometry args={[0.1, 0.16, 0.05]} /><Mat color="#f2efe6" rough={0.5} /></mesh>
+      <mesh position={[0.02, -0.14, 0.06]}><boxGeometry args={[0.05, 0.05, 0.03]} /><Mat color="#2e7bd8" rough={0.35} /></mesh>
+      <mesh position={[0.06, -0.33, 0.04]}><boxGeometry args={[0.06, 0.06, 0.05]} /><Mat color="#d83a3a" rough={0.35} /></mesh>
+      {/* wires: cord → switch → PCB → up into the barrel */}
+      <Wire pts={[[-0.02, -0.56, 0.02], [-0.04, -0.4, 0.05], [0.0, -0.24, 0.05], [0.02, -0.1, 0.04]]} color="#e23a3a" />
+      <Wire pts={[[0.02, -0.56, 0.02], [0.04, -0.42, 0.06], [0.07, -0.26, 0.06], [0.06, -0.06, 0.05]]} color="#2e7bd8" />
+      <Wire pts={[[-0.06, 0.2, 0.04], [-0.08, 0.38, 0.05], [-0.05, 0.56, 0.04], [0.02, 0.7, 0.02]]} color="#f2c230" />
+      <Wire pts={[[0.07, 0.24, 0.04], [0.08, 0.4, 0.05], [0.06, 0.58, 0.04], [0.0, 0.72, 0.02]]} color="#e23a3a" />
+      <Wire pts={[[0.0, 0.26, 0.04], [0.01, 0.45, 0.06], [0.03, 0.62, 0.04], [0.05, 0.74, 0.02]]} color="#3fae5a" />
+    </group>
   );
 };
