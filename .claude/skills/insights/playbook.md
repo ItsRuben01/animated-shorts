@@ -44,6 +44,7 @@
    Las baterías fracasaron en las 3 plataformas (en TikTok, 25 % en el segundo 3).
 
 ## Hipótesis en prueba (una variable por episodio)
+- H-EN: NebuEN tiene 176 suscriptores (NebuES 28) con casi solo contenido antiguo. ¿Subir los Shorts EN (epN_en) allí rinde más que en NebuES? Ojo: esa base viene del gaming de 2018.
 - **H-ep9 (prioritaria):** un vídeo de 45 s, con el gancho visual en el fotograma 0 y sin frase puente. ¿Supera el 65 % en el segundo 3 de TikTok y rompe el techo de ~700 vistas?
 - H-serie: un nombre de serie fijo ("¿Cómo se hace? #N") y un cierre "mañana: cómo se hace X". ¿Mejora la conversión a seguidores (ahora ~0 por cada 1.000 vistas)?
 - H-YT: subir Pepinillo y Salchichas a YouTube Shorts recortados a ≤60 s. ¿Superan las ~1.400 vistas de los mejores?
@@ -71,4 +72,3 @@
 - YouTube: *Un micro-poro puede matar una batería sólida* se subió como vídeo largo. Si se reutiliza, que sea como Short de ≤60 s.
 - Instagram: fijar en la app el comentario propio del pepinillo (si no se ha hecho ya) y leer las respuestas para sacar ideas de temas.
 - Instagram: nueva portada o primer fotograma para Condensador y Tacoma (skill `thumbnails-hooks`).
-- Perfiles: bio con la promesa de la serie ("Cómo se hacen las cosas, en 45 s") en las 3 plataformas.
