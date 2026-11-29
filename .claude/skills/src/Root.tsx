@@ -19,6 +19,7 @@ import { Ep8 as RetDemo, Ep8Shot as RetDemoShot, totalFrames as retDemoFrames } 
 import { ThumbnailSheet, ThumbCard } from "./thumbnails/ThumbnailSheet";
 import { CastSheet } from "./engine/CastSheet";
 import { CtaPreview } from "./engine/CtaPreview";
+import { PilotStillES, PilotStillEN } from "./pilot1/Pilot";
 
 export const Root: React.FC = () => (
   <>
@@ -108,6 +109,9 @@ export const Root: React.FC = () => (
     {/* Miniaturas y paneles comparativos (10 portadas en shot.png + exportación individual) */}
     <Composition id="ThumbnailSheet" component={ThumbnailSheet} width={5616} height={3948} fps={30} durationInFrames={1} defaultProps={{ hooks: [], cardWidth: 1080, cardHeight: 1920 }} />
     <Composition id="ThumbnailSheet16x9" component={ThumbnailSheet} width={6616} height={1548} fps={30} durationInFrames={1} defaultProps={{ hooks: [], cardWidth: 1280, cardHeight: 720 }} />
+    {/* piloto serie «¿Qué pasa dentro de tu…?» — secador (fotogramas de prueba) */}
+    <Composition id="Pilot1Still-ES" component={PilotStillES} width={1080} height={1920} fps={30} durationInFrames={90} defaultProps={{ id: 1 }} />
+    <Composition id="Pilot1Still-EN" component={PilotStillEN} width={1080} height={1920} fps={30} durationInFrames={90} defaultProps={{ id: 1 }} />
     <Composition id="ThumbSingle" component={ThumbCard} width={1080} height={1920} fps={30} durationInFrames={1} defaultProps={{ spec: {} as any, width: 1080, height: 1920 }} />
     <Composition id="ThumbSingle16x9" component={ThumbCard} width={1280} height={720} fps={30} durationInFrames={1} defaultProps={{ spec: {} as any, width: 1280, height: 720 }} />
   </>
