@@ -9,6 +9,7 @@ import { Ep7EN, Ep7ES, Ep7ShotEN, Ep7ShotES, totalFrames as ep7Frames } from "./
 import { ThumbnailSheet, ThumbCard } from "./thumbnails/ThumbnailSheet";
 import { CastSheet } from "./engine/CastSheet";
 import { Avatar } from "./brand/Avatar";
+import { Banner } from "./brand/Banner";
 
 export const Root: React.FC = () => (
   <>
@@ -42,6 +43,9 @@ export const Root: React.FC = () => (
 
     {/* Foto de perfil del canal (personaje + logo NB en el casco) */}
     <Composition id="Avatar" component={Avatar} width={1080} height={1080} fps={30} durationInFrames={1} defaultProps={{ variant: 1, debug: false }} />
+
+    {/* Banner de YouTube (2560x1440, zona segura 1546x423) */}
+    <Composition id="Banner" component={Banner} width={2560} height={1440} fps={30} durationInFrames={1} defaultProps={{ lang: "es" as const, guides: false }} />
 
     {/* Miniaturas y paneles comparativos (10 portadas en shot.png + exportación individual) */}
     <Composition id="ThumbnailSheet" component={ThumbnailSheet} width={5616} height={3948} fps={30} durationInFrames={1} defaultProps={{ hooks: [], cardWidth: 1080, cardHeight: 1920 }} />
