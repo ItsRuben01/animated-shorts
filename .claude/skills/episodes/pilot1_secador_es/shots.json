@@ -1,5 +1,5 @@
 [
-  {"id": 1, "piece": 1, "voice": "em_alex", "gap": 0.08, "emotion": "intrigued", "text": "Te apuntas a la cabeza un hilo de metal ardiendo.", "sayTts": "[mischievously] Te apuntas a la cabeza... un hilo de metal ardiendo."},
+  {"id": 1, "piece": 1, "voice": "em_alex", "gap": 0.08, "emotion": "intrigued", "text": "Te apuntas a la cabeza un hilo de metal ardiendo.", "sayTts": "[mischievously] Te apuntas a la cabeza... [gasps] ¡un hilo de metal ardiendo!", "stability": 0.22},
   {"id": 2, "piece": 1, "voice": "em_alex", "gap": 0.3, "emotion": "amazed", "text": "Y gasta como un hervidor: 2.000 vatios.", "say": "Y gasta como un hervidor: dos mil vatios.", "sayTts": "[amazed] Y gasta como un hervidor... ¡dos mil vatios!"},
   {"id": 3, "piece": 2, "voice": "em_alex", "gap": 0.08, "emotion": "playful", "text": "Cómo calienta, por qué no arde y el fallo que lo mata.", "sayTts": "[playfully] Cómo calienta, por qué no arde... y el fallo que lo mata."},
   {"id": 4, "piece": 3, "voice": "em_alex", "gap": 0.08, "emotion": "curious", "text": "Detrás, un ventilador chupa aire frío.", "sayTts": "[curious] Detrás, un ventilador chupa aire frío."},

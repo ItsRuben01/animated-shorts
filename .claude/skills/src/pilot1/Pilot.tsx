@@ -34,13 +34,13 @@ const TXT = {
   },
 };
 
-const friend: ToonSpec = {
+export const friend: ToonSpec = {
   hat: "none", outfit: "plaid", coat: "#3a7bd5", plaid: "#1d3f7a",
   hair: "#4a2e1e", hairline: "mop", face: "scream", pants: "#2f2f4a", freckles: true,
 };
 
 // big gradient dome around the set (the engine's Sky is a unit sphere meant for cameras at the origin)
-const Backdrop: React.FC<{ c: [string, string, string] }> = ({ c }) => {
+export const Backdrop: React.FC<{ c: [string, string, string] }> = ({ c }) => {
   const tex = React.useMemo(() => sky(c[0], c[1], c[2], "rgba(255,255,255,0.07)"), [c[0], c[1], c[2]]);
   return (
     <mesh scale={[-60, 60, 60]}>
@@ -49,8 +49,8 @@ const Backdrop: React.FC<{ c: [string, string, string] }> = ({ c }) => {
     </mesh>
   );
 };
-const HOOK_BG: [string, string, string] = ["#2ee6d6", "#1a9be6", "#3b2db0"];
-const XRAY_BG: [string, string, string] = ["#0e0b3a", "#2a1f8f", "#7a2aa8"];
+export const HOOK_BG: [string, string, string] = ["#2ee6d6", "#1a9be6", "#3b2db0"];
+export const XRAY_BG: [string, string, string] = ["#0e0b3a", "#2a1f8f", "#7a2aa8"];
 
 const studio = (top: string, mid: string, bottom: string): Look => ({
   fog: bottom, fogNear: 80, fogFar: 300,
@@ -59,8 +59,8 @@ const studio = (top: string, mid: string, bottom: string): Look => ({
   ambient: 0.3, exposure: 1.16, aperture: 0.25, vignette: 0.3, saturation: 1.28, contrast: 1.12,
   warm: "#ffb070", cool: "#4a46d8", ink: 1, bloom: 0.55,
 });
-const hookLook = studio("#19c9d6", "#1a8fe0", "#2a2c9a");
-const xrayLook: Look = { ...studio("#16124a", "#2b2290", "#5a2a9a"), bloom: 0.7, exposure: 1.2 };
+export const hookLook = studio("#19c9d6", "#1a8fe0", "#2a2c9a");
+export const xrayLook: Look = { ...studio("#16124a", "#2b2290", "#5a2a9a"), bloom: 0.7, exposure: 1.2 };
 
 const ink = "#140f1f";
 

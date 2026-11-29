@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { LAYER_INK, V3 } from "../engine/Stage";
+import { Bimetal, Lint } from "./parts";
 
 export const DRYER = {
   shell: "#ff4d6d",
@@ -23,7 +24,7 @@ export const DRYER = {
 type Num = number | ((t: number) => number);
 const val = (v: Num, t: number) => (typeof v === "function" ? v(t) : v);
 
-const Phys: React.FC<{
+export const Phys: React.FC<{
   color: string; rough?: number; metal?: number; clear?: number;
   emissive?: string; ei?: number; side?: THREE.Side; opacity?: number;
 }> = ({ color, rough = 0.38, metal = 0, clear = 0.6, emissive, ei = 0, side, opacity }) => (
@@ -65,15 +66,17 @@ class Helix extends THREE.Curve<THREE.Vector3> {
 const Coil: React.FC<{ heat: number }> = ({ heat }) => {
   const geo = useMemo(() => new THREE.TubeGeometry(new Helix(0.27, -0.12, 0.62, 13), 900, 0.021, 10, false), []);
   const geo2 = useMemo(() => new THREE.TubeGeometry(new Helix(0.17, -0.08, 0.58, 10), 700, 0.017, 10, false), []);
-  const c = new THREE.Color("#8a8a92").lerp(new THREE.Color(DRYER.coil), Math.min(1, heat * 1.3)).getStyle();
+  const over = Math.max(0, heat - 1); // 0..1 beyond normal: red-hot
+  const c = new THREE.Color("#8a8a92").lerp(new THREE.Color(DRYER.coil), Math.min(1, heat * 1.3)).lerp(new THREE.Color("#ff2a12"), Math.min(1, over)).getStyle();
+  const em = new THREE.Color("#ff4a10").lerp(new THREE.Color("#ff1a00"), Math.min(1, over)).getStyle();
   return (
     <>
-      <mesh geometry={geo} castShadow><Phys color={c} metal={0.2} rough={0.35} emissive="#ff4a10" ei={heat * 2.6} /></mesh>
-      <mesh geometry={geo2} castShadow><Phys color={c} metal={0.2} rough={0.35} emissive="#ff5a18" ei={heat * 2.2} /></mesh>
+      <mesh geometry={geo} castShadow><Phys color={c} metal={0.2} rough={0.35} emissive={em} ei={Math.min(1, heat) * 2.6 + over * 5} /></mesh>
+      <mesh geometry={geo2} castShadow><Phys color={c} metal={0.2} rough={0.35} emissive={em} ei={Math.min(1, heat) * 2.2 + over * 4.5} /></mesh>
       {/* mica cross the wire is wound on */}
       <mesh position={[0, 0.25, 0]} castShadow receiveShadow><boxGeometry args={[0.6, 0.8, 0.016]} /><Phys color={DRYER.mica} rough={0.5} clear={0.2} emissive="#ffb070" ei={heat * 0.25} /></mesh>
       <mesh position={[0, 0.25, 0]} castShadow receiveShadow><boxGeometry args={[0.016, 0.8, 0.6]} /><Phys color={DRYER.mica} rough={0.5} clear={0.2} emissive="#ffb070" ei={heat * 0.25} /></mesh>
-      {heat > 0 ? <pointLight position={[0, 0.25, 0]} color="#ff7a30" intensity={heat * 6} distance={2.6} decay={2} /> : null}
+      {heat > 0 ? <pointLight position={[0, 0.25, 0]} color={over > 0 ? "#ff3a18" : "#ff7a30"} intensity={Math.min(1, heat) * 6 + over * 10} distance={2.6} decay={2} /> : null}
     </>
   );
 };
@@ -182,15 +185,25 @@ export type DryerProps = {
   heat?: Num;             // 0..1 coil glow
   air?: Num;              // 0..1 airflow particles
   ghost?: Num;            // 0..1 x-ray: the closed shell becomes see-through
+  lint?: Num;             // 0..1 fluff clogging the rear grille
+  bimetal?: Num;          // show the safety cut-out inside; value = bend 0..1 (≥0.5 = open)
 };
 
-export const Dryer: React.FC<DryerProps> = ({ pos = [0, 0, 0], rot = [0, 0, 0], s = 1, cut = false, rpm = 0, blur = 0, heat = 0, air = 0, ghost = 0 }) => {
+// rpm may change over time: integrate it so the fan slows down smoothly instead of jumping
+const spinAngle = (rpm: Num, frame: number, fps: number) => {
+  if (typeof rpm !== "function") return (frame / fps) * rpm * Math.PI * 2;
+  let a = 0;
+  for (let f = 0; f < frame; f++) a += (rpm(f / fps) / fps) * Math.PI * 2;
+  return a;
+};
+
+export const Dryer: React.FC<DryerProps> = ({ pos = [0, 0, 0], rot = [0, 0, 0], s = 1, cut = false, rpm = 0, blur = 0, heat = 0, air = 0, ghost = 0, lint = 0, bimetal }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const spinRev = val(rpm, t);
-  const angle = t * spinRev * Math.PI * 2;
-  const h = val(heat, t), b = val(blur, t), a = val(air, t), gh = val(ghost, t);
+  const angle = spinAngle(rpm, frame, fps);
+  const h = val(heat, t), b = val(blur, t), a = val(air, t), gh = val(ghost, t), li = val(lint, t);
+  const bm = bimetal === undefined ? undefined : val(bimetal, t);
   const handle = useMemo(() => new RoundedBoxGeometry(0.34, 1.15, 0.36, 4, 0.12), []);
   const btn = useMemo(() => new RoundedBoxGeometry(0.1, 0.17, 0.08, 2, 0.03), []);
   const cutTheta: [number, number] = [Math.PI * 0.34, Math.PI * 2 - Math.PI * 0.68]; // removes the side facing the camera (+Z)
@@ -235,6 +248,7 @@ export const Dryer: React.FC<DryerProps> = ({ pos = [0, 0, 0], rot = [0, 0, 0], 
           <Phys color="#1a1226" rough={0.8} clear={0} />
         </mesh>
         {[0.12, 0.2, 0.28, 0.36].map((r) => <Ring key={r} r={r} tube={0.016} y={-1.03} color={DRYER.grille} />)}
+        {li > 0 ? <Lint amount={li} y={-1.05} /> : null}
 
         {/* the guts */}
         {showInside ? (
@@ -242,6 +256,7 @@ export const Dryer: React.FC<DryerProps> = ({ pos = [0, 0, 0], rot = [0, 0, 0], 
             <Fan angle={angle} blur={b} />
             <Motor angle={angle} />
             <Coil heat={h} />
+            {bm !== undefined ? <group position={[0, -0.16, -0.3]} rotation={[0, 0, 0]} scale={0.55}><Bimetal bend={bm} /></group> : null}
             {/* supply wires: handle → motor */}
             <mesh position={[0.1, -0.55, -0.22]} rotation={[0.9, 0, 0]}><cylinderGeometry args={[0.014, 0.014, 0.5, 8]} /><Phys color="#e23a3a" /></mesh>
             <mesh position={[-0.06, -0.55, -0.24]} rotation={[0.95, 0, 0]}><cylinderGeometry args={[0.014, 0.014, 0.5, 8]} /><Phys color="#3a6ae2" /></mesh>

@@ -1,0 +1,929 @@
+{
+ "voice": "Nebu",
+ "model": "eleven_v4",
+ "speed": 1,
+ "tempo": 1.174,
+ "total": 48.263,
+ "shots": [
+  {
+   "id": 1,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "intrigued",
+   "start": 0,
+   "end": 3.645,
+   "words": [
+    {
+     "w": "Te",
+     "start": 0.005,
+     "end": 0.075
+    },
+    {
+     "w": "apuntas",
+     "start": 0.181,
+     "end": 0.637
+    },
+    {
+     "w": "a",
+     "start": 0.672,
+     "end": 0.708
+    },
+    {
+     "w": "la",
+     "start": 0.743,
+     "end": 0.778
+    },
+    {
+     "w": "cabeza",
+     "start": 0.848,
+     "end": 1.48
+    },
+    {
+     "w": "un",
+     "start": 2.159,
+     "end": 2.253
+    },
+    {
+     "w": "hilo",
+     "start": 2.323,
+     "end": 2.534
+    },
+    {
+     "w": "de",
+     "start": 2.569,
+     "end": 2.604
+    },
+    {
+     "w": "metal",
+     "start": 2.674,
+     "end": 2.885
+    },
+    {
+     "w": "ardiendo.",
+     "start": 2.99,
+     "end": 3.645
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "amazed",
+   "start": 3.725,
+   "end": 6.507,
+   "words": [
+    {
+     "w": "Y",
+     "start": 3.835,
+     "end": 3.924
+    },
+    {
+     "w": "gasta",
+     "start": 3.924,
+     "end": 4.368
+    },
+    {
+     "w": "como",
+     "start": 4.368,
+     "end": 4.724
+    },
+    {
+     "w": "un",
+     "start": 4.724,
+     "end": 4.902
+    },
+    {
+     "w": "hervidor:",
+     "start": 4.902,
+     "end": 5.702
+    },
+    {
+     "w": "2.000",
+     "start": 5.702,
+     "end": 6.146
+    },
+    {
+     "w": "vatios.",
+     "start": 6.146,
+     "end": 6.507
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "playful",
+   "start": 6.806,
+   "end": 10.518,
+   "words": [
+    {
+     "w": "Cómo",
+     "start": 6.873,
+     "end": 7.074
+    },
+    {
+     "w": "calienta,",
+     "start": 7.141,
+     "end": 7.943
+    },
+    {
+     "w": "por",
+     "start": 8.076,
+     "end": 8.277
+    },
+    {
+     "w": "qué",
+     "start": 8.344,
+     "end": 8.411
+    },
+    {
+     "w": "no",
+     "start": 8.477,
+     "end": 8.544
+    },
+    {
+     "w": "arde",
+     "start": 8.611,
+     "end": 9.279
+    },
+    {
+     "w": "y",
+     "start": 9.346,
+     "end": 9.413
+    },
+    {
+     "w": "el",
+     "start": 9.513,
+     "end": 9.614
+    },
+    {
+     "w": "fallo",
+     "start": 9.68,
+     "end": 9.948
+    },
+    {
+     "w": "que",
+     "start": 9.981,
+     "end": 10.015
+    },
+    {
+     "w": "lo",
+     "start": 10.081,
+     "end": 10.148
+    },
+    {
+     "w": "mata.",
+     "start": 10.238,
+     "end": 10.518
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "curious",
+   "start": 10.598,
+   "end": 13.055,
+   "words": [
+    {
+     "w": "Detrás,",
+     "start": 10.666,
+     "end": 11.348
+    },
+    {
+     "w": "un",
+     "start": 11.416,
+     "end": 11.484
+    },
+    {
+     "w": "ventilador",
+     "start": 11.586,
+     "end": 12.029
+    },
+    {
+     "w": "chupa",
+     "start": 12.097,
+     "end": 12.37
+    },
+    {
+     "w": "aire",
+     "start": 12.506,
+     "end": 12.642
+    },
+    {
+     "w": "frío.",
+     "start": 12.71,
+     "end": 13.055
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "dramatic",
+   "start": 13.135,
+   "end": 17.009,
+   "words": [
+    {
+     "w": "Y",
+     "start": 13.196,
+     "end": 13.226
+    },
+    {
+     "w": "lo",
+     "start": 13.244,
+     "end": 13.28
+    },
+    {
+     "w": "empuja",
+     "start": 13.389,
+     "end": 13.715
+    },
+    {
+     "w": "por",
+     "start": 13.788,
+     "end": 13.86
+    },
+    {
+     "w": "un",
+     "start": 13.933,
+     "end": 14.005
+    },
+    {
+     "w": "hilo",
+     "start": 14.041,
+     "end": 14.222
+    },
+    {
+     "w": "de",
+     "start": 14.295,
+     "end": 14.367
+    },
+    {
+     "w": "níquel",
+     "start": 14.44,
+     "end": 14.73
+    },
+    {
+     "w": "y",
+     "start": 14.766,
+     "end": 14.802
+    },
+    {
+     "w": "cromo",
+     "start": 14.838,
+     "end": 15.599
+    },
+    {
+     "w": "enrollado",
+     "start": 15.708,
+     "end": 16.251
+    },
+    {
+     "w": "sobre",
+     "start": 16.324,
+     "end": 16.541
+    },
+    {
+     "w": "mica.",
+     "start": 16.578,
+     "end": 17.009
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "amazed",
+   "start": 17.089,
+   "end": 20.878,
+   "words": [
+    {
+     "w": "La",
+     "start": 17.101,
+     "end": 17.167
+    },
+    {
+     "w": "corriente",
+     "start": 17.233,
+     "end": 17.63
+    },
+    {
+     "w": "calienta",
+     "start": 17.696,
+     "end": 18.093
+    },
+    {
+     "w": "el",
+     "start": 18.16,
+     "end": 18.226
+    },
+    {
+     "w": "hilo",
+     "start": 18.314,
+     "end": 18.689
+    },
+    {
+     "w": "y",
+     "start": 18.888,
+     "end": 18.954
+    },
+    {
+     "w": "el",
+     "start": 18.987,
+     "end": 19.02
+    },
+    {
+     "w": "aire",
+     "start": 19.086,
+     "end": 19.285
+    },
+    {
+     "w": "sale",
+     "start": 19.384,
+     "end": 19.483
+    },
+    {
+     "w": "a",
+     "start": 19.516,
+     "end": 19.549
+    },
+    {
+     "w": "unos",
+     "start": 19.682,
+     "end": 19.814
+    },
+    {
+     "w": "60",
+     "start": 19.913,
+     "end": 20.277
+    },
+    {
+     "w": "grados.",
+     "start": 20.343,
+     "end": 20.873
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "amazed",
+   "start": 20.958,
+   "end": 22.348,
+   "words": [
+    {
+     "w": "Pero",
+     "start": 21.013,
+     "end": 21.156
+    },
+    {
+     "w": "eso",
+     "start": 21.256,
+     "end": 21.355
+    },
+    {
+     "w": "no",
+     "start": 21.421,
+     "end": 21.487
+    },
+    {
+     "w": "es",
+     "start": 21.553,
+     "end": 21.62
+    },
+    {
+     "w": "lo",
+     "start": 21.653,
+     "end": 21.686
+    },
+    {
+     "w": "más",
+     "start": 21.752,
+     "end": 21.884
+    },
+    {
+     "w": "loco.",
+     "start": 21.951,
+     "end": 22.348
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "whispers",
+   "start": 22.428,
+   "end": 25.569,
+   "words": [
+    {
+     "w": "Si",
+     "start": 22.488,
+     "end": 22.556
+    },
+    {
+     "w": "el",
+     "start": 22.624,
+     "end": 22.692
+    },
+    {
+     "w": "aire",
+     "start": 22.76,
+     "end": 22.965
+    },
+    {
+     "w": "se",
+     "start": 23.033,
+     "end": 23.169
+    },
+    {
+     "w": "para,",
+     "start": 23.339,
+     "end": 24.055
+    },
+    {
+     "w": "el",
+     "start": 24.123,
+     "end": 24.191
+    },
+    {
+     "w": "hilo",
+     "start": 24.225,
+     "end": 24.464
+    },
+    {
+     "w": "se",
+     "start": 24.532,
+     "end": 24.6
+    },
+    {
+     "w": "pone",
+     "start": 24.668,
+     "end": 24.804
+    },
+    {
+     "w": "al",
+     "start": 24.873,
+     "end": 24.941
+    },
+    {
+     "w": "rojo",
+     "start": 25.009,
+     "end": 25.213
+    },
+    {
+     "w": "vivo.",
+     "start": 25.281,
+     "end": 25.569
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "dramatic",
+   "start": 25.649,
+   "end": 30.909,
+   "words": [
+    {
+     "w": "Por",
+     "start": 25.677,
+     "end": 25.822
+    },
+    {
+     "w": "eso",
+     "start": 25.93,
+     "end": 26.039
+    },
+    {
+     "w": "lleva",
+     "start": 26.075,
+     "end": 26.257
+    },
+    {
+     "w": "una",
+     "start": 26.329,
+     "end": 26.401
+    },
+    {
+     "w": "tira",
+     "start": 26.474,
+     "end": 26.691
+    },
+    {
+     "w": "de",
+     "start": 26.764,
+     "end": 26.836
+    },
+    {
+     "w": "dos",
+     "start": 26.945,
+     "end": 27.054
+    },
+    {
+     "w": "metales:",
+     "start": 27.126,
+     "end": 28.068
+    },
+    {
+     "w": "con",
+     "start": 28.141,
+     "end": 28.213
+    },
+    {
+     "w": "el",
+     "start": 28.249,
+     "end": 28.286
+    },
+    {
+     "w": "calor",
+     "start": 28.43,
+     "end": 28.72
+    },
+    {
+     "w": "se",
+     "start": 28.793,
+     "end": 28.865
+    },
+    {
+     "w": "dobla",
+     "start": 28.974,
+     "end": 29.662
+    },
+    {
+     "w": "y",
+     "start": 29.687,
+     "end": 29.735
+    },
+    {
+     "w": "corta",
+     "start": 29.88,
+     "end": 30.17
+    },
+    {
+     "w": "la",
+     "start": 30.206,
+     "end": 30.242
+    },
+    {
+     "w": "corriente.",
+     "start": 30.315,
+     "end": 30.909
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "amazed",
+   "start": 30.989,
+   "end": 32.251,
+   "words": [
+    {
+     "w": "Y",
+     "start": 31.055,
+     "end": 31.089
+    },
+    {
+     "w": "aquí",
+     "start": 31.122,
+     "end": 31.386
+    },
+    {
+     "w": "viene",
+     "start": 31.452,
+     "end": 31.651
+    },
+    {
+     "w": "el",
+     "start": 31.717,
+     "end": 31.783
+    },
+    {
+     "w": "truco.",
+     "start": 31.85,
+     "end": 32.251
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "curious",
+   "start": 32.331,
+   "end": 34.551,
+   "words": [
+    {
+     "w": "Mira",
+     "start": 32.451,
+     "end": 32.655
+    },
+    {
+     "w": "la",
+     "start": 32.689,
+     "end": 32.723
+    },
+    {
+     "w": "rejilla",
+     "start": 32.792,
+     "end": 33.064
+    },
+    {
+     "w": "de",
+     "start": 33.132,
+     "end": 33.166
+    },
+    {
+     "w": "atrás.",
+     "start": 33.2,
+     "end": 34.018
+    },
+    {
+     "w": "¿Pelusa?",
+     "start": 34.086,
+     "end": 34.551
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "dramatic",
+   "start": 34.631,
+   "end": 40.365,
+   "words": [
+    {
+     "w": "Entra",
+     "start": 34.68,
+     "end": 35.043
+    },
+    {
+     "w": "poco",
+     "start": 35.079,
+     "end": 35.26
+    },
+    {
+     "w": "aire,",
+     "start": 35.332,
+     "end": 35.985
+    },
+    {
+     "w": "se",
+     "start": 36.057,
+     "end": 36.129
+    },
+    {
+     "w": "recalienta",
+     "start": 36.202,
+     "end": 37.289
+    },
+    {
+     "w": "y",
+     "start": 37.325,
+     "end": 37.361
+    },
+    {
+     "w": "salta",
+     "start": 37.506,
+     "end": 37.796
+    },
+    {
+     "w": "el",
+     "start": 37.869,
+     "end": 37.941
+    },
+    {
+     "w": "corte.",
+     "start": 38.062,
+     "end": 38.811
+    },
+    {
+     "w": "Es",
+     "start": 38.883,
+     "end": 38.956
+    },
+    {
+     "w": "de",
+     "start": 39.028,
+     "end": 39.064
+    },
+    {
+     "w": "los",
+     "start": 39.101,
+     "end": 39.245
+    },
+    {
+     "w": "fallos",
+     "start": 39.318,
+     "end": 39.608
+    },
+    {
+     "w": "más",
+     "start": 39.644,
+     "end": 39.825
+    },
+    {
+     "w": "comunes.",
+     "start": 39.898,
+     "end": 40.365
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "warmly",
+   "start": 40.445,
+   "end": 42.362,
+   "words": [
+    {
+     "w": "Límpiala",
+     "start": 40.514,
+     "end": 40.922
+    },
+    {
+     "w": "con",
+     "start": 40.991,
+     "end": 41.059
+    },
+    {
+     "w": "un",
+     "start": 41.093,
+     "end": 41.127
+    },
+    {
+     "w": "cepillo",
+     "start": 41.195,
+     "end": 41.468
+    },
+    {
+     "w": "de",
+     "start": 41.536,
+     "end": 41.604
+    },
+    {
+     "w": "dientes",
+     "start": 41.638,
+     "end": 41.945
+    },
+    {
+     "w": "viejo.",
+     "start": 42.047,
+     "end": 42.362
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "excited",
+   "start": 42.442,
+   "end": 45.313,
+   "words": [
+    {
+     "w": "Comenta",
+     "start": 42.533,
+     "end": 42.828
+    },
+    {
+     "w": "«SECADOR»",
+     "start": 42.86,
+     "end": 43.406
+    },
+    {
+     "w": "y",
+     "start": 43.439,
+     "end": 43.471
+    },
+    {
+     "w": "te",
+     "start": 43.535,
+     "end": 43.599
+    },
+    {
+     "w": "mando",
+     "start": 43.728,
+     "end": 43.857
+    },
+    {
+     "w": "cómo",
+     "start": 43.921,
+     "end": 44.05
+    },
+    {
+     "w": "limpiarlo",
+     "start": 44.114,
+     "end": 44.628
+    },
+    {
+     "w": "paso",
+     "start": 44.66,
+     "end": 44.821
+    },
+    {
+     "w": "a",
+     "start": 44.886,
+     "end": 44.95
+    },
+    {
+     "w": "paso.",
+     "start": 44.982,
+     "end": 45.313
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "warmly",
+   "start": 45.393,
+   "end": 48.183,
+   "words": [
+    {
+     "w": "Y",
+     "start": 45.506,
+     "end": 45.536
+    },
+    {
+     "w": "sígueme",
+     "start": 45.563,
+     "end": 45.87
+    },
+    {
+     "w": "para",
+     "start": 45.938,
+     "end": 46.074
+    },
+    {
+     "w": "ver",
+     "start": 46.143,
+     "end": 46.347
+    },
+    {
+     "w": "qué",
+     "start": 46.415,
+     "end": 46.483
+    },
+    {
+     "w": "hay",
+     "start": 46.586,
+     "end": 46.688
+    },
+    {
+     "w": "dentro",
+     "start": 46.824,
+     "end": 47.028
+    },
+    {
+     "w": "de",
+     "start": 47.097,
+     "end": 47.131
+    },
+    {
+     "w": "lo",
+     "start": 47.165,
+     "end": 47.233
+    },
+    {
+     "w": "que",
+     "start": 47.301,
+     "end": 47.369
+    },
+    {
+     "w": "tienes",
+     "start": 47.46,
+     "end": 47.642
+    },
+    {
+     "w": "en",
+     "start": 47.676,
+     "end": 47.71
+    },
+    {
+     "w": "la",
+     "start": 47.778,
+     "end": 47.846
+    },
+    {
+     "w": "mano.",
+     "start": 47.948,
+     "end": 48.183
+    }
+   ]
+  }
+ ]
+}

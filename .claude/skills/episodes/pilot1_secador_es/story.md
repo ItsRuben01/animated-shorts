@@ -35,7 +35,12 @@ Primer episodio de la serie nueva (formato tomado de la estructura de @engineere
 | 14 | 8 CTA | Teléfono: «Comenta «SECADOR»» → enviar → llega el DM | — |
 | 15 | 8 CTA | El amigo se seca el pelo tan feliz; el secador en rayos X funcionando bien | — |
 
-**Piezas 3D que faltan antes de montar el vídeo:** tira bimetálica con contacto (plano 9), pelusa en la rejilla (planos 11–13), hervidor sencillo (plano 2), cepillo de dientes (plano 13) y el pelo del amigo moviéndose con el aire.
+**Piezas 3D (hechas, `src/pilot1/parts.tsx`):** tira bimetálica con contacto y chispa (plano 9, y dentro del secador en el plano 12), pelusa en la rejilla (planos 11–13), hervidor con vapor (plano 2), cepillo de dientes (plano 13) y baño de azulejos. El hilo pasa a rojo vivo en el plano 8 (`heat` > 1). **Pendiente:** el pelo del amigo no se mueve con el aire (los personajes son dibujos 2D; solo se ven las rayas de aire caliente).
+
+## Montaje (2026-11-29)
+- Voz master: ES Nebu 48,3 s (3,19 palabras/s, atempo 1,16) · EN Brian 45,4 s (3,15 palabras/s, atempo 1,17). Plano 1 ES repetido (estaba plano: 8,5 → 12,7 dB).
+- Código: `src/pilot1/shots.tsx` + `Episode.tsx`; composiciones `Pilot1Short-ES` / `Pilot1Short-EN`.
+- Vídeos: `episodes/pilot1_secador_es/out/secador_es.mp4`, `episodes/pilot1_secador_en/out/secador_en.mp4`.
 
 ## Casting de voz
 - Narrador ES: borrador Kokoro `em_alex` → master ElevenLabs **Nebu** (`rHTtFjgYAGnQOQw7Alsk`).
