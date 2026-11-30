@@ -14,7 +14,8 @@ Tags: #bollos #comosehace #reposteria #curiosidades #fabrica
 ## Automatización de la palabra clave (comentario → DM)
 - Palabra clave: **CREMA** (acepta también «crema»).
 - Respuesta automática por DM (texto exacto): «¡Aquí lo tienes: bollos rellenos en casa! 🍩 Hornea, deja enfriar, haz 1–3 agujeritos por debajo con una brocheta y rellena con manga y boquilla larga hasta que el bollo pese un poco más. Si quieres ver la fábrica entera, el vídeo completo está en mi perfil.»
-- **Pendiente tuyo:** configurar la automatización en IG/TikTok con ese texto (y el enlace al vídeo largo cuando exista).
+- Adjunto del DM: **`episodes/ep15_es/guia/guia_crema.pdf`** (3 páginas A4: bollos, crema pastelera, relleno con aguja + truco de la báscula). Fuente editable: `guia/guia_crema.html`.
+- **Pendiente tuyo:** configurar la automatización en IG/TikTok con ese texto + el PDF (súbelo a Drive o similar y pega el enlace si la herramienta no admite adjuntos).
 - Comentario fijado: «Comenta CREMA 👇 y te llega por privado cómo rellenarlos en casa».
 
 Miniatura recomendada: `episodes/ep15_es/out/thumbnail_short_1.png` (1080x1920, «NI UN CORTE / Y LLENO DE CREMA», bollo en corte con la aguja + amigo sorprendido). Alternativa: `thumbnail_short_4.png` («NO LO RELLENAN ANTES DEL HORNO»). Las 10 opciones: `out/shot_short.png` (la #6 tiene la etiqueta inferior cortada: no usar).
