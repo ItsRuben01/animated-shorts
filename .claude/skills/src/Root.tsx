@@ -21,6 +21,7 @@ import { ThumbnailSheet, ThumbCard } from "./thumbnails/ThumbnailSheet";
 import { CastSheet } from "./engine/CastSheet";
 import { CtaPreview } from "./engine/CtaPreview";
 import { PilotStillES, PilotStillEN } from "./pilot1/Pilot";
+import { Pilot1CoverES, Pilot1CoverEN } from "./pilot1/Covers";
 import { Pilot1EN, Pilot1ES, Pilot1ShotEN, Pilot1ShotES, totalFrames as pilot1Frames } from "./pilot1/Episode";
 
 export const Root: React.FC = () => (
@@ -118,6 +119,8 @@ export const Root: React.FC = () => (
     {/* piloto serie «¿Qué pasa dentro de tu…?» — secador (fotogramas de prueba) */}
     <Composition id="Pilot1Still-ES" component={PilotStillES} width={1080} height={1920} fps={30} durationInFrames={90} defaultProps={{ id: 1 }} />
     <Composition id="Pilot1Still-EN" component={PilotStillEN} width={1080} height={1920} fps={30} durationInFrames={90} defaultProps={{ id: 1 }} />
+    <Composition id="Pilot1Cover-ES" component={Pilot1CoverES} width={1080} height={1920} fps={30} durationInFrames={1} defaultProps={{ id: 1 }} />
+    <Composition id="Pilot1Cover-EN" component={Pilot1CoverEN} width={1080} height={1920} fps={30} durationInFrames={1} defaultProps={{ id: 1 }} />
     <Composition id="Pilot1Short-ES" component={Pilot1ES} width={1080} height={1920} fps={30} durationInFrames={pilot1Frames(30, "es")} defaultProps={{ captions: true, music: true }} />
     <Composition id="Pilot1Short-EN" component={Pilot1EN} width={1080} height={1920} fps={30} durationInFrames={pilot1Frames(30, "en")} defaultProps={{ captions: true, music: true }} />
     <Composition id="Pilot1Shot-ES" component={Pilot1ShotES} width={1080} height={1920} fps={30} durationInFrames={300} defaultProps={{ id: 1 }} />
