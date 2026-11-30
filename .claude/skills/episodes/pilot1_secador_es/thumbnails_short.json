@@ -1,0 +1,172 @@
+{
+ "cardWidth": 1080,
+ "cardHeight": 1920,
+ "hooks": [
+  {
+   "index": 1,
+   "archetype": "The Impossible Paradox",
+   "theme": "cream",
+   "highlightBox": true,
+   "topPill": "RAYOS X",
+   "headlineTop": "UN HILO ARDIENDO",
+   "headlineSerif": "EN TU CABEZA",
+   "refImage": "thumb_refs/pilot1_secador_es/short_ref_1.png",
+   "bottomPill": "¿QUÉ PASA DENTRO?",
+   "characterPose": "shocked",
+   "characterSide": "right",
+   "arrow": true,
+   "characterSpec": {
+    "hat": "none",
+    "outfit": "plaid",
+    "coat": "#3a7bd5",
+    "plaid": "#1d3f7a",
+    "hair": "#4a2e1e",
+    "hairline": "mop",
+    "face": "scream",
+    "pants": "#2f2f4a",
+    "freckles": true
+   }
+  },
+  {
+   "index": 2,
+   "archetype": "Big Number Centerpiece",
+   "theme": "cream",
+   "highlightBox": true,
+   "topPill": "COMO UN HERVIDOR",
+   "headlineTop": "TU SECADOR",
+   "headlineSerif": "GASTA",
+   "refImage": "thumb_refs/pilot1_secador_es/short_ref_2.png",
+   "bigMetric": "2.000 W",
+   "bottomPill": "HILO DE NÍQUEL-CROMO"
+  },
+  {
+   "index": 3,
+   "archetype": "CAD Selection Box Mystery",
+   "theme": "dark",
+   "highlightBox": true,
+   "topPill": "PIEZA OCULTA",
+   "headlineTop": "LA TIRA QUE",
+   "headlineSerif": "LO SALVA",
+   "refImage": "thumb_refs/pilot1_secador_es/short_ref_6.png",
+   "bottomPill": "CORTA LA CORRIENTE",
+   "stampText": "SIN AIRE"
+  },
+  {
+   "index": 4,
+   "archetype": "Stop Paying / Stop Doing X",
+   "theme": "cream",
+   "highlightBox": true,
+   "topPill": "ERROR COMÚN",
+   "headlineTop": "DEJA DE IGNORAR",
+   "headlineSerif": "ESTA REJILLA",
+   "refImage": "thumb_refs/pilot1_secador_es/short_ref_5.png",
+   "bottomPill": "PELUSA = CALOR",
+   "characterPose": "pointing",
+   "characterSpec": {
+    "hat": "none",
+    "outfit": "plaid",
+    "coat": "#3a7bd5",
+    "plaid": "#1d3f7a",
+    "hair": "#4a2e1e",
+    "hairline": "mop",
+    "face": "scream",
+    "pants": "#2f2f4a",
+    "freckles": true
+   }
+  },
+  {
+   "index": 5,
+   "archetype": "Before vs. After / Myth vs. Reality",
+   "theme": "dark",
+   "highlightBox": true,
+   "topPill": "FRÍO / CALIENTE",
+   "headlineTop": "ENTRA FRÍO",
+   "headlineSerif": "SALE A 60 °C",
+   "refImage": "thumb_refs/pilot1_secador_es/short_ref_4.png",
+   "bottomPill": "PASA POR EL HILO"
+  },
+  {
+   "index": 6,
+   "archetype": "1-Line / 1-Piece Secret",
+   "theme": "cream",
+   "highlightBox": true,
+   "topPill": "EL TRUCO",
+   "headlineTop": "UN CEPILLO",
+   "headlineSerif": "DE DIENTES VIEJO",
+   "refImage": "thumb_refs/pilot1_secador_es/short_ref_5.png",
+   "bigMetric": "1",
+   "bottomPill": "ALARGA SU VIDA",
+   "characterPose": "amazed",
+   "characterSpec": {
+    "hat": "none",
+    "outfit": "plaid",
+    "coat": "#3a7bd5",
+    "plaid": "#1d3f7a",
+    "hair": "#4a2e1e",
+    "hairline": "mop",
+    "face": "scream",
+    "pants": "#2f2f4a",
+    "freckles": true
+   }
+  },
+  {
+   "index": 7,
+   "archetype": "The Price / Scale Shock",
+   "theme": "dark",
+   "highlightBox": true,
+   "topPill": "SI EL AIRE SE PARA",
+   "headlineTop": "EL HILO SE PONE",
+   "headlineSerif": "AL ROJO VIVO",
+   "refImage": "thumb_refs/pilot1_secador_es/short_ref_3.png",
+   "bigMetric": "2.000 W"
+  },
+  {
+   "index": 8,
+   "archetype": "Time-Limit Challenge",
+   "theme": "dark",
+   "highlightBox": true,
+   "topPill": "EN 48 SEGUNDOS",
+   "headlineTop": "TU SECADOR",
+   "headlineSerif": "POR DENTRO",
+   "refImage": "thumb_refs/pilot1_secador_es/short_ref_2.png",
+   "bigMetric": "48 s",
+   "footerHandwritten": "¡ábrelo conmigo!"
+  },
+  {
+   "index": 9,
+   "archetype": "Hidden Error / What Went Wrong",
+   "theme": "cream",
+   "highlightBox": true,
+   "topPill": "FALLO MÁS COMÚN",
+   "headlineTop": "¿SE APAGA",
+   "headlineSerif": "SOLO?",
+   "refImage": "thumb_refs/pilot1_secador_es/short_ref_5.png",
+   "bottomPill": "REJILLA TAPADA",
+   "stampText": "PELUSA",
+   "characterPose": "shocked",
+   "characterSpec": {
+    "hat": "none",
+    "outfit": "plaid",
+    "coat": "#3a7bd5",
+    "plaid": "#1d3f7a",
+    "hair": "#4a2e1e",
+    "hairline": "mop",
+    "face": "scream",
+    "pants": "#2f2f4a",
+    "freckles": true
+   }
+  },
+  {
+   "index": 10,
+   "archetype": "The 4th Missing Piece",
+   "theme": "dark",
+   "highlightBox": true,
+   "topPill": "3 SECRETOS",
+   "headlineTop": "CÓMO CALIENTA",
+   "headlineSerif": "Y QUÉ LO MATA",
+   "refImage": "thumb_refs/pilot1_secador_es/short_ref_1.png",
+   "bigMetric": "?",
+   "bottomPill": "SECADOR EN RAYOS X"
+  }
+ ]
+}
