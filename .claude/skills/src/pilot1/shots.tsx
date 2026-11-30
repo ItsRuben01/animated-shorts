@@ -25,8 +25,8 @@ const cam = (from: V3, look: V3, fov = 42, to: V3 = from, lookTo: V3 = look) => 
 const useT = () => { const f = useCurrentFrame(); const { fps } = useVideoConfig(); return f / fps; };
 
 const CARDS = { y: 0.215, w: 0.44 };
-const Friend: React.FC<{ pos: V3; h?: number; face?: Expression; armL?: Arm; armR?: Arm; look?: number; seed?: number }> = ({ pos, h = 3.6, face = "scream", armL = "down", armR = "down", look = 0.8, seed = 3 }) => (
-  <Toon spec={friend} pos={pos} h={h} seed={seed} groundShadow={false} pose={{ face, armL, armR, look, talk: false }} />
+const Friend: React.FC<{ pos: V3; h?: number; face?: Expression; armL?: Arm; armR?: Arm; look?: number; seed?: number; wind?: number }> = ({ pos, h = 3.6, face = "scream", armL = "down", armR = "down", look = 0.8, seed = 3, wind = 0 }) => (
+  <Toon spec={friend} pos={pos} h={h} seed={seed} groundShadow={false} pose={{ face, armL, armR, look, talk: false, wind, windDir: -1 }} />
 );
 
 // the cut-away view used across the body (same pose as the test still)
@@ -58,7 +58,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
     1: ({ dur }) => <Stage look={hookLook} dur={dur} cam={cam([0, -0.6, 6.2], [0, -0.95, 0], 42, [0, -0.55, 5.6], [0, -0.9, 0])} focusTarget={[0.5, -0.6, 1.0]}>
       <Backdrop c={HOOK_BG} />
       <Bathroom />
-      <Friend pos={[-0.62, -3.55, -0.6]} armL="up" />
+      <Friend pos={[-0.62, -3.55, -0.6]} armL="up" wind={1} />
       <Dryer pos={[0.78, -0.55, 1.0]} rot={[0.12, Math.PI + 0.45, -0.1]} s={0.72} rpm={4} heat={1} air={1} ghost={(t) => 0.85 * ease(ramp(t, 0.5, 1.4))} />
     </Stage>,
 
@@ -123,7 +123,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
       <Stage look={xrayLook} dur={dur} cam={cam([0.0, 0.3, 4.6], [0.0, 0.0, 0], 40, [0.05, 0.3, 4.1], [0.05, 0.05, 0])}>
         <Backdrop c={XRAY_BG} />
         <BimetalNow dur={dur} />
-        <pointLight position={[0.8, -0.9, -0.8]} color="#ff3a18" intensity={6} distance={4} />
+        <pointLight position={[0.2, -0.8, -0.6]} color="#ff3a18" intensity={7} distance={4} />
       </Stage>
       <ProgressCards total={3} flips={[-1, S(dur) - 0.5]} active={1} y={CARDS.y} w={CARDS.w} />
     </>,
@@ -162,7 +162,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
     </>,
 
     // 14 CTA — comment keyword on a phone in the bathroom
-    14: ({ dur }) => <Stage look={hookLook} dur={dur} cam={cam([0.3, -1.1, 6.2], [0.3, -1.2, 0.8], 40, [0.3, -1.15, 5.8], [0.3, -1.2, 0.8])}>
+    14: ({ dur }) => <Stage look={hookLook} dur={dur} cam={cam([0.3, -0.72, 6.6], [0.3, -0.78, 0.8], 40, [0.3, -0.76, 6.2], [0.3, -0.78, 0.8])}>
       <Backdrop c={HOOK_BG} />
       <Bathroom />
       <Box size={[2.2, 0.9, 1.4]} pos={[0.3, -3.15, 0.8]} color="#ffffff" rough={0.5} ink />
@@ -174,7 +174,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
     15: ({ dur }) => <Stage look={hookLook} dur={dur} cam={cam([0, -0.55, 5.6], [0, -0.9, 0], 42, [0, -0.6, 6.4], [0, -0.95, 0])}>
       <Backdrop c={HOOK_BG} />
       <Bathroom />
-      <Friend pos={[-0.62, -3.55, -0.6]} face="happy" armL="wave" look={0.6} seed={6} />
+      <Friend pos={[-0.62, -3.55, -0.6]} face="happy" armL="wave" look={0.6} seed={6} wind={0.8} />
       <Dryer pos={[0.78, -0.55, 1.0]} rot={[0.12, Math.PI + 0.45, -0.1]} s={0.72} rpm={4} heat={1} air={1} ghost={0.85} />
     </Stage>,
   };
@@ -194,8 +194,10 @@ const BimetalNow: React.FC<{ dur: number }> = ({ dur }) => {
   const t = useT();
   const S = dur / 30;
   return (
-    <group position={[-0.62, -0.42, 0]} rotation={[0.35, -0.2, 0.4]} scale={0.78}>
-      <Bimetal bend={ease(ramp(t, 0.6, S * 0.55))} />
+    <group rotation={[0.4, -0.3, 0.3]} scale={0.72}>
+      <group position={[-0.75, 0.35, 0]}>
+        <Bimetal bend={ease(ramp(t, 0.6, S * 0.55))} />
+      </group>
     </group>
   );
 };

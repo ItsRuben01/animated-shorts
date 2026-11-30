@@ -10,6 +10,7 @@ import * as THREE from "three";
 import { sky } from "../engine/tex";
 import { fontFamily } from "../engine/font";
 import { Dryer } from "./Dryer";
+import { StudioEnv } from "./detail";
 
 type Lang = "es" | "en";
 
@@ -43,10 +44,13 @@ export const friend: ToonSpec = {
 export const Backdrop: React.FC<{ c: [string, string, string] }> = ({ c }) => {
   const tex = React.useMemo(() => sky(c[0], c[1], c[2], "rgba(255,255,255,0.07)"), [c[0], c[1], c[2]]);
   return (
+    <>
+    <StudioEnv />
     <mesh scale={[-60, 60, 60]}>
       <sphereGeometry args={[1, 48, 24]} />
       <meshBasicMaterial map={tex} side={THREE.BackSide} depthWrite={false} fog={false} toneMapped={false} />
     </mesh>
+    </>
   );
 };
 export const HOOK_BG: [string, string, string] = ["#2ee6d6", "#1a9be6", "#3b2db0"];
@@ -177,7 +181,7 @@ const Hook: React.FC<{ lang: Lang }> = ({ lang }) => {
     <AbsoluteFill style={{ background: "#000" }}>
       <Stage look={hookLook} dur={90} cam={cam([0, -0.6, 6.2], [0, -0.95, 0], 42)} focusTarget={[0.5, -0.6, 1.0]}>
         <Backdrop c={HOOK_BG} />
-        <Toon spec={friend} pos={[-0.62, -3.55, -0.6]} h={3.6} seed={3} groundShadow={false} pose={{ face: "scream", armL: "up", armR: "down", look: 0.9 }} />
+        <Toon spec={friend} pos={[-0.62, -3.55, -0.6]} h={3.6} seed={3} groundShadow={false} pose={{ face: "scream", armL: "up", armR: "down", look: 0.9, wind: 1, windDir: -1 }} />
         <Dryer pos={[0.78, -0.55, 1.0]} rot={[0.12, Math.PI + 0.45, -0.1]} s={0.72} rpm={4} heat={1} air={1} />
       </Stage>
       <Kicker text={T.kicker} y={0.06} />
