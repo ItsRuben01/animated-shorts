@@ -1,0 +1,172 @@
+{
+ "cardWidth": 1080,
+ "cardHeight": 1920,
+ "hooks": [
+  {
+   "index": 1,
+   "archetype": "The Impossible Paradox",
+   "theme": "cream",
+   "highlightBox": true,
+   "topPill": "X-RAY",
+   "headlineTop": "A BURNING WIRE",
+   "headlineSerif": "AT YOUR HEAD",
+   "refImage": "thumb_refs/pilot1_secador_en/short_ref_1.png",
+   "bottomPill": "WHAT'S INSIDE?",
+   "characterPose": "shocked",
+   "characterSide": "right",
+   "arrow": true,
+   "characterSpec": {
+    "hat": "none",
+    "outfit": "plaid",
+    "coat": "#3a7bd5",
+    "plaid": "#1d3f7a",
+    "hair": "#4a2e1e",
+    "hairline": "mop",
+    "face": "scream",
+    "pants": "#2f2f4a",
+    "freckles": true
+   }
+  },
+  {
+   "index": 2,
+   "archetype": "Big Number Centerpiece",
+   "theme": "cream",
+   "highlightBox": true,
+   "topPill": "SAME AS A KETTLE",
+   "headlineTop": "YOUR DRYER",
+   "headlineSerif": "PULLS",
+   "refImage": "thumb_refs/pilot1_secador_en/short_ref_2.png",
+   "bigMetric": "2,000 W",
+   "bottomPill": "NICKEL-CHROME WIRE"
+  },
+  {
+   "index": 3,
+   "archetype": "CAD Selection Box Mystery",
+   "theme": "dark",
+   "highlightBox": true,
+   "topPill": "HIDDEN PART",
+   "headlineTop": "THE STRIP THAT",
+   "headlineSerif": "SAVES IT",
+   "refImage": "thumb_refs/pilot1_secador_en/short_ref_6.png",
+   "bottomPill": "CUTS THE POWER",
+   "stampText": "NO AIR"
+  },
+  {
+   "index": 4,
+   "archetype": "Stop Paying / Stop Doing X",
+   "theme": "cream",
+   "highlightBox": true,
+   "topPill": "COMMON MISTAKE",
+   "headlineTop": "STOP IGNORING",
+   "headlineSerif": "THIS GRILLE",
+   "refImage": "thumb_refs/pilot1_secador_en/short_ref_5.png",
+   "bottomPill": "FLUFF = HEAT",
+   "characterPose": "pointing",
+   "characterSpec": {
+    "hat": "none",
+    "outfit": "plaid",
+    "coat": "#3a7bd5",
+    "plaid": "#1d3f7a",
+    "hair": "#4a2e1e",
+    "hairline": "mop",
+    "face": "scream",
+    "pants": "#2f2f4a",
+    "freckles": true
+   }
+  },
+  {
+   "index": 5,
+   "archetype": "Before vs. After / Myth vs. Reality",
+   "theme": "dark",
+   "highlightBox": true,
+   "topPill": "COLD / HOT",
+   "headlineTop": "GOES IN COLD",
+   "headlineSerif": "OUT AT 60 °C",
+   "refImage": "thumb_refs/pilot1_secador_en/short_ref_4.png",
+   "bottomPill": "THROUGH THE WIRE"
+  },
+  {
+   "index": 6,
+   "archetype": "1-Line / 1-Piece Secret",
+   "theme": "cream",
+   "highlightBox": true,
+   "topPill": "THE TRICK",
+   "headlineTop": "ONE OLD",
+   "headlineSerif": "TOOTHBRUSH",
+   "refImage": "thumb_refs/pilot1_secador_en/short_ref_5.png",
+   "bigMetric": "1",
+   "bottomPill": "LASTS LONGER",
+   "characterPose": "amazed",
+   "characterSpec": {
+    "hat": "none",
+    "outfit": "plaid",
+    "coat": "#3a7bd5",
+    "plaid": "#1d3f7a",
+    "hair": "#4a2e1e",
+    "hairline": "mop",
+    "face": "scream",
+    "pants": "#2f2f4a",
+    "freckles": true
+   }
+  },
+  {
+   "index": 7,
+   "archetype": "The Price / Scale Shock",
+   "theme": "dark",
+   "highlightBox": true,
+   "topPill": "IF THE AIR STOPS",
+   "headlineTop": "THE WIRE TURNS",
+   "headlineSerif": "RED-HOT",
+   "refImage": "thumb_refs/pilot1_secador_en/short_ref_3.png",
+   "bigMetric": "2,000 W"
+  },
+  {
+   "index": 8,
+   "archetype": "Time-Limit Challenge",
+   "theme": "dark",
+   "highlightBox": true,
+   "topPill": "IN 45 SECONDS",
+   "headlineTop": "YOUR DRYER",
+   "headlineSerif": "FROM INSIDE",
+   "refImage": "thumb_refs/pilot1_secador_en/short_ref_2.png",
+   "bigMetric": "45 s",
+   "footerHandwritten": "open it with me!"
+  },
+  {
+   "index": 9,
+   "archetype": "Hidden Error / What Went Wrong",
+   "theme": "cream",
+   "highlightBox": true,
+   "topPill": "MOST COMMON FAULT",
+   "headlineTop": "CUTS OUT",
+   "headlineSerif": "BY ITSELF?",
+   "refImage": "thumb_refs/pilot1_secador_en/short_ref_5.png",
+   "bottomPill": "CLOGGED GRILLE",
+   "stampText": "FLUFF",
+   "characterPose": "shocked",
+   "characterSpec": {
+    "hat": "none",
+    "outfit": "plaid",
+    "coat": "#3a7bd5",
+    "plaid": "#1d3f7a",
+    "hair": "#4a2e1e",
+    "hairline": "mop",
+    "face": "scream",
+    "pants": "#2f2f4a",
+    "freckles": true
+   }
+  },
+  {
+   "index": 10,
+   "archetype": "The 4th Missing Piece",
+   "theme": "dark",
+   "highlightBox": true,
+   "topPill": "3 SECRETS",
+   "headlineTop": "HOW IT HEATS",
+   "headlineSerif": "& WHAT KILLS IT",
+   "refImage": "thumb_refs/pilot1_secador_en/short_ref_1.png",
+   "bigMetric": "?",
+   "bottomPill": "HAIR DRYER X-RAY"
+  }
+ ]
+}
