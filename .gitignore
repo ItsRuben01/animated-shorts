@@ -20,3 +20,6 @@ Thumbs.db
 **/render-frames*/
 # Caché de tomas de ElevenLabs (audio en base64, se regenera)
 tmp/
+# Mezclas del vídeo largo (~85 MB cada una): se regeneran con node scripts/sound.mjs ep7_long_es
+.claude/skills/public/ep7_long_es/bed.wav
+.claude/skills/public/ep7_long_es/mix.wav
