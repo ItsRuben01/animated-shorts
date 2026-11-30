@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nebu · ¿Cómo se hace?</title>
+<meta name="description" content="Fábricas e ingeniería en dibujos animados. Procesos reales, con humor y en menos de 1 minuto.">
+<meta property="og:title" content="Nebu · ¿Cómo se hace?">
+<meta property="og:description" content="Fábricas e ingeniería en dibujos animados. Procesos reales, con humor y en menos de 1 minuto.">
+<meta property="og:image" content="og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ff7a1a">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ff7a1a; --bg2: #ffa04d; --ink: #16131a; --paper: #fffaf3; --yellow: #ffd21f;
+    --yt: #e2472b; --tt: #16131a; --ig: #c13584; --en: #2f5c9c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  html { background: #e8620c; }
+  body {
+    min-height: 100vh; color: var(--ink); font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(ellipse at 50% 20%, var(--bg2) 0%, var(--bg) 55%, #e8620c 100%) no-repeat;
+    background-color: #e8620c;
+  }
+  body::before { /* trama de puntos, igual que el banner */
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(255,255,255,.16) 2px, transparent 2.5px); background-size: 28px 28px;
+  }
+  main { position: relative; max-width: 480px; margin: 0 auto; padding: 40px 16px 32px; text-align: center; }
+  .avatar {
+    width: 132px; height: 132px; border-radius: 50%; border: 6px solid var(--ink); display: block; margin: 0 auto;
+    box-shadow: 0 6px 0 var(--ink);
+  }
+  h1 {
+    margin: 22px 0 4px; font-weight: 900; font-size: clamp(34px, 10vw, 46px); line-height: 1; letter-spacing: -1px; color: #fff;
+    -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; text-shadow: 0 5px 0 var(--ink);
+  }
+  .handle { font-weight: 800; font-size: 15px; opacity: .8; margin: 10px 0 0; }
+  .sub { font-weight: 800; font-size: 18px; margin: 14px 0 8px; text-wrap: balance; }
+  .tag {
+    display: inline-block; background: var(--ink); color: var(--yellow); font-weight: 700; font-size: 14px;
+    padding: 7px 14px; border-radius: 10px;
+  }
+  nav { margin-top: 28px; display: flex; flex-direction: column; gap: 14px; }
+  a.btn {
+    display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--ink);
+    background: var(--paper); border: 4px solid var(--ink); border-radius: 18px; padding: 14px 16px;
+    box-shadow: 0 5px 0 var(--ink); transition: transform .08s, box-shadow .08s; text-align: left;
+  }
+  a.btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--ink); }
+  a.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+  a.btn:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+  .ico {
+    flex: 0 0 48px; height: 48px; border-radius: 12px; border: 3px solid var(--ink); display: grid; place-items: center; color: #fff;
+  }
+  .ico svg { width: 24px; height: 24px; }
+  .txt { flex: 1; min-width: 0; }
+  .txt b { display: block; font-weight: 900; font-size: 18px; }
+  .txt span { display: block; font-weight: 600; font-size: 14px; opacity: .75; }
+  .arrow { font-weight: 900; font-size: 22px; }
+  a.main { background: var(--yellow); padding: 18px 16px; }
+  a.main .txt b { font-size: 21px; }
+  .yt { background: var(--yt); } .tt { background: var(--tt); } .ig { background: var(--ig); } .en { background: var(--en); }
+  footer { margin-top: 30px; font-weight: 600; font-size: 13px; opacity: .75; text-wrap: balance; }
+</style>
+</head>
+<body>
+<main>
+  <img class="avatar" src="avatar.jpg" width="132" height="132" alt="Nebu, el personaje del canal, con casco amarillo y gafas de seguridad">
+  <h1>¿CÓMO SE HACE?</h1>
+  <p class="handle">Nebu · @nebuu3d</p>
+  <p class="sub">Fábricas e ingeniería en dibujos animados</p>
+  <span class="tag">Procesos reales · con humor · en &lt;1 min</span>
+
+  <nav aria-label="Redes sociales">
+    <a class="btn main" href="https://www.youtube.com/channel/UCuNcs2GnJMskiFw_pyKS9kQ?sub_confirmation=1" rel="noopener">
+      <span class="ico yt"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+      <span class="txt"><b>YouTube</b><span>Todos los vídeos · suscríbete</span></span><span class="arrow" aria-hidden="true">→</span>
+    </a>
+    <a class="btn" href="https://www.tiktok.com/@nebuu3d" rel="noopener">
+      <span class="ico tt"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 3h3c.3 2.3 1.8 3.8 4 4v3c-1.5 0-2.9-.4-4-1.2V15a6 6 0 1 1-6-6v3.1A3 3 0 1 0 14 15z"/></svg></span>
+      <span class="txt"><b>TikTok</b><span>@nebuu3d</span></span><span class="arrow" aria-hidden="true">→</span>
+    </a>
+    <a class="btn" href="https://www.instagram.com/nebuu3d/" rel="noopener">
+      <span class="ico ig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/></svg></span>
+      <span class="txt"><b>Instagram</b><span>@nebuu3d</span></span><span class="arrow" aria-hidden="true">→</span>
+    </a>
+    <a class="btn" href="https://www.youtube.com/channel/UC_IymQwOnZCuROyQOrHowZg?sub_confirmation=1" rel="noopener" lang="en">
+      <span class="ico en"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+      <span class="txt"><b>English channel</b><span>How Is It Made? · YouTube</span></span><span class="arrow" aria-hidden="true">→</span>
+    </a>
+    <!-- Tienda de impresión 3D (descomentar y poner el enlace si sigue activa)
+    <a class="btn" href="https://atom.bio/impresionesnebu3d" rel="noopener">
+      <span class="ico" style="background:#6b5d50"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/></svg></span>
+      <span class="txt"><b>Impresiones 3D</b><span>Encargos y tienda</span></span><span class="arrow" aria-hidden="true">→</span>
+    </a>
+    -->
+  </nav>
+
+  <footer>¿Qué proceso quieres que expliquemos? Déjalo en los comentarios 👇</footer>
+</main>
+</body>
+</html>
