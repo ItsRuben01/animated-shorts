@@ -66,10 +66,10 @@ const studio = (top: string, mid: string, bottom: string): Look => ({
 export const hookLook = studio("#19c9d6", "#1a8fe0", "#2a2c9a");
 export const xrayLook: Look = { ...studio("#16124a", "#2b2290", "#5a2a9a"), bloom: 0.7, exposure: 1.2 };
 
-const ink = "#140f1f";
+export const ink = "#140f1f";
 
 // ---------- flat overlays (our own look: white sticker card, thick ink outline, yellow highlight) ----------
-const Kicker: React.FC<{ text: string; y: number }> = ({ text, y }) => {
+export const Kicker: React.FC<{ text: string; y: number }> = ({ text, y }) => {
   const { width, height } = useVideoConfig();
   const s = width / 1080;
   return (
@@ -83,7 +83,7 @@ const Kicker: React.FC<{ text: string; y: number }> = ({ text, y }) => {
   );
 };
 
-const TitleCard: React.FC<{ lines: string[]; hi: number; y: number; size?: number; tilt?: number }> = ({ lines, hi, y, size = 104, tilt = -2.5 }) => {
+export const TitleCard: React.FC<{ lines: string[]; hi: number; y: number; size?: number; tilt?: number }> = ({ lines, hi, y, size = 104, tilt = -2.5 }) => {
   const { width, height } = useVideoConfig();
   const s = width / 1080;
   return (
@@ -104,7 +104,7 @@ const TitleCard: React.FC<{ lines: string[]; hi: number; y: number; size?: numbe
   );
 };
 
-const SubPill: React.FC<{ text: string; y: number; size?: number }> = ({ text, y, size = 42 }) => {
+export const SubPill: React.FC<{ text: string; y: number; size?: number }> = ({ text, y, size = 42 }) => {
   const { width, height } = useVideoConfig();
   const s = width / 1080;
   return (
@@ -118,7 +118,7 @@ const SubPill: React.FC<{ text: string; y: number; size?: number }> = ({ text, y
 };
 
 // big RPM dial (ours: round gauge, not a bar)
-const RpmDial: React.FC<{ x: number; y: number; value: string; unit: string; k: number }> = ({ x, y, value, unit, k }) => {
+export const RpmDial: React.FC<{ x: number; y: number; value: string; unit: string; k: number }> = ({ x, y, value, unit, k }) => {
   const { width, height } = useVideoConfig();
   const s = width / 1080;
   const R = 120 * s;
@@ -147,7 +147,7 @@ const RpmDial: React.FC<{ x: number; y: number; value: string; unit: string; k: 
 };
 
 // callout: dot on the part + line + label
-const Callout: React.FC<{ at: [number, number]; to: [number, number]; title: string; num: string; color?: string; side?: "L" | "R" }> = ({ at, to, title, num, color = "#7ff3ff", side }) => {
+export const Callout: React.FC<{ at: [number, number]; to: [number, number]; title: string; num: string; color?: string; side?: "L" | "R" }> = ({ at, to, title, num, color = "#7ff3ff", side }) => {
   const { width, height } = useVideoConfig();
   const s = width / 1080;
   const [ax, ay] = [at[0] * width, at[1] * height];
