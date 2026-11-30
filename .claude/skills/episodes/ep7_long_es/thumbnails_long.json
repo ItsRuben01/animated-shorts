@@ -1,0 +1,16 @@
+{
+  "cardWidth": 1280,
+  "cardHeight": 720,
+  "hooks": [
+    {"index":1,"archetype":"The Impossible Paradox","theme":"cream","topPill":"PROCESO COMPLETO","headlineTop":"LA SAL NO LO PUDRE","headlineSerif":"LO SALVA","highlightBox":true,"refImage":"thumb_refs/ep7_long_es/long_ref_1.png","bottomPill":"DEL PEPINO AL TARRO","characterPose":"shocked","characterSide":"right","arrow":true},
+    {"index":2,"archetype":"Big Number Centerpiece","theme":"cream","topPill":"ESCALA REAL","bigMetric":"40.000 L","headlineTop":"UN SOLO TANQUE","headlineSerif":"DE PEPINILLOS","highlightBox":true,"refImage":"thumb_refs/ep7_long_es/long_ref_1.png","bottomPill":"HASTA 1 AÑO DENTRO"},
+    {"index":3,"archetype":"CAD Selection Box Mystery","theme":"dark","topPill":"DEFECTO DE FÁBRICA","headlineTop":"¿POR QUÉ ESTÁ","headlineSerif":"HUECO POR DENTRO?","highlightBox":true,"refImage":"thumb_refs/ep7_long_es/long_ref_2.png","bottomPill":"TANQUE MAL VIGILADO"},
+    {"index":4,"archetype":"Stop Paying / Stop Doing X","theme":"cream","topPill":"OJO EN CASA","headlineTop":"NO LO FERMENTES","headlineSerif":"SIN MIRAR EL pH","highlightBox":true,"stampText":"4,6","refImage":"thumb_refs/ep7_long_es/long_ref_3.png","bottomPill":"LA LÍNEA INVISIBLE","characterPose":"pointing"},
+    {"index":5,"archetype":"Before vs. After / Myth vs. Reality","theme":"dark","topPill":"MITO VS REALIDAD","headlineTop":"NO ES UN PEPINO","headlineSerif":"CON VINAGRE Y YA","highlightBox":true,"refImage":"thumb_refs/ep7_long_es/long_ref_1.png","bottomPill":"QUÍMICA + BIOLOGÍA"},
+    {"index":6,"archetype":"1-Line / 1-Piece Secret","theme":"cream","topPill":"EL DATO CLAVE","bigMetric":"pH 4,6","headlineTop":"RICO","headlineSerif":"O PELIGROSO","highlightBox":true,"refImage":"thumb_refs/ep7_long_es/long_ref_3.png","bottomPill":"UNA SOLA CIFRA"},
+    {"index":7,"archetype":"The Price / Scale Shock","theme":"dark","topPill":"HISTORIA","bigMetric":"+4000 AÑOS","headlineTop":"EL PEPINILLO","headlineSerif":"ES MÁS VIEJO QUE ROMA","highlightBox":true,"refImage":"thumb_refs/ep7_long_es/long_ref_1.png","bottomPill":"MESOPOTAMIA"},
+    {"index":8,"archetype":"Time-Limit Challenge","theme":"cream","topPill":"TÚNEL DE CALOR","bigMetric":"74 °C","headlineTop":"15 MINUTOS","headlineSerif":"QUE LO CAMBIAN TODO","highlightBox":true,"refImage":"thumb_refs/ep7_long_es/long_ref_3.png","footerHandwritten":"pasteurizado ✓"},
+    {"index":9,"archetype":"Hidden Error / What Went Wrong","theme":"dark","topPill":"LO QUE SALE MAL","headlineTop":"PEPINILLOS","headlineSerif":"HUECOS","highlightBox":true,"refImage":"thumb_refs/ep7_long_es/long_ref_2.png","bottomPill":"Y CÓMO LO EVITAN","characterPose":"shocked"},
+    {"index":10,"archetype":"The 4th Missing Piece","theme":"cream","topPill":"3 COSAS QUE NO SABÍAS","bigMetric":"3","headlineTop":"SECRETOS","headlineSerif":"DEL PEPINILLO","highlightBox":true,"refImage":"thumb_refs/ep7_long_es/long_ref_2.png","bottomPill":"SAL · GAS · pH"}
+  ]
+}
