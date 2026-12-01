@@ -8,6 +8,8 @@ The workflow is the skill in `.claude/skills/animated-shorts/SKILL.md`. Read it 
 - Short (9:16): `npx remotion render src/index.ts Short episodes/ep1/out/episode_1.mp4 --codec=h264 --crf=18`
 - Long version (16:9): composition `Long`.
 - Always check stills before rendering: `node scripts/stills.mjs <shot ids>`.
+- Music lands on every cut: `"sync": "cuts"` (+ `"breaks": [ids]` before the twists) in `sound.json` (skill step 7.3).
+- Nothing is posted without the pre-publish check: `node scripts/check.mjs <ep>` → `check.md` + `out/check_sheet.png`; any ❌ blocks (skill step 10b).
 - Every Short/Long ends with the comment-keyword CTA ("Comenta «PALABRA»" → auto DM): `src/engine/CommentCTA.tsx`, rules in the skill (Step 5).
 - New video, new chat. Start from the latest `main`, and at the end of each step remind the user the work is only on the session branch and offer to merge it into `main` (see "One shared project" in the skill).
 - Voice master (ElevenLabs, expressive): `node scripts/elevenlabs-voice.mjs <ep> <voiceId> <label> 1.0 --dry-run` first (free), then `--target=<s>`. Default model `eleven_v4` with audio tags from `emotion`/`sayTts`; re-take flat shots only with `--only=ids` (cache = 0 credits). Never a flat documentary read: see step 6 of the skill.
