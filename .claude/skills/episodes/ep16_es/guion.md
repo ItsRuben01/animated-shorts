@@ -165,3 +165,11 @@
 119. `curious` Y en el próximo episodio de «Las piezas de tu coche»: la caja de cambios. La pieza que su inventor describió como «brutal, pero funciona».
 120. `mischievous` Y que sigues usando cada vez que arrancas… aunque tu coche sea automático.
 121. `warm` Si este vídeo te ha ayudado a entender lo que llevas bajo el capó, dale a me gusta, suscríbete para no perderte la caja de cambios y mira el siguiente vídeo del canal. ¡Hasta luego!
+
+## Capítulo 6 — Solo para los Shorts (ganchos + CTA)
+
+122. `intrigued` 1918: subieron un motor de avión a una montaña.
+   - Se dice: «Mil novecientos dieciocho: subieron un motor de avión a una montaña.»
+123. `mischievous` ¿Por qué este BMW llevaba «turbo» escrito al revés?
+124. `curious` Mira estas letras: así sabes si llevas turbo.
+125. `excited` Comenta «TURBO» y te mando el documental entero por privado. **[CTA «TURBO»]**

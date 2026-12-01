@@ -1132,5 +1132,52 @@
   "text": "If this helped you understand what's under your bonnet, hit like, subscribe so you don't miss the gearbox, and check out the next video on the channel. See you in the next one!",
   "say": "If this helped you understand what's under your hood, hit like, subscribe so you don't miss the gearbox, and check out the next video on the channel. See you in the next one!",
   "sayTts": "[warmly] If this helped you understand what's under your hood, hit like, subscribe so you don't miss the gearbox, and check out the next video on the channel. See you in the next one!"
+ },
+ {
+  "id": 122,
+  "chapter": 6,
+  "piece": 1,
+  "gap": 0.18,
+  "emotion": "intrigued",
+  "text": "1918: they hauled an aircraft engine up a mountain.",
+  "say": "Nineteen eighteen: they hauled an aircraft engine up a mountain.",
+  "sayTts": "[mischievously] Nineteen eighteen: they hauled an aircraft engine up a mountain.",
+  "short": true
+ },
+ {
+  "id": 123,
+  "chapter": 6,
+  "piece": 1,
+  "gap": 0.18,
+  "emotion": "mischievous",
+  "text": "Why did this BMW have «turbo» written backwards?",
+  "sayTts": "[mischievously] Why did this BMW have «turbo» written backwards?",
+  "short": true
+ },
+ {
+  "id": 124,
+  "chapter": 6,
+  "piece": 1,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "These letters tell you if your car's turbocharged.",
+  "sayTts": "[curious] These letters tell you if your car's turbocharged.",
+  "short": true
+ },
+ {
+  "id": 125,
+  "chapter": 6,
+  "piece": 8,
+  "gap": 0.18,
+  "emotion": "excited",
+  "text": "Comment «TURBO» and I'll DM you the full documentary.",
+  "sayTts": "[excited] Comment «TURBO» and I'll DM you the full documentary.",
+  "cta": {
+   "keyword": "TURBO",
+   "reply": "Here's the full turbo documentary!",
+   "channel": "nebuu3d",
+   "mode": "both"
+  },
+  "short": true
  }
 ]

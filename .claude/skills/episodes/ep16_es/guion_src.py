@@ -320,11 +320,21 @@ b(5, "warm", "Si este vídeo te ha ayudado a entender lo que llevas bajo el cap�
   "If this helped you understand what's under your bonnet, hit like, subscribe so you don't miss the gearbox, and check out the next video on the channel. See you in the next one!",
   "If this helped you understand what's under your hood, hit like, subscribe so you don't miss the gearbox, and check out the next video on the channel. See you in the next one!", piece=8, gap=0.3)
 
+# ---------------- Short-only lines (ids 122–125): hooks of the 9:16 cut-downs + their CTA. The Long never plays them. ----------------
+b(6, "intrigued", "1918: subieron un motor de avión a una montaña.", "Mil novecientos dieciocho: subieron un motor de avión a una montaña.",
+  "1918: they hauled an aircraft engine up a mountain.", "Nineteen eighteen: they hauled an aircraft engine up a mountain.", piece=1, short=True)
+b(6, "mischievous", "¿Por qué este BMW llevaba «turbo» escrito al revés?", None,
+  "Why did this BMW have «turbo» written backwards?", None, piece=1, short=True)
+b(6, "curious", "Mira estas letras: así sabes si llevas turbo.", None,
+  "These letters tell you if your car's turbocharged.", None, piece=1, short=True)
+b(6, "excited", "Comenta «TURBO» y te mando el documental entero por privado.", None,
+  "Comment «TURBO» and I'll DM you the full documentary.", None, piece=8, short=True, cta=True)
+
 CH_TITLES = {
   "es": {1: "El gancho y la promesa", 2: "El humo que vale dinero (la física desde cero)", 3: "1905–1945: del barco al bombardero",
-         4: "1962–1989: la calle, el retraso y la Fórmula 1", 5: "Hoy: menos gasto, el turbo eléctrico y tu coche"},
+         4: "1962–1989: la calle, el retraso y la Fórmula 1", 5: "Hoy: menos gasto, el turbo eléctrico y tu coche", 6: "Solo para los Shorts (ganchos + CTA)"},
   "en": {1: "Hook and promise", 2: "Smoke worth money (physics from scratch)", 3: "1905–1945: from ships to bombers",
-         4: "1962–1989: the street, the lag and Formula One", 5: "Today: less fuel, the electric turbo and your car"},
+         4: "1962–1989: the street, the lag and Formula One", 5: "Today: less fuel, the electric turbo and your car", 6: "Shorts only (hooks + CTA)"},
 }
 
 def build(lang):
@@ -338,6 +348,9 @@ def build(lang):
         if x.get("cta"): s["cta"] = dict(CTA_ES if lang == "es" else CTA_EN)
         if "progress" in x: s["progress"] = x["progress"]
         if "loop" in x: s["loop"] = x["loop"]
+        if x.get("short"):
+            s["short"] = True
+            if x.get("cta"): s["cta"]["reply"] = "¡Aquí tienes el documental del turbo!" if lang == "es" else "Here's the full turbo documentary!"
         out.append(s)
     return out
 

@@ -1135,5 +1135,52 @@
   "emotion": "warm",
   "text": "Si este vídeo te ha ayudado a entender lo que llevas bajo el capó, dale a me gusta, suscríbete para no perderte la caja de cambios y mira el siguiente vídeo del canal. ¡Hasta luego!",
   "sayTts": "[warmly] Si este vídeo te ha ayudado a entender lo que llevas bajo el capó, dale a me gusta, suscríbete para no perderte la caja de cambios y mira el siguiente vídeo del canal. ¡Hasta luego!"
+ },
+ {
+  "id": 122,
+  "chapter": 6,
+  "piece": 1,
+  "gap": 0.18,
+  "emotion": "intrigued",
+  "text": "1918: subieron un motor de avión a una montaña.",
+  "say": "Mil novecientos dieciocho: subieron un motor de avión a una montaña.",
+  "sayTts": "[mischievously] Mil novecientos dieciocho: subieron un motor de avión a una montaña.",
+  "short": true
+ },
+ {
+  "id": 123,
+  "chapter": 6,
+  "piece": 1,
+  "gap": 0.18,
+  "emotion": "mischievous",
+  "text": "¿Por qué este BMW llevaba «turbo» escrito al revés?",
+  "sayTts": "[mischievously] ¿Por qué este BMW llevaba «turbo» escrito al revés?",
+  "short": true
+ },
+ {
+  "id": 124,
+  "chapter": 6,
+  "piece": 1,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "Mira estas letras: así sabes si llevas turbo.",
+  "sayTts": "[curious] Mira estas letras: así sabes si llevas turbo.",
+  "short": true
+ },
+ {
+  "id": 125,
+  "chapter": 6,
+  "piece": 8,
+  "gap": 0.18,
+  "emotion": "excited",
+  "text": "Comenta «TURBO» y te mando el documental entero por privado.",
+  "sayTts": "[excited] Comenta «TURBO» y te mando el documental entero por privado.",
+  "cta": {
+   "keyword": "TURBO",
+   "reply": "¡Aquí tienes el documental del turbo!",
+   "channel": "nebuu3d",
+   "mode": "both"
+  },
+  "short": true
  }
 ]

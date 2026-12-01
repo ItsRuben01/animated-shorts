@@ -15,6 +15,7 @@ import { Ep13EN, Ep13ES, Ep13ShotEN, Ep13ShotES, totalFrames as ep13Frames } fro
 import { Ep14EN, Ep14ES, Ep14ShotEN, Ep14ShotES, totalFrames as ep14Frames } from "./ep14/Episode";
 import { Ep15EN, Ep15ES, Ep15ShotEN, Ep15ShotES, totalFrames as ep15Frames } from "./ep15/Episode";
 import { Ep7LongES, Ep7LongShotES, totalFrames as ep7LongFrames } from "./ep7long/Episode";
+import { Ep16LongES, Ep16LongEN, Ep16ShotES, Ep16ShotEN, Ep16VShotES, Ep16ShortES, Ep16ShortEN, shortFrames as ep16ShortFrames, totalFrames as ep16Frames } from "./ep16/Episode";
 
 import { Ep8 as RetDemo, Ep8Shot as RetDemoShot, totalFrames as retDemoFrames } from "./retdemo/Episode";
 import { ThumbnailSheet, ThumbCard } from "./thumbnails/ThumbnailSheet";
@@ -108,6 +109,17 @@ export const Root: React.FC = () => (
     {/* ep7 largo — el pepinillo por dentro (16:9, ES, voz propia del usuario) */}
     <Composition id="Ep7Long-ES" component={Ep7LongES} width={1920} height={1080} fps={30} durationInFrames={ep7LongFrames(30)} defaultProps={{ captions: true, music: true }} />
     <Composition id="Ep7LongShot-ES" component={Ep7LongShotES} width={1920} height={1080} fps={30} durationInFrames={600} defaultProps={{ id: 1 }} />
+    <Composition id="Ep16Long-ES" component={Ep16LongES} width={1920} height={1080} fps={30} durationInFrames={ep16Frames(30, "es")} defaultProps={{ captions: true, music: true }} />
+    <Composition id="Ep16Long-EN" component={Ep16LongEN} width={1920} height={1080} fps={30} durationInFrames={ep16Frames(30, "en")} defaultProps={{ captions: true, music: true }} />
+    <Composition id="Ep16Shot-ES" component={Ep16ShotES} width={1920} height={1080} fps={30} durationInFrames={900} defaultProps={{ id: 1 }} />
+    <Composition id="Ep16Shot-EN" component={Ep16ShotEN} width={1920} height={1080} fps={30} durationInFrames={900} defaultProps={{ id: 1 }} />
+    <Composition id="Ep16VShot-ES" component={Ep16VShotES} width={1080} height={1920} fps={30} durationInFrames={900} defaultProps={{ id: 1 }} />
+    {[1, 2, 3, 4].map((n) => (
+      <React.Fragment key={n}>
+        <Composition id={`Ep16Short${n}-ES`} component={Ep16ShortES} width={1080} height={1920} fps={30} durationInFrames={ep16ShortFrames(30, "es", n)} defaultProps={{ n, captions: true, music: true }} />
+        <Composition id={`Ep16Short${n}-EN`} component={Ep16ShortEN} width={1080} height={1920} fps={30} durationInFrames={ep16ShortFrames(30, "en", n)} defaultProps={{ n, captions: true, music: true }} />
+      </React.Fragment>
+    ))}
 
     {/* Hoja de modelo de personajes meme-fusión (comparar con ref/personajes_meme.jpg) */}
     <Composition id="CastSheet" component={CastSheet} width={2688} height={1100} fps={30} durationInFrames={30} defaultProps={{ sheet: "cast" as const }} />

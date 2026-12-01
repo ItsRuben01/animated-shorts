@@ -162,3 +162,11 @@
 120. `mischievous` And one you still use every time you pull away… even if your car is an automatic.
 121. `warm` If this helped you understand what's under your bonnet, hit like, subscribe so you don't miss the gearbox, and check out the next video on the channel. See you in the next one!
    - Say: «If this helped you understand what's under your hood, hit like, subscribe so you don't miss the gearbox, and check out the next video on the channel. See you in the next one!»
+
+## Chapter 6 — Shorts only (hooks + CTA)
+
+122. `intrigued` 1918: they hauled an aircraft engine up a mountain.
+   - Say: «Nineteen eighteen: they hauled an aircraft engine up a mountain.»
+123. `mischievous` Why did this BMW have «turbo» written backwards?
+124. `curious` These letters tell you if your car's turbocharged.
+125. `excited` Comment «TURBO» and I'll DM you the full documentary. **[CTA «TURBO»]**
