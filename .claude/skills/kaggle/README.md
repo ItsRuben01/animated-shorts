@@ -11,10 +11,10 @@ espera (~15–20 min) y deja `public/<ep>/voice.wav` + `episodes/<ep>/timing.jso
 `--emo=0.65`, `--takes=3`, `--tempo=1.1`, `--duration=0.88`, `--dry-run` (ver la cabecera del script).
 
 ### Preparación (una vez)
-1. `pip install kaggle`
+1. `python -m pip install kaggle` (en Windows, mejor así que con `pip`: Smart App Control bloquea `pip.exe`/`kaggle.exe`)
 2. Kaggle → *Settings → Phone verification* (sin eso no hay GPU ni Internet).
 3. Kaggle → *Settings → API → Create New Token* y sigue lo que indique Kaggle para guardarlo (fichero `kaggle.json` en
-   `C:\Users\<tú>\.kaggle\` o la variable `KAGGLE_API_TOKEN`). Comprueba con `kaggle config view` que sale tu usuario.
+   `C:\Users\<tú>\.kaggle\` o la variable `KAGGLE_API_TOKEN`). Comprueba con `python -m kaggle config view` que sale tu usuario.
 4. Graba tus muestras con `guion_grabacion_nebu.md` y ponlas en `.claude/skills/voice-refs/`
    (`nebu_ref` obligatoria; `nebu_calmado`, `nebu_picaro`, `nebu_dramatico`, `nebu_emocionado` opcionales).
 

@@ -21,7 +21,7 @@
 //                      record them with kaggle/guion_grabacion_nebu.md — only their first 15 s are used)
 //   --dry-run          prepare everything and print the plan, upload nothing
 //
-// One-time setup (see kaggle/README.md): pip install kaggle · Kaggle → Settings → API → Create New Token ·
+// One-time setup (see kaggle/README.md): python -m pip install kaggle · Kaggle → Settings → API → Create New Token ·
 // verify your phone on Kaggle · put your voice samples in voice-refs/.
 import fs from "node:fs";
 import path from "node:path";
@@ -35,7 +35,11 @@ const flags = Object.fromEntries(argv.filter((a) => a.startsWith("--")).map((a) 
 const [ep] = argv.filter((a) => !a.startsWith("--"));
 if (!ep) { console.error("usage: node scripts/kaggle-voice.mjs <ep> [--target=48] [--only=3,7] ..."); process.exit(1); }
 
-const KAGGLE = process.env.KAGGLE_CLI || "kaggle";
+// How to call the Kaggle CLI. On Windows, Smart App Control can block pip/kaggle .exe launchers, so fall back to
+// "python -m kaggle" / "py -m kaggle" (python.exe itself is signed). Override with KAGGLE_CLI="python -m kaggle".
+const CANDIDATES = process.env.KAGGLE_CLI ? [process.env.KAGGLE_CLI.split(" ")]
+  : [["kaggle"], ["python", "-m", "kaggle"], ["py", "-m", "kaggle"], ["python3", "-m", "kaggle"]];
+let KAGGLE = null;
 const ROOT = "tmp/kaggle-voice";
 const REFS = String(flags.refs || "voice-refs");
 const NOTEBOOK = "kaggle/indextts25/indextts25_episode_kaggle.ipynb";
@@ -45,9 +49,18 @@ const REUSE = !!flags.reuse || ONLY.length > 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const die = (msg) => { console.error(`\n✖ ${msg}`); process.exit(1); };
 
+function findKaggle() {
+  for (const c of CANDIDATES) {
+    const r = spawnSync(c[0], [...c.slice(1), "--version"], { encoding: "utf8", shell: process.platform === "win32" });
+    if (r.status === 0 && /kaggle/i.test(`${r.stdout}${r.stderr}`)) return c;
+  }
+  die("No puedo ejecutar Kaggle. Instálalo con:  python -m pip install kaggle\n" +
+      "  (si Windows bloquea pip.exe, usa siempre «python -m pip» en vez de «pip»)");
+}
+
 function kaggle(args, { quiet = false, allowFail = false } = {}) {
-  const r = spawnSync(KAGGLE, args, { encoding: "utf8", shell: process.platform === "win32" });
-  if (r.error?.code === "ENOENT") die("No encuentro el comando `kaggle`. Instálalo con:  pip install kaggle");
+  KAGGLE ||= findKaggle();
+  const r = spawnSync(KAGGLE[0], [...KAGGLE.slice(1), ...args], { encoding: "utf8", shell: process.platform === "win32" });
   const out = `${r.stdout || ""}${r.stderr || ""}`;
   if (r.status !== 0 && !allowFail) die(`kaggle ${args.join(" ")} falló:\n${out}`);
   if (!quiet) process.stdout.write(out);
