@@ -23,3 +23,6 @@ tmp/
 # Mezclas de los vídeos largos (~85-100 MB cada una): se regeneran con node scripts/sound.mjs <ep>
 .claude/skills/public/*_long*/bed.wav
 .claude/skills/public/*_long*/mix.wav
+
+# Muestras de tu voz para scripts/kaggle-voice.mjs (privadas, no se suben a git)
+.claude/skills/voice-refs/
