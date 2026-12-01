@@ -54,7 +54,7 @@ const die = (msg) => { console.error(`\n✖ ${msg}`); process.exit(1); };
 
 function findKaggle() {
   for (const c of CANDIDATES) {
-    const r = spawnSync(c[0], [...c.slice(1), "--version"], { encoding: "utf8", shell: process.platform === "win32" });
+    const r = spawnSync(c[0], [...c.slice(1), "--version"], { encoding: "utf8" });
     if (r.status === 0 && /kaggle/i.test(`${r.stdout}${r.stderr}`)) return c;
   }
   die("No puedo ejecutar Kaggle. Instálalo con:  python -m pip install kaggle\n" +
@@ -63,7 +63,7 @@ function findKaggle() {
 
 function kaggle(args, { quiet = false, allowFail = false } = {}) {
   KAGGLE ||= findKaggle();
-  const r = spawnSync(KAGGLE[0], [...KAGGLE.slice(1), ...args], { encoding: "utf8", shell: process.platform === "win32" });
+  const r = spawnSync(KAGGLE[0], [...KAGGLE.slice(1), ...args], { encoding: "utf8" });
   const out = `${r.stdout || ""}${r.stderr || ""}`;
   if (r.status !== 0 && !allowFail) die(`kaggle ${args.join(" ")} falló:\n${out}`);
   if (!quiet) process.stdout.write(out);
@@ -161,7 +161,7 @@ const dsStatus = () => {
 };
 const before = dsStatus();
 console.log(before.ok ? "\n↑ subiendo nueva versión del dataset..." : "\n↑ creando el dataset privado...");
-if (before.ok) kaggle(["datasets", "version", "-p", dsDir, "-m", `${ep} ${new Date().toISOString()}`, "-q"]);
+if (before.ok) kaggle(["datasets", "version", "-p", dsDir, "-m", `${ep}_${new Date().toISOString().replace(/[:.]/g, "-")}`, "-q"]);
 else kaggle(["datasets", "create", "-p", dsDir, "-q"]);
 for (let i = 0; ; i++) {
   await sleep(10000);
