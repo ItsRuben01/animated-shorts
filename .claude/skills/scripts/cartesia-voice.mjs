@@ -59,7 +59,7 @@ const EMOTION = {
   chuckles: ["picaro", 1.0], laughs: ["picaro", 1.0], sarcastic: ["picaro", 0.98],
   dramatic: ["dramatico", 0.92], serious: ["dramatico", 0.95], suspense: ["dramatico", 0.92],
   amazed: ["emocionado", 1.03], shocked: ["emocionado", 1.02], excited: ["emocionado", 1.06], enthusiastic: ["emocionado", 1.05],
-  analytical: ["calmado", 0.99], warm: ["calmado", 0.99], curious: ["ref", 1.0], proud: ["ref", 1.0],
+  analytical: ["calmado", 0.99], warm: ["calmado", 0.99], curious: ["picaro", 1.0], proud: ["ref", 1.0],
 };
 
 function ffmpeg(args) {
