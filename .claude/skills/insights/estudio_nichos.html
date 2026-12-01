@@ -1,0 +1,233 @@
+<title>Estudio de nichos para Nebu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: informe de una columna (~62rem) con tablas a ancho completo; una barra de "señal" ocre marca lo recomendado */
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --fg:#17202b; --muted:#5a6878; --line:#d8dee5;
+  --accent:#b7791f; --accent-soft:#f6ead3; --ink:#1f3a5c;
+  --good:#2f7d4f; --good-soft:#e1f1e6; --warn:#a86a00; --warn-soft:#f8ecd2; --bad:#b23a3a; --bad-soft:#f6e0e0;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10161d; --surface:#18212b; --fg:#e6ebf0; --muted:#97a5b4; --line:#2a3542;
+  --accent:#e0a54a; --accent-soft:#3a2c14; --ink:#9cc0ea;
+  --good:#6cc08d; --good-soft:#173322; --warn:#e8b45a; --warn-soft:#3a2c12; --bad:#ec8585; --bad-soft:#3a1c1c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161d; --surface:#18212b; --fg:#e6ebf0; --muted:#97a5b4; --line:#2a3542;
+  --accent:#e0a54a; --accent-soft:#3a2c14; --ink:#9cc0ea;
+  --good:#6cc08d; --good-soft:#173322; --warn:#e8b45a; --warn-soft:#3a2c12; --bad:#ec8585; --bad-soft:#3a1c1c; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6}
+.wrap{max-width:62rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:2.5rem 4rem;display:grid;gap:3rem}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.6rem;font-weight:700}
+h3{font-size:1.15rem;font-weight:700}
+p{margin:0;max-width:65ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+section{display:grid;gap:1.1rem}
+.lead{font-size:1.1rem;color:var(--muted)}
+.verdict{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:1.25rem 1.4rem;display:grid;gap:.7rem}
+.verdict ol{margin:0;padding-left:1.2rem;display:grid;gap:.45rem}
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:52rem;font-size:.9rem}
+th,td{text-align:left;padding:.65rem .75rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+tr.top td{background:var(--accent-soft)}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rank{font-family:var(--display);font-weight:800;font-size:1.2rem;color:var(--accent)}
+.niche{font-weight:600}
+.ev{color:var(--muted);font-size:.82rem;display:block;margin-top:.2rem}
+.dots{font-family:var(--mono);letter-spacing:.1em;white-space:nowrap;color:var(--ink)}
+.dots .off{color:var(--line)}
+.pill{display:inline-block;font-family:var(--mono);font-size:.72rem;padding:.1rem .5rem;border-radius:99px;white-space:nowrap}
+.p-good{background:var(--good-soft);color:var(--good)}
+.p-warn{background:var(--warn-soft);color:var(--warn)}
+.p-bad{background:var(--bad-soft);color:var(--bad)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1.1rem 1.2rem;display:grid;gap:.6rem;align-content:start;min-width:0}
+.card ul{margin:0;padding-left:1.1rem;display:grid;gap:.3rem;font-size:.93rem}
+.card .tag{font-family:var(--mono);font-size:.72rem;color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
+.math{font-family:var(--mono);font-size:.9rem;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1rem 1.2rem;display:grid;gap:.35rem;font-variant-numeric:tabular-nums}
+.math b{color:var(--accent);font-weight:500}
+.timeline{display:grid;gap:.9rem;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1.2rem}
+.trow{display:grid;grid-template-columns:8.5rem 1fr;gap:.8rem;align-items:center}
+.trow .lab{font-weight:600;font-size:.92rem}
+.track{position:relative;height:1.7rem;background:var(--bg);border-radius:4px}
+.bar{position:absolute;top:0;bottom:0;border-radius:4px;display:flex;align-items:center;padding:0 .5rem;font-family:var(--mono);font-size:.75rem;white-space:nowrap;color:var(--fg)}
+.b-good{background:var(--good-soft);border:1px solid var(--good)}
+.b-warn{background:var(--warn-soft);border:1px solid var(--warn)}
+.b-bad{background:var(--bad-soft);border:1px solid var(--bad)}
+.axis{display:grid;grid-template-columns:8.5rem 1fr;gap:.8rem}
+.ticks{position:relative;height:1.2rem;font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.ticks span:first-child{transform:none}
+.note{font-size:.85rem;color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1rem}
+footer{border-top:1px solid var(--line);padding-top:1.2rem;display:grid;gap:.5rem;font-size:.85rem;color:var(--muted)}
+footer ul{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
+@media (max-width:560px){.trow,.axis{grid-template-columns:1fr}.axis>div:first-child{display:none}}
+</style>
+
+<div class="wrap">
+
+<header style="display:grid;gap:.9rem">
+  <span class="eyebrow">Estudio de nichos · datos del 1 de diciembre de 2026</span>
+  <h1>¿Qué canal sin cara montar en español?</h1>
+  <p class="lead">Ocho nichos comparados con datos reales de Nexlev (canales hispanos sin cara creados en 2025–2026), más lo que puedo automatizar con el motor que ya tienes y cuánto tardaría el canal en cumplir los requisitos de monetización.</p>
+</header>
+
+<div class="verdict">
+  <span class="eyebrow">Veredicto</span>
+  <ol>
+    <li><strong>Mejor que copiar Lullorin: documentales de ingeniería y ciencia de 12–20 minutos, en español e inglés a la vez.</strong> Tiene canales nuevos creciendo muy rápido (La Máquina Olvidada: 80.800 vistas de media con 21 días de vida) y es lo que tu motor three.js + Remotion + voz Nebu ya sabe hacer.</li>
+    <li><strong>Sí, puedo automatizar casi todo.</strong> Tú solo apruebas el guion, miras las capturas y das el OK de publicación: unos 15–30 minutos por vídeo. Hacerlo 100 % sin ti no es buena idea, porque YouTube rechaza en la revisión los canales de "contenido inauténtico" hecho en serie.</li>
+    <li><strong>Español es viable.</strong> El RPM es más bajo que en inglés, pero hay menos competencia de calidad. Como el vídeo es el mismo, sacar también la versión inglesa solo cuesta una segunda voz.</li>
+    <li><strong>Plazo realista para monetizar: 3–5 meses</strong> subiendo 3 vídeos largos por semana. Si un vídeo explota, 3–6 semanas; si no conecta, más de 8 meses. Lo que más cuesta son los 1.000 suscriptores, no las 4.000 horas.</li>
+  </ol>
+</div>
+
+<section>
+  <span class="eyebrow">Ranking</span>
+  <h2>Ocho nichos, puntuados</h2>
+  <p>Cada nicho se puntúa de 1 a 5 en cinco criterios. "Encaje" es lo bien que tu motor actual lo produce. "Automatizable" es cuánto puedo hacer yo sin herramientas nuevas. Las cifras de ingresos son estimaciones de Nexlev, no datos de los canales.</p>
+  <div class="tablebox">
+  <table>
+    <thead><tr><th>#</th><th>Nicho y prueba en datos</th><th>Demanda</th><th>Hueco en ES</th><th>RPM</th><th>Encaje</th><th>Automat.</th><th>Riesgo de no monetizar</th></tr></thead>
+    <tbody>
+      <tr class="top"><td class="rank">1</td><td><span class="niche">Ingeniería, inventos y "cómo funciona"</span><span class="ev">La Máquina Olvidada: 21 días, 1,4K subs, 80,8K vistas/vídeo, 909K vistas/mes, outlier 11,4. Neurika (ciencia, may-2026): 76K subs, 7,3M vistas/mes, ~$17,7K/mes.</span></td><td class="dots">●●●●<span class="off">●</span></td><td class="dots">●●●●<span class="off">●</span></td><td class="dots">●●<span class="off">●●●</span></td><td class="dots">●●●●●</td><td class="dots">●●●●<span class="off">●</span></td><td><span class="pill p-good">bajo</span></td></tr>
+      <tr><td class="rank">2</td><td><span class="niche">Espacio y "¿qué pasaría si…?" científico</span><span class="ev">ABISMO (abr-2026): 75K subs, 6,5M vistas/mes, ~$18,4K/mes. Flytrap Films Español (ago-2026): 22K subs, outlier 35,8.</span></td><td class="dots">●●●●●</td><td class="dots">●●●<span class="off">●●</span></td><td class="dots">●●<span class="off">●●●</span></td><td class="dots">●●●●●</td><td class="dots">●●●●●</td><td><span class="pill p-good">bajo</span></td></tr>
+      <tr><td class="rank">3</td><td><span class="niche">Terror animado "¿Qué harías tú?"</span><span class="ev">TRZ_FTB (inglés, 14 días): 23,7K subs, 15,8M vistas/mes. Choose Wisely (inglés, 14 días): outlier 11,4. En español no lo pude comprobar porque se agotó el cupo de búsquedas.</span></td><td class="dots">●●●●●</td><td class="dots">●●●<span class="off">●●</span></td><td class="dots">●●<span class="off">●●●</span></td><td class="dots">●●●<span class="off">●●</span></td><td class="dots">●●●<span class="off">●●</span></td><td><span class="pill p-warn">medio</span></td></tr>
+      <tr><td class="rank">4</td><td><span class="niche">Investigación tecnológica (hackeos, empresas)</span><span class="ev">Anatomía de un Hackeo (17-oct-2026): 25,5K subs, 3,5M vistas/mes, outlier 46. Mike Cuts: 27,9K subs, 41,6M vistas/mes.</span></td><td class="dots">●●●●<span class="off">●</span></td><td class="dots">●●●<span class="off">●●</span></td><td class="dots">●●●<span class="off">●●</span></td><td class="dots">●●●●<span class="off">●</span></td><td class="dots">●●●<span class="off">●●</span></td><td><span class="pill p-warn">medio</span></td></tr>
+      <tr><td class="rank">5</td><td><span class="niche">Reglas de terror (el formato de Lullorin)</span><span class="ev">Lullorin (inglés): 41K subs y 10,2M vistas en 6 semanas. En español hay más de 20 clones del mismo tema, casi todos por debajo de 1K vistas. Solo el primero (Burmulda) pasó de 100K.</span></td><td class="dots">●●●●●</td><td class="dots">●<span class="off">●●●●</span></td><td class="dots">●●●<span class="off">●●</span></td><td class="dots">●●●<span class="off">●●</span></td><td class="dots">●●●<span class="off">●●</span></td><td><span class="pill p-warn">medio</span></td></tr>
+      <tr><td class="rank">6</td><td><span class="niche">Quizzes y acertijos</span><span class="ev">MenteQuiz (ago-2026): 41,6K subs, 4,7M vistas/mes. Leo Quiz (mar-2026): 91K subs.</span></td><td class="dots">●●●●<span class="off">●</span></td><td class="dots">●●●<span class="off">●●</span></td><td class="dots">●<span class="off">●●●●</span></td><td class="dots">●●●<span class="off">●●</span></td><td class="dots">●●●●●</td><td><span class="pill p-bad">alto</span></td></tr>
+      <tr><td class="rank">7</td><td><span class="niche">Historias de vida y telenovela narrada</span><span class="ev">Destinos Inesperados (abr-2026): 91K subs, ~$45,6K/mes. Novelas MDE (sep-2026): 7,7M vistas/mes. Mucho contenido hecho en serie con IA.</span></td><td class="dots">●●●●●</td><td class="dots">●<span class="off">●●●●</span></td><td class="dots">●●●●<span class="off">●</span></td><td class="dots">●<span class="off">●●●●</span></td><td class="dots">●●●●<span class="off">●</span></td><td><span class="pill p-bad">alto</span></td></tr>
+      <tr><td class="rank">8</td><td><span class="niche">Paranormal documental</span><span class="ev">Expediente Nocturno (jul-2026): 20K subs, 888K vistas/mes, outlier 32,6. Depende de grabaciones ajenas, que cuentan como contenido reutilizado.</span></td><td class="dots">●●●<span class="off">●●</span></td><td class="dots">●●●<span class="off">●●</span></td><td class="dots">●●●<span class="off">●●</span></td><td class="dots">●<span class="off">●●●●</span></td><td class="dots">●●<span class="off">●●●</span></td><td><span class="pill p-bad">alto</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">El RPM más alto en español está en religión y espiritualidad (Cerca de Dios, FUEGO DE LOS SALMOS: RPM base de unos $11), pero no tiene nada que ver con tu marca y no lo puntúo.</p>
+</section>
+
+<section>
+  <span class="eyebrow">Los tres finalistas</span>
+  <h2>Qué haría en cada uno</h2>
+  <div class="cards">
+    <div class="card">
+      <span class="tag">Recomendado</span>
+      <h3>Ingeniería e inventos</h3>
+      <ul>
+        <li>Vídeos de 12–20 minutos con títulos del tipo "La historia del invento que…" o "Por qué X funciona así".</li>
+        <li>El mundo 3D, el narrador Nebu y la serie "¿Cómo se hace?" ya los tienes. Pasas del Short de 55 s al formato largo.</li>
+        <li>Cada vídeo largo da 3–4 Shorts. Eso arregla el problema que tienes ahora: hay alcance pero no gana suscriptores.</li>
+        <li>Mismo vídeo con voz en español y en inglés: dos canales por el coste de una imagen.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="tag">Alternativa con más techo</span>
+      <h3>Espacio y "¿qué pasaría si…?"</h3>
+      <ul>
+        <li>Es el nicho con más volumen en español (ABISMO, Neurika).</li>
+        <li>La imagen procedural de planetas, escalas y partículas es justo lo que three.js hace mejor y más barato.</li>
+        <li>Tiene más competencia, así que hay que diferenciarse con calidad 3D, que es tu punto fuerte.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="tag">Si quieres terror</span>
+      <h3>"¿Qué harías tú?" animado</h3>
+      <ul>
+        <li>Es la variante del formato de Lullorin que todavía crece y no está llena de clones en español.</li>
+        <li>Usa los personajes dibujados del motor Remotion, con un narrador que habla en segunda persona.</li>
+        <li>No pega con tu canal de ingeniería: la marca y la audiencia son otras, así que sería un canal nuevo desde cero.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Automatización</span>
+  <h2>Qué puedo hacer yo solo</h2>
+  <p>Repasé el repositorio: el motor de episodios, los scripts de voz, música, capturas, revisión y miniaturas ya existen. Esto es lo que cubre cada paso de un vídeo largo.</p>
+  <div class="tablebox">
+  <table>
+    <thead><tr><th>Paso</th><th>Herramienta</th><th>¿Solo?</th><th>Detalle</th></tr></thead>
+    <tbody>
+      <tr><td>1. Buscar temas</td><td>Nexlev + YouTube + playbook</td><td><span class="pill p-warn">casi</span></td><td>El plan gratis de Nexlev da 5 búsquedas de nicho al día y no permite "ver" vídeos. Para una tanda semanal basta.</td></tr>
+      <tr><td>2. Guion</td><td>Yo</td><td><span class="pill p-good">sí</span></td><td>Unas 1.800–2.800 palabras por vídeo. En un documental tú revisas los datos (5 min).</td></tr>
+      <tr><td>3. Voz</td><td>ElevenLabs (Nebu) o Kaggle IndexTTS</td><td><span class="pill p-good">sí</span></td><td>Unos 12.000–18.000 caracteres por vídeo largo en ElevenLabs. Con Kaggle es gratis, con la T4 y tu voz clonada.</td></tr>
+      <tr><td>4. Música</td><td><code>scripts/sound.mjs</code></td><td><span class="pill p-good">sí</span></td><td>Generada por código y cortada a los planos.</td></tr>
+      <tr><td>5. Imagen</td><td>three.js + Remotion</td><td><span class="pill p-good">sí</span></td><td>Para ingeniería, espacio y quizzes, sí. Para terror ilustrado haría falta un generador de imágenes, que no está instalado.</td></tr>
+      <tr><td>6. Render</td><td>Remotion local (16:9 + 9:16)</td><td><span class="pill p-good">sí</span></td><td>Un vídeo de 12–20 minutos puede tardar de 30 a 90 minutos en tu PC. Lo lanzo en segundo plano.</td></tr>
+      <tr><td>7. Revisión</td><td><code>stills.mjs</code> + <code>check.mjs</code></td><td><span class="pill p-good">sí</span></td><td>La hoja de capturas y el check previo bloquean cualquier ❌. Tú miras la hoja (2 min).</td></tr>
+      <tr><td>8. Miniaturas</td><td>skill thumbnails-hooks</td><td><span class="pill p-good">sí</span></td><td>10 variantes por vídeo y tú eliges una.</td></tr>
+      <tr><td>9. Subida</td><td>YouTube Data API (sin configurar)</td><td><span class="pill p-warn">con tu OK</span></td><td>Tienes que autorizar una vez el acceso a tu cuenta. Yo lo subo como privado o programado y tú lo pasas a público. Publicar sin tu OK no lo hago.</td></tr>
+      <tr><td>10. Repetir cada día</td><td>Tareas programadas</td><td><span class="pill p-warn">con el PC encendido</span></td><td>La tarea arranca a una hora fija si el ordenador está encendido.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><strong>Tu tiempo por vídeo: unos 15–30 minutos.</strong> Ritmo posible: 3–5 vídeos largos por semana, con sus Shorts. El límite real es tu revisión y el tiempo de render, no el guion.</p>
+  <p class="note">Por qué no al 100 %: desde julio de 2025 YouTube llama "contenido inauténtico" al contenido repetitivo o hecho en serie y lo rechaza en la revisión de monetización. Tu voz, tu mundo 3D propio y variar formatos y temas son lo que te separa de un canal de plantilla.</p>
+</section>
+
+<section>
+  <span class="eyebrow">Español</span>
+  <h2>¿Es viable en español?</h2>
+  <div class="two">
+    <div class="card">
+      <h3>A favor</h3>
+      <ul>
+        <li>Muchos canales hispanos creados en 2025–2026 ya monetizan con decenas de miles de vistas por vídeo. En la búsqueda salieron más de 1.000 canales sin cara que crecen por encima de su media.</li>
+        <li>Muchos de los que crecen son traducciones de canales ingleses, con títulos en inglés. Uno nativo y bien hecho destaca.</li>
+        <li>Tu voz clonada en español ya funciona y tu motor ya hace versiones ES/EN.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>En contra</h3>
+      <ul>
+        <li>RPM más bajo: Nexlev estima un RPM real de unos $1–6 en estos canales, frente a $4–11 de base. España y EE. UU. hispano pagan más que Latinoamérica.</li>
+        <li>Los formatos de moda se llenan de clones en semanas, como pasó con Lullorin. Hay que llegar primero o con un ángulo propio.</li>
+        <li>Solución: el mismo vídeo con voz en inglés en un segundo canal sube el RPM medio sin rehacer la imagen.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Monetización</span>
+  <h2>¿Cuánto tardaría en monetizar?</h2>
+  <p>Requisitos del Programa de Socios de YouTube según lo que sé (compruébalos en YouTube Studio → Ganar dinero): <strong>1.000 suscriptores + 4.000 horas de visualización pública en 12 meses</strong>, o <strong>1.000 suscriptores + 10 millones de vistas de Shorts en 90 días</strong>. Hay un nivel inicial, con fan funding pero sin anuncios, que pide 500 suscriptores, 3 vídeos en 90 días y 3.000 horas o 3 millones de vistas de Shorts. Las vistas de Shorts no suman horas.</p>
+  <div class="math">
+    <span>4.000 h = 240.000 minutos vistos</span>
+    <span>Vídeo de 14 min × 35 % de retención ≈ 4,9 min por vista → <b>unas 49.000 vistas largas</b></span>
+    <span>1.000 subs ÷ 0,15–0,4 % (subs por vista que tienen La Máquina Olvidada y Lullorin) → <b>250.000–670.000 vistas</b></span>
+    <span>Conclusión: las horas llegan antes que los suscriptores. Los Shorts y la serie con promesa de próximo episodio sirven para captar suscriptores.</span>
+  </div>
+  <div class="timeline" role="img" aria-label="Escenarios de tiempo hasta cumplir los requisitos: optimista 3 a 6 semanas, realista 3 a 5 meses, pesimista más de 8 meses">
+    <div class="axis"><div></div><div class="ticks"><span style="left:0">0</span><span style="left:25%">3 meses</span><span style="left:50%">6 meses</span><span style="left:75%">9 meses</span><span style="left:100%">12</span></div></div>
+    <div class="trow"><span class="lab">Optimista</span><div class="track"><div class="bar b-good" style="left:6%;width:6.5%"></div><span class="bar" style="left:13.5%">3–6 semanas</span></div></div>
+    <div class="trow"><span class="lab">Realista</span><div class="track"><div class="bar b-warn" style="left:25%;width:16.7%">3–5 meses</div></div></div>
+    <div class="trow"><span class="lab">Pesimista</span><div class="track"><div class="bar b-bad" style="left:66.7%;width:33.3%">8–12+ meses</div></div></div>
+  </div>
+  <div class="two">
+    <p class="note"><strong>Optimista:</strong> un vídeo explota como los de La Máquina Olvidada o Lullorin, que llegaron a las cifras en su primer mes.</p>
+    <p class="note"><strong>Realista:</strong> 3 vídeos largos y 6–9 Shorts por semana, con 8–25K vistas por vídeo largo hacia el segundo mes.</p>
+    <p class="note"><strong>Pesimista:</strong> miniaturas o ganchos que no enganchan. Es lo que les pasa a la mayoría de canales nuevos, y algunos no llegan nunca.</p>
+  </div>
+  <p>A eso súmale la revisión de YouTube, que suele tardar hasta un mes. Como referencia, tu canal actual de Shorts tiene unas 9.000 vistas en YouTube y unos 18 suscriptores al mes: con Shorts solos, los 10 millones en 90 días quedan muy lejos.</p>
+</section>
+
+<footer>
+  <strong>Fuentes y límites</strong>
+  <ul>
+    <li>Nexlev Niche Finder: canales sin cara en español creados desde marzo de 2026 con outlier ≥ 1,5, y canales con RPM ≥ 5 y 300K+ vistas al mes. Más el feed de canales sin cara con outlier ≥ 3. Ingresos y RPM son estimaciones de Nexlev.</li>
+    <li>Búsqueda en YouTube de clones en español de Lullorin y análisis de su canal y de su transcripción más vista.</li>
+    <li>Rendimiento de tu canal: <code>insights/playbook.md</code> (revisión del 29 de noviembre de 2026).</li>
+    <li>No verificado: el hueco en español de "¿Qué harías tú?" (se agotó el cupo diario de búsquedas) y el estilo visual de Lullorin (ver vídeos no entra en el plan gratis).</li>
+  </ul>
+</footer>
+
+</div>
