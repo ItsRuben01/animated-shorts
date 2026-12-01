@@ -20,3 +20,6 @@ Thumbs.db
 **/render-frames*/
 # Caché de tomas de ElevenLabs (audio en base64, se regenera)
 tmp/
+
+# Muestras de tu voz para scripts/kaggle-voice.mjs (privadas, no se suben a git)
+.claude/skills/voice-refs/
