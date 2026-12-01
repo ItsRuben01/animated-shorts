@@ -26,12 +26,12 @@ def norm_words(text):
 
 
 def trim(wav, sr):
-    """Recorta silencios de los bordes (umbral 3 % del pico), como el script de ElevenLabs."""
+    """Recorta silencios de los bordes (umbral 1,5 % del pico, para no comerse vocales suaves como «A…»)."""
     peak = float(np.max(np.abs(wav))) if wav.size else 0.0
     if peak <= 0:
         return wav
-    idx = np.nonzero(np.abs(wav) >= peak * 0.03)[0]
-    pad = int(0.04 * sr)
+    idx = np.nonzero(np.abs(wav) >= peak * 0.015)[0]
+    pad = int(0.06 * sr)
     a = max(0, idx[0] - pad)
     b = min(len(wav), idx[-1] + pad * 2)
     return wav[a:b]
@@ -69,7 +69,7 @@ if todo:
             kw["emo_alpha"] = job["emo_alpha"]
         t0 = time.time()
         tts.infer(spk_audio_prompt=s["ref"], text=s["text"], output_path=out, lang=job["lang"],
-                  use_random=False, verbose=False, **kw)
+                  use_random=False, verbose=False, duration_factor=job.get("duration_factor", 1.0), **kw)
         wav = trim(to_24k_mono(out), SR)
         sf.write(out, wav, SR, subtype="PCM_16")
         print(f"#{s['id']} toma {t}: {len(wav) / SR:.2f} s de audio en {time.time() - t0:.1f} s "
