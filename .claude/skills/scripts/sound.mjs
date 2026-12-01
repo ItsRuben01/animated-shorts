@@ -2,7 +2,8 @@
 // Usage: node scripts/sound.mjs ep1   -> public/ep1/bed.wav (everything except the voice)
 // Reads episodes/<ep>/timing.json (shot start times) and episodes/<ep>/sound.json:
 //   { "bpm": 108, "key": "D", "music": 0.16, "amb": { "<shot id>": "wind" | "pub" | "room" | "desk" },
-//     "sfx": [ { "shot": 12, "at": 0.9, "type": "coin" }, ... ] }
+//     "sfx": [ { "shot": 12, "at": 0.9, "type": "coin", "onBeat"?: true }, ... ],
+//     "sync"?: "cuts", "breaks"?: [5, 9], "breakBeats"?: 1, "hit"?: 1, "maxBend"?: 0.12 }   (beat sync, see below)
 import fs from "node:fs";
 import path from "node:path";
 
@@ -42,7 +43,49 @@ const beat = 60 / (S.bpm || 108);
 const mus = { L: new Float32Array(N), R: new Float32Array(N) };
 const addM = (buf, t0, g, pan = 0) => { const o = Math.round(t0 * SR); for (let i = 0; i < buf.length && o + i < N; i++) { mus.L[o + i] += buf[i] * g * (1 - Math.max(0, pan)); mus.R[o + i] += buf[i] * g * (1 + Math.min(0, pan)); } };
 let mel = 4;
-for (let bar = 0, t = 0; t < total; bar++, t = bar * 4 * beat) {
+// ---- beat sync ("sync": "cuts"): every cut lands exactly on a beat ----
+// Each stretch between two cuts gets a whole number of beats; its tempo bends a little (max ±maxBend) so the
+// next cut falls on a beat. On every cut a soft hit (kick + bass on the chord root); "breaks": [shot ids] mutes the
+// music for "breakBeats" beats before that cut (a gap before an open loop / twist), then it comes back on the hit.
+// Old episodes (no "sync") keep the fixed-tempo loop below, so they re-render unchanged.
+const beatsOut = { bpm: S.bpm || 108, sync: S.sync || null, beats: [], cuts: [] };
+if (S.sync === "cuts") {
+  const maxBend = S.maxBend ?? 0.12, breaks = new Set(S.breaks || []), breakBeats = S.breakBeats ?? 1, hitGain = S.hit ?? 1;
+  const cuts = T.shots.slice(1).map((s) => ({ id: s.id, t: s.start }));
+  const anchors = [0, ...cuts.map((c) => c.t)];
+  const beats = []; // { t, len, cut: shot id | null }
+  for (let k = 0; k < anchors.length; k++) {
+    const a = anchors[k], b = k + 1 < anchors.length ? anchors[k + 1] : total;
+    const last = k + 1 === anchors.length;
+    let n = last ? Math.ceil((b - a) / beat) : Math.max(1, Math.round((b - a) / beat));
+    let len = last ? beat : (b - a) / n;
+    // too much bend (a very short shot): use half-beats for this stretch instead
+    if (!last && Math.abs(len / beat - 1) > maxBend) { const n2 = Math.max(1, Math.round((b - a) / (beat / 2))); n = Math.max(1, Math.round(n2 / 2)); len = (b - a) / n; }
+    for (let j = 0; j < n; j++) beats.push({ t: a + j * len, len, cut: j === 0 && k > 0 ? cuts[k - 1].id : null });
+  }
+  const kick = () => { const o = tone(110, 42, 0.32, 10); const c = lowpass(noise(0.03, (t, d) => 1 - t / d), 2500); return o.map((v, i) => v + (c[i] || 0) * 0.35); };
+  const muted = new Set(); // beat indexes silenced by a break
+  beats.forEach((bt, i) => { if (bt.cut != null && breaks.has(bt.cut)) for (let j = 1; j <= breakBeats && i - j >= 0; j++) muted.add(i - j); });
+  for (let i = 0; i < beats.length; i++) {
+    const { t, len, cut } = beats[i], bar = Math.floor(i / 4), pos = i % 4, ch = prog[bar % 4];
+    if (cut != null) { addM(kick(), t, 1.1 * hitGain); addM(pluck(semi(ch[0] - 24), 1.0, 0.3), t, 0.8 * hitGain); }
+    if (muted.has(i)) continue;
+    if (pos === 0 || pos === 2) addM(pluck(semi(ch[0] - 12), 0.9, 0.35), t, pos === 0 ? 0.9 : 0.7);
+    if (pos === 1 || pos === 3) for (const nn of ch) addM(pluck(semi(nn), 0.25, 0.6), t, 0.28, nn % 2 ? 0.3 : -0.3);
+    for (const e of [0, 1]) {
+      if (rnd() < 0.3) continue;
+      mel = Math.max(2, Math.min(scale.length - 1, mel + Math.floor(rnd() * 3) - 1));
+      const nn = (pos * 2 + e) % 2 === 0 ? ch[Math.floor(rnd() * 3)] + 12 : scale[mel] + 12;
+      addM(pluck(semi(nn), 0.3, 0.7), t + e * len * 0.5, 0.34, 0.15);
+    }
+    if (bar % 2 === 1 && pos === 3) addM(bell(semi(ch[2] + 24), 1.4), t + 0.5 * len, 0.12, -0.2);
+  }
+  const lens = beats.map((b) => 60 / b.len);
+  beatsOut.beats = beats.map((b) => +b.t.toFixed(3));
+  beatsOut.cuts = cuts.map((c) => ({ shot: c.id, t: +c.t.toFixed(3), onBeat: beats.some((b) => b.cut === c.id) }));
+  beatsOut.bpmRange = [Math.round(Math.min(...lens)), Math.round(Math.max(...lens))];
+  console.log(`beat sync: ${cuts.length} cuts on the beat, tempo ${beatsOut.bpmRange[0]}–${beatsOut.bpmRange[1]} bpm (base ${beatsOut.bpm}), breaks before shots [${[...breaks].join(", ")}]`);
+} else for (let bar = 0, t = 0; t < total; bar++, t = bar * 4 * beat) {
   const ch = prog[bar % 4];
   addM(pluck(semi(ch[0] - 12), 0.9, 0.35), t, 0.9); addM(pluck(semi(ch[0] - 12), 0.9, 0.35), t + 2 * beat, 0.7);
   for (const b of [1, 3]) for (const n of ch) addM(pluck(semi(n), 0.25, 0.6), t + b * beat, 0.28, n % 2 ? 0.3 : -0.3);
@@ -85,8 +128,13 @@ const FX = {
 // 2026-11-05 user: effects were too loud -> all about 5 dB lower
 const SFXK = 0.4;   // 2026-11-05 user (2nd time): effects still too loud → 0.56 → 0.4
 const GAIN = { whoosh: 0.35 * SFXK, coin: 0.25 * SFXK, pop: 0.12 * SFXK, thump: 0.6 * SFXK, knock: 0.35 * SFXK, tick: 0.18 * SFXK, hoof: 0.22 * SFXK, chatter: 0.12 * SFXK, bite: 0.25 * SFXK, shimmer: 0.12 * SFXK };
+// "onBeat": true on an effect snaps it to the nearest beat or half-beat if that is within 0.12 s
+// (only for effects whose picture event can move that much: whooshes on camera moves, pops on counters).
+const snap = (t) => { if (!beatsOut.beats.length) return t; let best = t, d = 0.12;
+  for (let i = 0; i < beatsOut.beats.length; i++) { const b = beatsOut.beats[i], h = i + 1 < beatsOut.beats.length ? (b + beatsOut.beats[i + 1]) / 2 : b;
+    for (const c of [b, h]) if (Math.abs(c - t) < d) { d = Math.abs(c - t); best = c; } } return best; };
 for (const c of S.sfx || []) {
-  const t0 = shotStart(c.shot) + (c.at || 0);
+  const t0 = c.onBeat ? snap(shotStart(c.shot) + (c.at || 0)) : shotStart(c.shot) + (c.at || 0);
   const n = c.repeat || 1;
   for (let k = 0; k < n; k++) add(FX[c.type](), t0 + k * (c.every || 0.25) + (c.jitter ? rnd() * c.jitter : 0), (c.gain ?? 1) * GAIN[c.type], c.pan || 0);
 }
@@ -118,4 +166,5 @@ buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 4, 28); buf.writeUInt16LE(4, 3
 for (let i = 0; i < N; i++) { buf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, L[i] * k)) * 32767), 44 + i * 4); buf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, R[i] * k)) * 32767), 46 + i * 4); }
 fs.mkdirSync(path.join("public", ep), { recursive: true });
 fs.writeFileSync(path.join("public", ep, "bed.wav"), buf);
+fs.writeFileSync(path.join("public", ep, "beats.json"), JSON.stringify(beatsOut)); // read by scripts/check.mjs
 console.log("bed.wav", total.toFixed(1) + "s", "peak scale", k.toFixed(2));
