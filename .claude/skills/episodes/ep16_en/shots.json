@@ -1,0 +1,1136 @@
+[
+ {
+  "id": 1,
+  "chapter": 1,
+  "piece": 1,
+  "gap": 0.08,
+  "emotion": "amazed",
+  "text": "This part spins two hundred thousand times a minute.",
+  "sayTts": "[amazed] This part spins two hundred thousand times a minute."
+ },
+ {
+  "id": 2,
+  "chapter": 1,
+  "piece": 1,
+  "gap": 0.25,
+  "emotion": "mischievous",
+  "text": "And it runs on the smoke your car throws away.",
+  "sayTts": "[mischievously] And it runs on the smoke your car throws away."
+ },
+ {
+  "id": 3,
+  "chapter": 1,
+  "piece": 2,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "Exhaust gas at almost a thousand degrees, hot enough to make it glow. Like this.",
+  "sayTts": "[dramatic] Exhaust gas at almost a thousand degrees, hot enough to make it glow. Like this."
+ },
+ {
+  "id": 4,
+  "chapter": 1,
+  "piece": 2,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "It's called a turbo. And there's a good chance your car already has one.",
+  "sayTts": "[curious] It's called a turbo. And there's a good chance your car already has one."
+ },
+ {
+  "id": 5,
+  "chapter": 1,
+  "piece": 2,
+  "gap": 0.18,
+  "emotion": "playful",
+  "text": "But a hundred years ago almost nobody believed it: using the engine's own waste to make it stronger.",
+  "sayTts": "[playfully] But a hundred years ago almost nobody believed it: using the engine's own waste to make it stronger."
+ },
+ {
+  "id": 6,
+  "chapter": 1,
+  "piece": 2,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "In this video you'll see three things.",
+  "sayTts": "[thoughtful] In this video you'll see three things.",
+  "progress": 0
+ },
+ {
+  "id": 7,
+  "chapter": 1,
+  "piece": 2,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "How a Swiss engineer saw energy where everyone else saw smoke.",
+  "sayTts": "[curious] How a Swiss engineer saw energy where everyone else saw smoke."
+ },
+ {
+  "id": 8,
+  "chapter": 1,
+  "piece": 2,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "Why, without this part, the bombers of World War Two would have choked in the sky.",
+  "sayTts": "[dramatic] Why, without this part, the bombers of World War Two would have choked in the sky."
+ },
+ {
+  "id": 9,
+  "chapter": 1,
+  "piece": 2,
+  "gap": 0.18,
+  "emotion": "suspense",
+  "text": "And the flaw that almost killed it in cars… and that's still there, in yours.",
+  "sayTts": "[whispers] And the flaw that almost killed it in cars… and that's still there, in yours."
+ },
+ {
+  "id": 10,
+  "chapter": 1,
+  "piece": 2,
+  "gap": 0.4,
+  "emotion": "warm",
+  "text": "This is \"The Parts in Your Car\", episode one. Let's go.",
+  "sayTts": "[warmly] This is \"The Parts in Your Car\", episode one. Let's go."
+ },
+ {
+  "id": 11,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "To understand a turbo, you first need to understand what an engine does.",
+  "sayTts": "[thoughtful] To understand a turbo, you first need to understand what an engine does."
+ },
+ {
+  "id": 12,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "A petrol engine is, deep down, an air pump that burns fuel.",
+  "sayTts": "[thoughtful] A petrol engine is, deep down, an air pump that burns fuel."
+ },
+ {
+  "id": 13,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "Each cylinder sucks in air, adds a squirt of fuel, squeezes it… and lights it.",
+  "sayTts": "[curious] Each cylinder sucks in air, adds a squirt of fuel, squeezes it… and lights it."
+ },
+ {
+  "id": 14,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "The explosion shoves the piston down. And that shove is what turns your wheels.",
+  "sayTts": "[dramatic] The explosion shoves the piston down. And that shove is what turns your wheels."
+ },
+ {
+  "id": 15,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "Now notice one detail: fuel on its own doesn't burn. It needs oxygen.",
+  "sayTts": "[thoughtful] Now notice one detail: fuel on its own doesn't burn. It needs oxygen."
+ },
+ {
+  "id": 16,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "For every kilo of fuel, the engine needs about 14.7 kilos of air.",
+  "say": "For every kilo of fuel, the engine needs about fourteen point seven kilos of air.",
+  "sayTts": "[thoughtful] For every kilo of fuel, the engine needs about fourteen point seven kilos of air."
+ },
+ {
+  "id": 17,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "Almost fifteen kilos of air for one of fuel. Air is nearly everything.",
+  "sayTts": "[amazed] Almost fifteen kilos of air for one of fuel. Air is nearly everything."
+ },
+ {
+  "id": 18,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "So if you want more power, more fuel isn't enough. You have to get more air in.",
+  "sayTts": "[curious] So if you want more power, more fuel isn't enough. You have to get more air in."
+ },
+ {
+  "id": 19,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "playful",
+  "text": "And there's the catch: a cylinder is the size it is. Nothing more fits.",
+  "sayTts": "[playfully] And there's the catch: a cylinder is the size it is. Nothing more fits."
+ },
+ {
+  "id": 20,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "suspense",
+  "text": "Unless… you push the air in. Under pressure.",
+  "sayTts": "[whispers] Unless… you push the air in. Under pressure."
+ },
+ {
+  "id": 21,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "That's a compressor: a fan that crams squeezed air into the engine.",
+  "sayTts": "[thoughtful] That's a compressor: a fan that crams squeezed air into the engine."
+ },
+ {
+  "id": 22,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "Double the pressure and almost twice the air fits. And with twice the air, you can burn twice the fuel.",
+  "sayTts": "[curious] Double the pressure and almost twice the air fits. And with twice the air, you can burn twice the fuel."
+ },
+ {
+  "id": 23,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "serious",
+  "text": "But a compressor doesn't spin by itself. It needs energy. Where do you get it?",
+  "sayTts": "[dramatic] But a compressor doesn't spin by itself. It needs energy. Where do you get it?"
+ },
+ {
+  "id": 24,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "chuckles",
+  "text": "The first answer was to drive it off the engine with a belt. It works… but it steals power from the very engine you're trying to help.",
+  "sayTts": "[chuckles] The first answer was to drive it off the engine with a belt. It works… but it steals power from the very engine you're trying to help."
+ },
+ {
+  "id": 25,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "suspense",
+  "text": "And this is where the brilliant idea comes in. Look at the exhaust pipe.",
+  "sayTts": "[whispers] And this is where the brilliant idea comes in. Look at the exhaust pipe."
+ },
+ {
+  "id": 26,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "Of all the energy in the fuel, roughly a third escapes right there, as heat and fast-moving gas.",
+  "sayTts": "[dramatic] Of all the energy in the fuel, roughly a third escapes right there, as heat and fast-moving gas."
+ },
+ {
+  "id": 27,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "A third. Thrown into the street, on every trip.",
+  "sayTts": "[amazed] A third. Thrown into the street, on every trip."
+ },
+ {
+  "id": 28,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "What if that blast of gas turned a pinwheel?",
+  "sayTts": "[curious] What if that blast of gas turned a pinwheel?"
+ },
+ {
+  "id": 29,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "That's exactly what a turbo is: two bladed wheels on the same shaft.",
+  "sayTts": "[thoughtful] That's exactly what a turbo is: two bladed wheels on the same shaft."
+ },
+ {
+  "id": 30,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "One, the turbine, sits in the exhaust. The hot gas spins it.",
+  "sayTts": "[thoughtful] One, the turbine, sits in the exhaust. The hot gas spins it."
+ },
+ {
+  "id": 31,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "The other, the compressor, sits in the air intake. It spins with it and pushes fresh air into the engine.",
+  "sayTts": "[thoughtful] The other, the compressor, sits in the air intake. It spins with it and pushes fresh air into the engine."
+ },
+ {
+  "id": 32,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "They live in two snail-shaped housings bolted back to back: one red hot, the other cool.",
+  "sayTts": "[curious] They live in two snail-shaped housings bolted back to back: one red hot, the other cool."
+ },
+ {
+  "id": 33,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "More gas, more spin. More spin, more air. More air, more power. The engine feeds on what it used to throw away.",
+  "sayTts": "[amazed] More gas, more spin. More spin, more air. More air, more power. The engine feeds on what it used to throw away."
+ },
+ {
+  "id": 34,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "A typical turbo blows between half a bar and one and a half bar of extra pressure.",
+  "sayTts": "[thoughtful] A typical turbo blows between half a bar and one and a half bar of extra pressure."
+ },
+ {
+  "id": 35,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "One extra bar is like the engine breathing with a whole second atmosphere on top. Twice the air in the same space.",
+  "sayTts": "[amazed] One extra bar is like the engine breathing with a whole second atmosphere on top. Twice the air in the same space."
+ },
+ {
+  "id": 36,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "And because that shaft spins past two hundred thousand rpm, it doesn't ride on normal bearings: it floats on a film of oil thinner than a hair.",
+  "say": "And because that shaft spins past two hundred thousand r p m, it doesn't ride on normal bearings: it floats on a film of oil thinner than a hair.",
+  "sayTts": "[thoughtful] And because that shaft spins past two hundred thousand r p m, it doesn't ride on normal bearings: it floats on a film of oil thinner than a hair."
+ },
+ {
+  "id": 37,
+  "chapter": 2,
+  "piece": 8,
+  "gap": 0.18,
+  "emotion": "playful",
+  "text": "By the way: there are five driving habits that decide whether a turbo lasts the life of the car… or dies long before.",
+  "sayTts": "[playfully] By the way: there are five driving habits that decide whether a turbo lasts the life of the car… or dies long before."
+ },
+ {
+  "id": 38,
+  "chapter": 2,
+  "piece": 8,
+  "gap": 0.18,
+  "emotion": "excited",
+  "text": "Comment «TURBO» and I'll DM you all five, explained.",
+  "sayTts": "[excited] Comment «TURBO» and I'll DM you all five, explained.",
+  "cta": {
+   "keyword": "TURBO",
+   "reply": "Here are the 5 turbo habits!",
+   "channel": "nebuu3d",
+   "mode": "both"
+  }
+ },
+ {
+  "id": 39,
+  "chapter": 2,
+  "piece": 4,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "But this simple idea took twenty years to work. And the man who had it never saw it win in a car.",
+  "sayTts": "[amazed] But this simple idea took twenty years to work. And the man who had it never saw it win in a car.",
+  "loop": 1
+ },
+ {
+  "id": 40,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "Switzerland, 1905. An engineer called Alfred Büchi patents an engine that blows air into itself using its own exhaust.",
+  "say": "Switzerland, nineteen oh five. An engineer called Alfred Boo-khee patents an engine that blows air into itself using its own exhaust.",
+  "sayTts": "[thoughtful] Switzerland, nineteen oh five. An engineer called Alfred Boo-khee patents an engine that blows air into itself using its own exhaust.",
+  "progress": 1
+ },
+ {
+  "id": 41,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "On paper it was perfect. In practice, the materials of the time couldn't take it.",
+  "sayTts": "[curious] On paper it was perfect. In practice, the materials of the time couldn't take it."
+ },
+ {
+  "id": 42,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "A wheel spinning thousands of times a minute, inside gas at hundreds of degrees… and the steel of the day simply warped.",
+  "sayTts": "[dramatic] A wheel spinning thousands of times a minute, inside gas at hundreds of degrees… and the steel of the day simply warped."
+ },
+ {
+  "id": 43,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "serious",
+  "text": "For years, his prototypes stayed exactly that: prototypes. And plenty of people told him blowing an engine with its own smoke was absurd.",
+  "sayTts": "[dramatic] For years, his prototypes stayed exactly that: prototypes. And plenty of people told him blowing an engine with its own smoke was absurd."
+ },
+ {
+  "id": 44,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "Meanwhile, across the Atlantic, someone had a different problem: the sky.",
+  "sayTts": "[curious] Meanwhile, across the Atlantic, someone had a different problem: the sky."
+ },
+ {
+  "id": 45,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "The higher you go, the less air there is. Ten kilometres up, the air weighs only a third of what it does at sea level.",
+  "sayTts": "[thoughtful] The higher you go, the less air there is. Ten kilometres up, the air weighs only a third of what it does at sea level."
+ },
+ {
+  "id": 46,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "And an engine breathing a third of the air… makes roughly a third of its power. Planes were suffocating.",
+  "sayTts": "[dramatic] And an engine breathing a third of the air… makes roughly a third of its power. Planes were suffocating."
+ },
+ {
+  "id": 47,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "In 1918, a General Electric engineer called Sanford Moss decides to test Büchi's idea in the most brutal place he can find.",
+  "say": "In nineteen eighteen, a General Electric engineer called Sanford Moss decides to test Boo-khee's idea in the most brutal place he can find.",
+  "sayTts": "[curious] In nineteen eighteen, a General Electric engineer called Sanford Moss decides to test Boo-khee's idea in the most brutal place he can find."
+ },
+ {
+  "id": 48,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "The summit of Pikes Peak, in Colorado. Fourteen thousand feet up.",
+  "sayTts": "[amazed] The summit of Pikes Peak, in Colorado. Fourteen thousand feet up."
+ },
+ {
+  "id": 49,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "He hauls up a twelve-cylinder Liberty aircraft engine. Without a turbo, at the top, it makes 230 horsepower.",
+  "say": "He hauls up a twelve-cylinder Liberty aircraft engine. Without a turbo, at the top, it makes two hundred and thirty horsepower.",
+  "sayTts": "[dramatic] He hauls up a twelve-cylinder Liberty aircraft engine. Without a turbo, at the top, it makes two hundred and thirty horsepower."
+ },
+ {
+  "id": 50,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "excited",
+  "text": "They bolt on the turbo… and it jumps to 356.",
+  "say": "They bolt on the turbo… and it jumps to three hundred and fifty-six.",
+  "sayTts": "[excited] They bolt on the turbo… and it jumps to three hundred and fifty-six."
+ },
+ {
+  "id": 51,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "Over fifty percent more, from the same engine, just by pushing air in.",
+  "sayTts": "[amazed] Over fifty percent more, from the same engine, just by pushing air in."
+ },
+ {
+  "id": 52,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "Two years later, in 1920, an army pilot climbs past thirty-three thousand feet with that turbo and sets the world altitude record.",
+  "say": "Two years later, in nineteen twenty, an army pilot climbs past thirty-three thousand feet with that turbo and sets the world altitude record.",
+  "sayTts": "[dramatic] Two years later, in nineteen twenty, an army pilot climbs past thirty-three thousand feet with that turbo and sets the world altitude record."
+ },
+ {
+  "id": 53,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "suspense",
+  "text": "Up there, at fifty below, his oxygen failed and he blacked out. He somehow managed to land.",
+  "sayTts": "[whispers] Up there, at fifty below, his oxygen failed and he blacked out. He somehow managed to land."
+ },
+ {
+  "id": 54,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "But the turbo's first big win didn't come in the air. It came on the water.",
+  "sayTts": "[thoughtful] But the turbo's first big win didn't come in the air. It came on the water."
+ },
+ {
+  "id": 55,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "In 1926, two German passenger ships set sail with diesel engines and Büchi's turbo.",
+  "say": "In nineteen twenty-six, two German passenger ships set sail with diesel engines and Boo-khee's turbo.",
+  "sayTts": "[curious] In nineteen twenty-six, two German passenger ships set sail with diesel engines and Boo-khee's turbo."
+ },
+ {
+  "id": 56,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "Their power goes up by about forty percent, without making the engine a single inch bigger.",
+  "sayTts": "[amazed] Their power goes up by about forty percent, without making the engine a single inch bigger."
+ },
+ {
+  "id": 57,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "Ever since, the world's big ships have sailed on turbos. They still do today.",
+  "sayTts": "[thoughtful] Ever since, the world's big ships have sailed on turbos. They still do today."
+ },
+ {
+  "id": 58,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "suspense",
+  "text": "And then the war comes.",
+  "sayTts": "[whispers] And then the war comes."
+ },
+ {
+  "id": 59,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "In the nineteen-forties, bombers like the B-17 and fighters like the P-47 carry General Electric turbos.",
+  "say": "In the nineteen-forties, bombers like the B seventeen and fighters like the P forty-seven carry General Electric turbos.",
+  "sayTts": "[dramatic] In the nineteen-forties, bombers like the B seventeen and fighters like the P forty-seven carry General Electric turbos."
+ },
+ {
+  "id": 60,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "Thanks to them, they can fly above thirty thousand feet, where other engines run out of breath.",
+  "sayTts": "[thoughtful] Thanks to them, they can fly above thirty thousand feet, where other engines run out of breath."
+ },
+ {
+  "id": 61,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "The P-47, for example, carried its turbo in the tail, behind the pilot. The air ducts ran through half the plane.",
+  "say": "The P forty-seven, for example, carried its turbo in the tail, behind the pilot. The air ducts ran through half the plane.",
+  "sayTts": "[curious] The P forty-seven, for example, carried its turbo in the tail, behind the pilot. The air ducts ran through half the plane."
+ },
+ {
+  "id": 62,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "To build that many, engineers had to invent alloys that could survive the heat. That same family of metals would end up in your car.",
+  "sayTts": "[thoughtful] To build that many, engineers had to invent alloys that could survive the heat. That same family of metals would end up in your car."
+ },
+ {
+  "id": 63,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "proud",
+  "text": "The turbo came out of the war proven, perfected… and ready for the street.",
+  "sayTts": "[proudly] The turbo came out of the war proven, perfected… and ready for the street.",
+  "progress": 2
+ },
+ {
+  "id": 64,
+  "chapter": 3,
+  "piece": 6,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "Or so they thought. Because when it reached cars, it had a flaw that nearly killed it. And you can feel it yourself when you floor the pedal.",
+  "sayTts": "[amazed] Or so they thought. Because when it reached cars, it had a flaw that nearly killed it. And you can feel it yourself when you floor the pedal.",
+  "loop": 2
+ },
+ {
+  "id": 65,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "1962, America. The first two production cars with a turbo hit the road: the Oldsmobile Jetfire and the Chevrolet Corvair.",
+  "say": "Nineteen sixty-two, America. The first two production cars with a turbo hit the road: the Oldsmobile Jetfire and the Chevrolet Corvair.",
+  "sayTts": "[curious] Nineteen sixty-two, America. The first two production cars with a turbo hit the road: the Oldsmobile Jetfire and the Chevrolet Corvair."
+ },
+ {
+  "id": 66,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "serious",
+  "text": "Büchi never got to see it. He'd died three years earlier, in 1959. He saw his turbo in ships, trains and planes… but never in a road car.",
+  "say": "Boo-khee never got to see it. He'd died three years earlier, in nineteen fifty-nine. He saw his turbo in ships, trains and planes… but never in a road car.",
+  "sayTts": "[dramatic] Boo-khee never got to see it. He'd died three years earlier, in nineteen fifty-nine. He saw his turbo in ships, trains and planes… but never in a road car."
+ },
+ {
+  "id": 67,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "chuckles",
+  "text": "The Jetfire had a strange trick: an extra tank of water and alcohol to stop the engine tearing itself apart.",
+  "sayTts": "[chuckles] The Jetfire had a strange trick: an extra tank of water and alcohol to stop the engine tearing itself apart."
+ },
+ {
+  "id": 68,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "mischievous",
+  "text": "They literally called it \"Turbo-Rocket Fluid\". Run out, and the extra power was gone.",
+  "sayTts": "[mischievously] They literally called it \"Turbo-Rocket Fluid\". Run out, and the extra power was gone."
+ },
+ {
+  "id": 69,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "It lasted two model years. Buyers didn't trust it, and neither did mechanics.",
+  "sayTts": "[thoughtful] It lasted two model years. Buyers didn't trust it, and neither did mechanics."
+ },
+ {
+  "id": 70,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "The turbo needed another push. And it came at the worst possible moment.",
+  "sayTts": "[curious] The turbo needed another push. And it came at the worst possible moment."
+ },
+ {
+  "id": 71,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "1973. BMW unveils the 2002 Turbo, Europe's first production turbo car…",
+  "say": "Nineteen seventy-three. BMW unveils the twenty oh two Turbo, Europe's first production turbo car…",
+  "sayTts": "[dramatic] Nineteen seventy-three. BMW unveils the twenty oh two Turbo, Europe's first production turbo car…"
+ },
+ {
+  "id": 72,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "serious",
+  "text": "…right as the oil crisis explodes. Fuel prices go through the roof, and nobody wants a car that brags about speed.",
+  "sayTts": "[dramatic] …right as the oil crisis explodes. Fuel prices go through the roof, and nobody wants a car that brags about speed."
+ },
+ {
+  "id": 73,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "chuckles",
+  "text": "On top of that, it had the word \"turbo\" written backwards on the front, so the driver ahead could read it in the mirror.",
+  "sayTts": "[chuckles] On top of that, it had the word \"turbo\" written backwards on the front, so the driver ahead could read it in the mirror."
+ },
+ {
+  "id": 74,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "laughs",
+  "text": "Plenty of people took that as a provocation. Only about 1,672 were ever built.",
+  "say": "Plenty of people took that as a provocation. Only about one thousand six hundred and seventy-two were ever built.",
+  "sayTts": "[laughs] Plenty of people took that as a provocation. Only about one thousand six hundred and seventy-two were ever built."
+ },
+ {
+  "id": 75,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "suspense",
+  "text": "And then there's the flaw. The one I promised you.",
+  "sayTts": "[whispers] And then there's the flaw. The one I promised you."
+ },
+ {
+  "id": 76,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "Remember how it works: the turbine spins on exhaust gas. Drive slowly, there's little gas… and the turbine barely turns.",
+  "sayTts": "[thoughtful] Remember how it works: the turbine spins on exhaust gas. Drive slowly, there's little gas… and the turbine barely turns."
+ },
+ {
+  "id": 77,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "You floor the throttle and… nothing happens. One second. Two.",
+  "sayTts": "[curious] You floor the throttle and… nothing happens. One second. Two."
+ },
+ {
+  "id": 78,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "shocked",
+  "text": "Then suddenly the turbine spools up, all the air rushes in at once… and the car launches.",
+  "sayTts": "[gasps] Then suddenly the turbine spools up, all the air rushes in at once… and the car launches."
+ },
+ {
+  "id": 79,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "That delay has a name: turbo lag.",
+  "sayTts": "[thoughtful] That delay has a name: turbo lag.",
+  "progress": 3
+ },
+ {
+  "id": 80,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "In the seventies Porsche 911 Turbo it was so violent that, halfway through a corner, it could throw you off the road.",
+  "say": "In the seventies Porsche nine-eleven Turbo it was so violent that, halfway through a corner, it could throw you off the road.",
+  "sayTts": "[dramatic] In the seventies Porsche nine-eleven Turbo it was so violent that, halfway through a corner, it could throw you off the road."
+ },
+ {
+  "id": 81,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "serious",
+  "text": "Which is how it earned a not-so-reassuring nickname: the \"widowmaker\".",
+  "sayTts": "[dramatic] Which is how it earned a not-so-reassuring nickname: the \"widowmaker\"."
+ },
+ {
+  "id": 82,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "The fix wasn't to remove the turbo. It was to tame it.",
+  "sayTts": "[thoughtful] The fix wasn't to remove the turbo. It was to tame it."
+ },
+ {
+  "id": 83,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "In 1978, Saab launches the 99 Turbo with a different idea: a small turbo that blows less, but from low revs, for everyday driving.",
+  "say": "In nineteen seventy-eight, Saab launches the ninety-nine Turbo with a different idea: a small turbo that blows less, but from low revs, for everyday driving.",
+  "sayTts": "[thoughtful] In nineteen seventy-eight, Saab launches the ninety-nine Turbo with a different idea: a small turbo that blows less, but from low revs, for everyday driving."
+ },
+ {
+  "id": 84,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "Plus a bypass valve, the wastegate, that dumps extra exhaust so the pressure never goes too high.",
+  "sayTts": "[thoughtful] Plus a bypass valve, the wastegate, that dumps extra exhaust so the pressure never goes too high."
+ },
+ {
+  "id": 85,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "warm",
+  "text": "For the first time, a turbo wasn't just for speed freaks. It was for driving to work.",
+  "sayTts": "[warmly] For the first time, a turbo wasn't just for speed freaks. It was for driving to work."
+ },
+ {
+  "id": 86,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "excited",
+  "text": "Meanwhile, in Formula One, Renault tries something everyone thought was a joke.",
+  "sayTts": "[excited] Meanwhile, in Formula One, Renault tries something everyone thought was a joke."
+ },
+ {
+  "id": 87,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "chuckles",
+  "text": "In 1977 it debuts a turbo car that broke down so often, and smoked so much, that people nicknamed it \"the Yellow Teapot\".",
+  "say": "In nineteen seventy-seven it debuts a turbo car that broke down so often, and smoked so much, that people nicknamed it \"the Yellow Teapot\".",
+  "sayTts": "[chuckles] In nineteen seventy-seven it debuts a turbo car that broke down so often, and smoked so much, that people nicknamed it \"the Yellow Teapot\"."
+ },
+ {
+  "id": 88,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "proud",
+  "text": "Two years later, in 1979, that teapot wins its first race, in France.",
+  "say": "Two years later, in nineteen seventy-nine, that teapot wins its first race, in France.",
+  "sayTts": "[proudly] Two years later, in nineteen seventy-nine, that teapot wins its first race, in France."
+ },
+ {
+  "id": 89,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "Within a few years, the whole grid is turbo. Engines of just 1.5 litres making over a thousand horsepower in qualifying.",
+  "say": "Within a few years, the whole grid is turbo. Engines of just one point five litres making over a thousand horsepower in qualifying.",
+  "sayTts": "[amazed] Within a few years, the whole grid is turbo. Engines of just one point five litres making over a thousand horsepower in qualifying."
+ },
+ {
+  "id": 90,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "proud",
+  "text": "In 1983, Nelson Piquet becomes the first world champion with a turbo engine, a four-cylinder BMW.",
+  "say": "In nineteen eighty-three, Nelson Piquet becomes the first world champion with a turbo engine, a four-cylinder BMW.",
+  "sayTts": "[proudly] In nineteen eighty-three, Nelson Piquet becomes the first world champion with a turbo engine, a four-cylinder BMW."
+ },
+ {
+  "id": 91,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "They were so wild that Formula One banned them from 1989.",
+  "say": "They were so wild that Formula One banned them from nineteen eighty-nine.",
+  "sayTts": "[dramatic] They were so wild that Formula One banned them from nineteen eighty-nine."
+ },
+ {
+  "id": 92,
+  "chapter": 4,
+  "piece": 6,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "But here's the strangest part: that very part, banned for being too powerful, is now used for the exact opposite: to burn less fuel.",
+  "sayTts": "[amazed] But here's the strangest part: that very part, banned for being too powerful, is now used for the exact opposite: to burn less fuel.",
+  "loop": 3
+ },
+ {
+  "id": 93,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "Think about it: if a turbo gives you the power of a big engine… you can fit a small one.",
+  "sayTts": "[thoughtful] Think about it: if a turbo gives you the power of a big engine… you can fit a small one."
+ },
+ {
+  "id": 94,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "Fewer cylinders, less weight, less friction. And when you're cruising around town, you burn fuel like a small engine.",
+  "sayTts": "[thoughtful] Fewer cylinders, less weight, less friction. And when you're cruising around town, you burn fuel like a small engine."
+ },
+ {
+  "id": 95,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "It's called downsizing. And it changed everything about fifteen years ago.",
+  "sayTts": "[curious] It's called downsizing. And it changed everything about fifteen years ago."
+ },
+ {
+  "id": 96,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "In 2012, Ford launches a three-cylinder engine of just one litre. Its block fits on a sheet of printer paper.",
+  "say": "In twenty twelve, Ford launches a three-cylinder engine of just one litre. Its block fits on a sheet of printer paper.",
+  "sayTts": "[amazed] In twenty twelve, Ford launches a three-cylinder engine of just one litre. Its block fits on a sheet of printer paper."
+ },
+ {
+  "id": 97,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "excited",
+  "text": "With a turbo it makes over a hundred horsepower, and wins Engine of the Year several years running.",
+  "sayTts": "[excited] With a turbo it makes over a hundred horsepower, and wins Engine of the Year several years running."
+ },
+ {
+  "id": 98,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "Today, more than a third of new cars in America have a turbo. And in diesels, practically all of them since the nineties.",
+  "sayTts": "[thoughtful] Today, more than a third of new cars in America have a turbo. And in diesels, practically all of them since the nineties."
+ },
+ {
+  "id": 99,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "And the famous lag? It's still there… but it's been hidden very well.",
+  "sayTts": "[curious] And the famous lag? It's still there… but it's been hidden very well."
+ },
+ {
+  "id": 100,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "Smaller, lighter turbos that spool up sooner. Twin turbos: a small one for low revs, a big one for the top end.",
+  "sayTts": "[thoughtful] Smaller, lighter turbos that spool up sooner. Twin turbos: a small one for low revs, a big one for the top end."
+ },
+ {
+  "id": 101,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "Variable-geometry turbos, with moving vanes that change how the gas hits the turbine, whether you're crawling or flat out.",
+  "sayTts": "[thoughtful] Variable-geometry turbos, with moving vanes that change how the gas hits the turbine, whether you're crawling or flat out."
+ },
+ {
+  "id": 102,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "And the intercooler: a radiator for air. Squeezing air heats it, and hot air takes up more room. Cooling it packs in even more.",
+  "sayTts": "[thoughtful] And the intercooler: a radiator for air. Squeezing air heats it, and hot air takes up more room. Cooling it packs in even more."
+ },
+ {
+  "id": 103,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "The latest trick comes, once again, from Formula One: the electric turbo.",
+  "sayTts": "[amazed] The latest trick comes, once again, from Formula One: the electric turbo."
+ },
+ {
+  "id": 104,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "A small electric motor on the shaft itself spins the compressor before the gas even arrives. Goodbye, lag.",
+  "sayTts": "[curious] A small electric motor on the shaft itself spins the compressor before the gas even arrives. Goodbye, lag."
+ },
+ {
+  "id": 105,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "And it can work in reverse: when there's spare exhaust, the turbine drives a generator and charges the battery.",
+  "sayTts": "[thoughtful] And it can work in reverse: when there's spare exhaust, the turbine drives a generator and charges the battery."
+ },
+ {
+  "id": 106,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "What started in ships and bombers now sits in a hatchback parked on your street.",
+  "sayTts": "[dramatic] What started in ships and bombers now sits in a hatchback parked on your street."
+ },
+ {
+  "id": 107,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "So how do you know if yours has one? Check the badge on the back.",
+  "sayTts": "[curious] So how do you know if yours has one? Check the badge on the back."
+ },
+ {
+  "id": 108,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "TSI and TFSI on a Volkswagen or Audi, EcoBoost on a Ford, TCe on a Renault: all turbocharged petrol engines.",
+  "say": "T S I and T F S I on a Volkswagen or Audi, EcoBoost on a Ford, T C e on a Renault: all turbocharged petrol engines.",
+  "sayTts": "[thoughtful] T S I and T F S I on a Volkswagen or Audi, EcoBoost on a Ford, T C e on a Renault: all turbocharged petrol engines."
+ },
+ {
+  "id": 109,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "chuckles",
+  "text": "And if it's a modern diesel, TDI, HDi, dCi… don't even bother checking: it definitely has one.",
+  "say": "And if it's a modern diesel, T D I, H D i, d C i… don't even bother checking: it definitely has one.",
+  "sayTts": "[chuckles] And if it's a modern diesel, T D I, H D i, d C i… don't even bother checking: it definitely has one."
+ },
+ {
+  "id": 110,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "warm",
+  "text": "And if you own one, there's something you should know.",
+  "sayTts": "[warmly] And if you own one, there's something you should know."
+ },
+ {
+  "id": 111,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "The turbo lives right on the exhaust, at hundreds of degrees, and it's lubricated by the engine's own oil.",
+  "sayTts": "[thoughtful] The turbo lives right on the exhaust, at hundreds of degrees, and it's lubricated by the engine's own oil."
+ },
+ {
+  "id": 112,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "serious",
+  "text": "If you've worked it hard and switch off straight away, that oil sits still on a scorching shaft… and it can cook.",
+  "sayTts": "[dramatic] If you've worked it hard and switch off straight away, that oil sits still on a scorching shaft… and it can cook."
+ },
+ {
+  "id": 113,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "warm",
+  "text": "So after a hard drive, it's worth letting it idle for a moment before you switch off. Your turbo will thank you.",
+  "sayTts": "[warmly] So after a hard drive, it's worth letting it idle for a moment before you switch off. Your turbo will thank you."
+ },
+ {
+  "id": 114,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "suspense",
+  "text": "And two warning signs you should never ignore: a siren-like whistle when you accelerate… or bluish smoke from the exhaust.",
+  "sayTts": "[whispers] And two warning signs you should never ignore: a siren-like whistle when you accelerate… or bluish smoke from the exhaust."
+ },
+ {
+  "id": 115,
+  "chapter": 5,
+  "piece": 8,
+  "gap": 0.18,
+  "emotion": "serious",
+  "text": "Both can mean the shaft is wearing out or the turbo is burning oil. Better to check it early than to replace the whole thing.",
+  "sayTts": "[dramatic] Both can mean the shaft is wearing out or the turbo is burning oil. Better to check it early than to replace the whole thing."
+ },
+ {
+  "id": 116,
+  "chapter": 5,
+  "piece": 8,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "Did you notice? That part spinning two hundred thousand times a minute costs nothing extra: it lives on what the engine was already throwing away.",
+  "sayTts": "[curious] Did you notice? That part spinning two hundred thousand times a minute costs nothing extra: it lives on what the engine was already throwing away."
+ },
+ {
+  "id": 117,
+  "chapter": 5,
+  "piece": 8,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "The smoke Büchi stared at over a century ago… is still moving your car today.",
+  "say": "The smoke Boo-khee stared at over a century ago… is still moving your car today.",
+  "sayTts": "[thoughtful] The smoke Boo-khee stared at over a century ago… is still moving your car today."
+ },
+ {
+  "id": 118,
+  "chapter": 5,
+  "piece": 8,
+  "gap": 0.18,
+  "emotion": "excited",
+  "text": "Comment «TURBO» and I'll DM you the five habits that keep your turbo alive.",
+  "sayTts": "[excited] Comment «TURBO» and I'll DM you the five habits that keep your turbo alive.",
+  "cta": {
+   "keyword": "TURBO",
+   "reply": "Here are the 5 turbo habits!",
+   "channel": "nebuu3d",
+   "mode": "both"
+  }
+ },
+ {
+  "id": 119,
+  "chapter": 5,
+  "piece": 8,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "And in the next episode of \"The Parts in Your Car\": the gearbox. The part its inventor described as \"brutal, but it works\".",
+  "sayTts": "[curious] And in the next episode of \"The Parts in Your Car\": the gearbox. The part its inventor described as \"brutal, but it works\"."
+ },
+ {
+  "id": 120,
+  "chapter": 5,
+  "piece": 8,
+  "gap": 0.18,
+  "emotion": "mischievous",
+  "text": "And one you still use every time you pull away… even if your car is an automatic.",
+  "sayTts": "[mischievously] And one you still use every time you pull away… even if your car is an automatic."
+ },
+ {
+  "id": 121,
+  "chapter": 5,
+  "piece": 8,
+  "gap": 0.3,
+  "emotion": "warm",
+  "text": "If this helped you understand what's under your bonnet, hit like, subscribe so you don't miss the gearbox, and check out the next video on the channel. See you in the next one!",
+  "say": "If this helped you understand what's under your hood, hit like, subscribe so you don't miss the gearbox, and check out the next video on the channel. See you in the next one!",
+  "sayTts": "[warmly] If this helped you understand what's under your hood, hit like, subscribe so you don't miss the gearbox, and check out the next video on the channel. See you in the next one!"
+ }
+]

@@ -1,0 +1,1139 @@
+[
+ {
+  "id": 1,
+  "chapter": 1,
+  "piece": 1,
+  "gap": 0.08,
+  "emotion": "amazed",
+  "text": "Esta pieza gira a doscientas mil vueltas por minuto.",
+  "sayTts": "[amazed] Esta pieza gira a doscientas mil vueltas por minuto."
+ },
+ {
+  "id": 2,
+  "chapter": 1,
+  "piece": 1,
+  "gap": 0.25,
+  "emotion": "mischievous",
+  "text": "Y se mueve con el humo que tu coche tira a la calle.",
+  "sayTts": "[mischievously] Y se mueve con el humo que tu coche tira a la calle."
+ },
+ {
+  "id": 3,
+  "chapter": 1,
+  "piece": 2,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "Gases a casi mil grados, que la ponen al rojo vivo. Así.",
+  "sayTts": "[dramatic] Gases a casi mil grados, que la ponen al rojo vivo. Así."
+ },
+ {
+  "id": 4,
+  "chapter": 1,
+  "piece": 2,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "Se llama turbo. Y lo más probable es que tu coche ya lleve uno.",
+  "sayTts": "[curious] Se llama turbo. Y lo más probable es que tu coche ya lleve uno."
+ },
+ {
+  "id": 5,
+  "chapter": 1,
+  "piece": 2,
+  "gap": 0.18,
+  "emotion": "playful",
+  "text": "Pero hace cien años casi nadie se lo creía: usar la basura del motor para hacerlo más fuerte.",
+  "sayTts": "[playfully] Pero hace cien años casi nadie se lo creía: usar la basura del motor para hacerlo más fuerte."
+ },
+ {
+  "id": 6,
+  "chapter": 1,
+  "piece": 2,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "En este vídeo vas a ver tres cosas.",
+  "sayTts": "[thoughtful] En este vídeo vas a ver tres cosas.",
+  "progress": 0
+ },
+ {
+  "id": 7,
+  "chapter": 1,
+  "piece": 2,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "Cómo un ingeniero suizo vio energía donde todo el mundo veía humo.",
+  "sayTts": "[curious] Cómo un ingeniero suizo vio energía donde todo el mundo veía humo."
+ },
+ {
+  "id": 8,
+  "chapter": 1,
+  "piece": 2,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "Por qué, sin esta pieza, los bombarderos de la Segunda Guerra Mundial se habrían ahogado en el cielo.",
+  "sayTts": "[dramatic] Por qué, sin esta pieza, los bombarderos de la Segunda Guerra Mundial se habrían ahogado en el cielo."
+ },
+ {
+  "id": 9,
+  "chapter": 1,
+  "piece": 2,
+  "gap": 0.18,
+  "emotion": "suspense",
+  "text": "Y el fallo que casi lo entierra en los coches… y que sigue ahí, en el tuyo.",
+  "sayTts": "[whispers] Y el fallo que casi lo entierra en los coches… y que sigue ahí, en el tuyo."
+ },
+ {
+  "id": 10,
+  "chapter": 1,
+  "piece": 2,
+  "gap": 0.4,
+  "emotion": "warm",
+  "text": "Esto es «Las piezas de tu coche», episodio uno. Empezamos.",
+  "sayTts": "[warmly] Esto es «Las piezas de tu coche», episodio uno. Empezamos."
+ },
+ {
+  "id": 11,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "Para entender un turbo, primero hay que entender qué hace un motor.",
+  "sayTts": "[thoughtful] Para entender un turbo, primero hay que entender qué hace un motor."
+ },
+ {
+  "id": 12,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "Un motor de gasolina es, en el fondo, una bomba de aire que quema combustible.",
+  "sayTts": "[thoughtful] Un motor de gasolina es, en el fondo, una bomba de aire que quema combustible."
+ },
+ {
+  "id": 13,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "Cada cilindro aspira aire, le añade un chorrito de gasolina, lo aprieta… y lo enciende.",
+  "sayTts": "[curious] Cada cilindro aspira aire, le añade un chorrito de gasolina, lo aprieta… y lo enciende."
+ },
+ {
+  "id": 14,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "La explosión empuja el pistón. Y ese empujón es lo que mueve tus ruedas.",
+  "sayTts": "[dramatic] La explosión empuja el pistón. Y ese empujón es lo que mueve tus ruedas."
+ },
+ {
+  "id": 15,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "Ahora fíjate en un detalle: la gasolina sola no arde. Necesita oxígeno.",
+  "sayTts": "[thoughtful] Ahora fíjate en un detalle: la gasolina sola no arde. Necesita oxígeno."
+ },
+ {
+  "id": 16,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "Por cada kilo de gasolina, el motor necesita unos 14,7 kilos de aire.",
+  "say": "Por cada kilo de gasolina, el motor necesita unos catorce coma siete kilos de aire.",
+  "sayTts": "[thoughtful] Por cada kilo de gasolina, el motor necesita unos catorce coma siete kilos de aire."
+ },
+ {
+  "id": 17,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "Casi quince kilos de aire por uno de combustible. El aire es casi todo.",
+  "sayTts": "[amazed] Casi quince kilos de aire por uno de combustible. El aire es casi todo."
+ },
+ {
+  "id": 18,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "Así que, si quieres más potencia, no basta con echar más gasolina. Tienes que meter más aire.",
+  "sayTts": "[curious] Así que, si quieres más potencia, no basta con echar más gasolina. Tienes que meter más aire."
+ },
+ {
+  "id": 19,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "playful",
+  "text": "Y ahí está el problema: un cilindro tiene el tamaño que tiene. No le cabe más.",
+  "sayTts": "[playfully] Y ahí está el problema: un cilindro tiene el tamaño que tiene. No le cabe más."
+ },
+ {
+  "id": 20,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "suspense",
+  "text": "A menos que… empujes el aire dentro. A presión.",
+  "sayTts": "[whispers] A menos que… empujes el aire dentro. A presión."
+ },
+ {
+  "id": 21,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "Eso es un compresor: un ventilador que mete aire apretado en el motor.",
+  "sayTts": "[thoughtful] Eso es un compresor: un ventilador que mete aire apretado en el motor."
+ },
+ {
+  "id": 22,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "Con el doble de presión cabe casi el doble de aire. Y con el doble de aire puedes quemar el doble de gasolina.",
+  "sayTts": "[curious] Con el doble de presión cabe casi el doble de aire. Y con el doble de aire puedes quemar el doble de gasolina."
+ },
+ {
+  "id": 23,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "serious",
+  "text": "Pero un compresor no gira solo. Hay que darle energía. ¿De dónde la sacas?",
+  "sayTts": "[dramatic] Pero un compresor no gira solo. Hay que darle energía. ¿De dónde la sacas?"
+ },
+ {
+  "id": 24,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "chuckles",
+  "text": "La primera solución fue colgarlo del propio motor con una correa. Funciona… pero le roba fuerza al motor que quieres ayudar.",
+  "sayTts": "[chuckles] La primera solución fue colgarlo del propio motor con una correa. Funciona… pero le roba fuerza al motor que quieres ayudar."
+ },
+ {
+  "id": 25,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "suspense",
+  "text": "Y aquí entra la idea genial. Mira el tubo de escape.",
+  "sayTts": "[whispers] Y aquí entra la idea genial. Mira el tubo de escape."
+ },
+ {
+  "id": 26,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "De toda la energía que lleva la gasolina, alrededor de un tercio se escapa por ahí, en forma de calor y gases a toda velocidad.",
+  "sayTts": "[dramatic] De toda la energía que lleva la gasolina, alrededor de un tercio se escapa por ahí, en forma de calor y gases a toda velocidad."
+ },
+ {
+  "id": 27,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "Un tercio. Tirado a la calle, en cada viaje.",
+  "sayTts": "[amazed] Un tercio. Tirado a la calle, en cada viaje."
+ },
+ {
+  "id": 28,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "¿Y si ese chorro de gases moviera un molinillo?",
+  "sayTts": "[curious] ¿Y si ese chorro de gases moviera un molinillo?"
+ },
+ {
+  "id": 29,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "Eso es exactamente un turbo: dos ruedas con aspas, unidas por el mismo eje.",
+  "sayTts": "[thoughtful] Eso es exactamente un turbo: dos ruedas con aspas, unidas por el mismo eje."
+ },
+ {
+  "id": 30,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "Una, la turbina, está en el escape. Los gases calientes la hacen girar.",
+  "sayTts": "[thoughtful] Una, la turbina, está en el escape. Los gases calientes la hacen girar."
+ },
+ {
+  "id": 31,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "La otra, el compresor, está en la entrada de aire. Gira con ella y empuja aire fresco hacia el motor.",
+  "sayTts": "[thoughtful] La otra, el compresor, está en la entrada de aire. Gira con ella y empuja aire fresco hacia el motor."
+ },
+ {
+  "id": 32,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "Van en dos carcasas con forma de caracol, pegadas la una a la otra: una ardiendo y la otra fresca.",
+  "sayTts": "[curious] Van en dos carcasas con forma de caracol, pegadas la una a la otra: una ardiendo y la otra fresca."
+ },
+ {
+  "id": 33,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "Más gases, más giro. Más giro, más aire. Más aire, más potencia. El motor se alimenta de lo que antes tiraba.",
+  "sayTts": "[amazed] Más gases, más giro. Más giro, más aire. Más aire, más potencia. El motor se alimenta de lo que antes tiraba."
+ },
+ {
+  "id": 34,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "Un turbo normal sopla entre medio bar y un bar y medio de presión extra.",
+  "sayTts": "[thoughtful] Un turbo normal sopla entre medio bar y un bar y medio de presión extra."
+ },
+ {
+  "id": 35,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "Un bar extra es como si el motor respirara con otra atmósfera entera encima. El doble de aire en el mismo hueco.",
+  "sayTts": "[amazed] Un bar extra es como si el motor respirara con otra atmósfera entera encima. El doble de aire en el mismo hueco."
+ },
+ {
+  "id": 36,
+  "chapter": 2,
+  "piece": 3,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "Y como ese eje pasa de doscientas mil vueltas por minuto, no va sobre rodamientos normales: flota sobre una película de aceite más fina que un pelo.",
+  "sayTts": "[thoughtful] Y como ese eje pasa de doscientas mil vueltas por minuto, no va sobre rodamientos normales: flota sobre una película de aceite más fina que un pelo."
+ },
+ {
+  "id": 37,
+  "chapter": 2,
+  "piece": 8,
+  "gap": 0.18,
+  "emotion": "playful",
+  "text": "Por cierto: hay cinco costumbres al volante que deciden si un turbo dura toda la vida del coche… o se rompe mucho antes.",
+  "sayTts": "[playfully] Por cierto: hay cinco costumbres al volante que deciden si un turbo dura toda la vida del coche… o se rompe mucho antes."
+ },
+ {
+  "id": 38,
+  "chapter": 2,
+  "piece": 8,
+  "gap": 0.18,
+  "emotion": "excited",
+  "text": "Comenta «TURBO» y te mando por privado las cinco, explicadas.",
+  "sayTts": "[excited] Comenta «TURBO» y te mando por privado las cinco, explicadas.",
+  "cta": {
+   "keyword": "TURBO",
+   "reply": "¡Aquí tienes las 5 costumbres del turbo!",
+   "channel": "nebuu3d",
+   "mode": "both"
+  }
+ },
+ {
+  "id": 39,
+  "chapter": 2,
+  "piece": 4,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "Pero esta idea tan sencilla tardó veinte años en funcionar. Y el que la tuvo nunca la vio triunfar en un coche.",
+  "sayTts": "[amazed] Pero esta idea tan sencilla tardó veinte años en funcionar. Y el que la tuvo nunca la vio triunfar en un coche.",
+  "loop": 1
+ },
+ {
+  "id": 40,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "Suiza, 1905. Un ingeniero llamado Alfred Büchi patenta un motor que se sopla aire a sí mismo con sus propios gases.",
+  "say": "Suiza, mil novecientos cinco. Un ingeniero llamado Alfred Biuji patenta un motor que se sopla aire a sí mismo con sus propios gases.",
+  "sayTts": "[thoughtful] Suiza, mil novecientos cinco. Un ingeniero llamado Alfred Biuji patenta un motor que se sopla aire a sí mismo con sus propios gases.",
+  "progress": 1
+ },
+ {
+  "id": 41,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "Sobre el papel era perfecto. En la práctica, los materiales de la época no aguantaban.",
+  "sayTts": "[curious] Sobre el papel era perfecto. En la práctica, los materiales de la época no aguantaban."
+ },
+ {
+  "id": 42,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "Una rueda girando a miles de vueltas, metida en gases a cientos de grados… y el acero de entonces se deformaba.",
+  "sayTts": "[dramatic] Una rueda girando a miles de vueltas, metida en gases a cientos de grados… y el acero de entonces se deformaba."
+ },
+ {
+  "id": 43,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "serious",
+  "text": "Durante años, sus prototipos fueron eso: prototipos. Y mucha gente le decía que soplar un motor con su propio humo era absurdo.",
+  "sayTts": "[dramatic] Durante años, sus prototipos fueron eso: prototipos. Y mucha gente le decía que soplar un motor con su propio humo era absurdo."
+ },
+ {
+  "id": 44,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "Mientras tanto, al otro lado del Atlántico, alguien tenía un problema distinto: el cielo.",
+  "sayTts": "[curious] Mientras tanto, al otro lado del Atlántico, alguien tenía un problema distinto: el cielo."
+ },
+ {
+  "id": 45,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "Cuanto más subes, menos aire hay. A diez kilómetros de altura, el aire pesa solo un tercio que a nivel del mar.",
+  "sayTts": "[thoughtful] Cuanto más subes, menos aire hay. A diez kilómetros de altura, el aire pesa solo un tercio que a nivel del mar."
+ },
+ {
+  "id": 46,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "Y un motor que respira un tercio del aire… da más o menos un tercio de su fuerza. Los aviones se ahogaban.",
+  "sayTts": "[dramatic] Y un motor que respira un tercio del aire… da más o menos un tercio de su fuerza. Los aviones se ahogaban."
+ },
+ {
+  "id": 47,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "En 1918, un ingeniero de General Electric, Sanford Moss, decide probar la idea de Büchi en el sitio más bestia que encuentra.",
+  "say": "En mil novecientos dieciocho, un ingeniero de General Electric, Sanford Moss, decide probar la idea de Biuji en el sitio más bestia que encuentra.",
+  "sayTts": "[curious] En mil novecientos dieciocho, un ingeniero de General Electric, Sanford Moss, decide probar la idea de Biuji en el sitio más bestia que encuentra."
+ },
+ {
+  "id": 48,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "La cima del Pikes Peak, en Colorado. A 4.300 metros.",
+  "say": "La cima del Páiks Pik, en Colorado. A cuatro mil trescientos metros.",
+  "sayTts": "[amazed] La cima del Páiks Pik, en Colorado. A cuatro mil trescientos metros."
+ },
+ {
+  "id": 49,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "Sube allí un motor de avión Liberty, de doce cilindros. Sin turbo, en la cima, da 230 caballos.",
+  "say": "Sube allí un motor de avión Líberti, de doce cilindros. Sin turbo, en la cima, da doscientos treinta caballos.",
+  "sayTts": "[dramatic] Sube allí un motor de avión Líberti, de doce cilindros. Sin turbo, en la cima, da doscientos treinta caballos."
+ },
+ {
+  "id": 50,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "excited",
+  "text": "Le ponen el turbo… y sube a 356.",
+  "say": "Le ponen el turbo… y sube a trescientos cincuenta y seis.",
+  "sayTts": "[excited] Le ponen el turbo… y sube a trescientos cincuenta y seis."
+ },
+ {
+  "id": 51,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "Más de un cincuenta por ciento más, en el mismo motor, solo con aire empujado.",
+  "sayTts": "[amazed] Más de un cincuenta por ciento más, en el mismo motor, solo con aire empujado."
+ },
+ {
+  "id": 52,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "Dos años después, en 1920, un piloto del ejército sube con ese turbo por encima de los diez mil metros y bate el récord mundial de altura.",
+  "say": "Dos años después, en mil novecientos veinte, un piloto del ejército sube con ese turbo por encima de los diez mil metros y bate el récord mundial de altura.",
+  "sayTts": "[dramatic] Dos años después, en mil novecientos veinte, un piloto del ejército sube con ese turbo por encima de los diez mil metros y bate el récord mundial de altura."
+ },
+ {
+  "id": 53,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "suspense",
+  "text": "A esa altura, a cincuenta bajo cero, le falló el oxígeno y perdió el conocimiento. Logró aterrizar de milagro.",
+  "say": "A esa altura, a cincuenta bajo cero, le falló el oxígeno y perdió el conocimiento. Logró aterrizar de milagro.",
+  "sayTts": "[whispers] A esa altura, a cincuenta bajo cero, le falló el oxígeno y perdió el conocimiento. Logró aterrizar de milagro."
+ },
+ {
+  "id": 54,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "Pero el primer gran triunfo del turbo no llegó en el aire, sino en el agua.",
+  "sayTts": "[thoughtful] Pero el primer gran triunfo del turbo no llegó en el aire, sino en el agua."
+ },
+ {
+  "id": 55,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "En 1926, dos barcos de pasajeros alemanes zarpan con motores diésel y el turbo de Büchi.",
+  "say": "En mil novecientos veintiséis, dos barcos de pasajeros alemanes zarpan con motores diésel y el turbo de Biuji.",
+  "sayTts": "[curious] En mil novecientos veintiséis, dos barcos de pasajeros alemanes zarpan con motores diésel y el turbo de Biuji."
+ },
+ {
+  "id": 56,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "Su potencia sube alrededor de un cuarenta por ciento, sin agrandar el motor ni un centímetro.",
+  "sayTts": "[amazed] Su potencia sube alrededor de un cuarenta por ciento, sin agrandar el motor ni un centímetro."
+ },
+ {
+  "id": 57,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "Desde entonces, los grandes barcos del mundo navegan con turbo. Hoy siguen haciéndolo.",
+  "sayTts": "[thoughtful] Desde entonces, los grandes barcos del mundo navegan con turbo. Hoy siguen haciéndolo."
+ },
+ {
+  "id": 58,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "suspense",
+  "text": "Y entonces llega la guerra.",
+  "sayTts": "[whispers] Y entonces llega la guerra."
+ },
+ {
+  "id": 59,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "En los años cuarenta, bombarderos como el B-17 y cazas como el P-47 llevan turbos de General Electric.",
+  "say": "En los años cuarenta, bombarderos como el be diecisiete y cazas como el pe cuarenta y siete llevan turbos de General Electric.",
+  "sayTts": "[dramatic] En los años cuarenta, bombarderos como el be diecisiete y cazas como el pe cuarenta y siete llevan turbos de General Electric."
+ },
+ {
+  "id": 60,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "Gracias a ellos pueden volar por encima de los diez mil metros, donde otros motores ya no tiran.",
+  "sayTts": "[thoughtful] Gracias a ellos pueden volar por encima de los diez mil metros, donde otros motores ya no tiran."
+ },
+ {
+  "id": 61,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "El P-47, por ejemplo, llevaba el turbo en la cola, detrás del piloto. Los conductos de aire recorrían medio avión.",
+  "say": "El pe cuarenta y siete, por ejemplo, llevaba el turbo en la cola, detrás del piloto. Los conductos de aire recorrían medio avión.",
+  "sayTts": "[curious] El pe cuarenta y siete, por ejemplo, llevaba el turbo en la cola, detrás del piloto. Los conductos de aire recorrían medio avión."
+ },
+ {
+  "id": 62,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "Para fabricar tantos, hubo que inventar aleaciones capaces de aguantar el calor. Esa misma familia de metales acabaría llegando a tu coche.",
+  "sayTts": "[thoughtful] Para fabricar tantos, hubo que inventar aleaciones capaces de aguantar el calor. Esa misma familia de metales acabaría llegando a tu coche."
+ },
+ {
+  "id": 63,
+  "chapter": 3,
+  "piece": 5,
+  "gap": 0.18,
+  "emotion": "proud",
+  "text": "El turbo salió de la guerra probado, perfeccionado… y listo para la calle.",
+  "sayTts": "[proudly] El turbo salió de la guerra probado, perfeccionado… y listo para la calle.",
+  "progress": 2
+ },
+ {
+  "id": 64,
+  "chapter": 3,
+  "piece": 6,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "O eso creían. Porque cuando llegó a los coches, tenía un defecto que casi lo mata. Y lo puedes notar tú mismo al pisar el acelerador.",
+  "sayTts": "[amazed] O eso creían. Porque cuando llegó a los coches, tenía un defecto que casi lo mata. Y lo puedes notar tú mismo al pisar el acelerador.",
+  "loop": 2
+ },
+ {
+  "id": 65,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "1962, Estados Unidos. Salen los dos primeros coches de serie con turbo: el Oldsmobile Jetfire y el Chevrolet Corvair.",
+  "say": "Mil novecientos sesenta y dos, Estados Unidos. Salen los dos primeros coches de serie con turbo: el Óldsmobil Yétfaier y el Chévrolet Córvair.",
+  "sayTts": "[curious] Mil novecientos sesenta y dos, Estados Unidos. Salen los dos primeros coches de serie con turbo: el Óldsmobil Yétfaier y el Chévrolet Córvair."
+ },
+ {
+  "id": 66,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "serious",
+  "text": "Büchi no llegó a verlo. Había muerto tres años antes, en 1959. Vio su turbo en barcos, trenes y aviones… pero nunca en un coche de calle.",
+  "say": "Biuji no llegó a verlo. Había muerto tres años antes, en mil novecientos cincuenta y nueve. Vio su turbo en barcos, trenes y aviones… pero nunca en un coche de calle.",
+  "sayTts": "[dramatic] Biuji no llegó a verlo. Había muerto tres años antes, en mil novecientos cincuenta y nueve. Vio su turbo en barcos, trenes y aviones… pero nunca en un coche de calle."
+ },
+ {
+  "id": 67,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "chuckles",
+  "text": "El Jetfire tenía un truco raro: un depósito extra con una mezcla de agua y alcohol para que el motor no se destrozara.",
+  "say": "El Yétfaier tenía un truco raro: un depósito extra con una mezcla de agua y alcohol para que el motor no se destrozara.",
+  "sayTts": "[chuckles] El Yétfaier tenía un truco raro: un depósito extra con una mezcla de agua y alcohol para que el motor no se destrozara."
+ },
+ {
+  "id": 68,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "mischievous",
+  "text": "Lo llamaban, literalmente, «líquido turbo cohete». Si se acababa, adiós a la potencia extra.",
+  "sayTts": "[mischievously] Lo llamaban, literalmente, «líquido turbo cohete». Si se acababa, adiós a la potencia extra."
+ },
+ {
+  "id": 69,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "Duró dos temporadas. El público no se fiaba, y los mecánicos tampoco.",
+  "sayTts": "[thoughtful] Duró dos temporadas. El público no se fiaba, y los mecánicos tampoco."
+ },
+ {
+  "id": 70,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "El turbo necesitaba otro empujón. Y llegó en el peor momento posible.",
+  "sayTts": "[curious] El turbo necesitaba otro empujón. Y llegó en el peor momento posible."
+ },
+ {
+  "id": 71,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "1973. BMW presenta el 2002 Turbo, el primer turbo de serie de Europa…",
+  "say": "Mil novecientos setenta y tres. BMW presenta el dos mil dos Turbo, el primer turbo de serie de Europa…",
+  "sayTts": "[dramatic] Mil novecientos setenta y tres. BMW presenta el dos mil dos Turbo, el primer turbo de serie de Europa…"
+ },
+ {
+  "id": 72,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "serious",
+  "text": "…justo cuando estalla la crisis del petróleo. La gasolina se dispara, y nadie quiere un coche que presume de correr.",
+  "sayTts": "[dramatic] …justo cuando estalla la crisis del petróleo. La gasolina se dispara, y nadie quiere un coche que presume de correr."
+ },
+ {
+  "id": 73,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "chuckles",
+  "text": "Encima llevaba la palabra «turbo» escrita al revés en el morro, para que el de delante la leyera bien por el retrovisor.",
+  "sayTts": "[chuckles] Encima llevaba la palabra «turbo» escrita al revés en el morro, para que el de delante la leyera bien por el retrovisor."
+ },
+ {
+  "id": 74,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "laughs",
+  "text": "A más de uno aquello le pareció una provocación. Se fabricaron solo unas 1.672 unidades.",
+  "say": "A más de uno aquello le pareció una provocación. Se fabricaron solo unas mil seiscientas setenta y dos unidades.",
+  "sayTts": "[laughs] A más de uno aquello le pareció una provocación. Se fabricaron solo unas mil seiscientas setenta y dos unidades."
+ },
+ {
+  "id": 75,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "suspense",
+  "text": "Y luego está el defecto. Ese que te prometí.",
+  "sayTts": "[whispers] Y luego está el defecto. Ese que te prometí."
+ },
+ {
+  "id": 76,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "Recuerda cómo funciona: la turbina gira con los gases. Si vas despacio, hay pocos gases… y la turbina casi no gira.",
+  "sayTts": "[thoughtful] Recuerda cómo funciona: la turbina gira con los gases. Si vas despacio, hay pocos gases… y la turbina casi no gira."
+ },
+ {
+  "id": 77,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "Pisas el acelerador a fondo y… no pasa nada. Uno, dos segundos.",
+  "sayTts": "[curious] Pisas el acelerador a fondo y… no pasa nada. Uno, dos segundos."
+ },
+ {
+  "id": 78,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "shocked",
+  "text": "Y de repente la turbina coge vueltas, entra todo el aire de golpe… y el coche sale disparado.",
+  "sayTts": "[gasps] Y de repente la turbina coge vueltas, entra todo el aire de golpe… y el coche sale disparado."
+ },
+ {
+  "id": 79,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "Ese retraso tiene nombre: el «turbo lag». El retraso del turbo.",
+  "sayTts": "[thoughtful] Ese retraso tiene nombre: el «turbo lag». El retraso del turbo.",
+  "progress": 3
+ },
+ {
+  "id": 80,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "En el Porsche 911 Turbo de los setenta era tan brusco que, en mitad de una curva, podía mandarte fuera de la carretera.",
+  "say": "En el Porsche novecientos once Turbo de los setenta era tan brusco que, en mitad de una curva, podía mandarte fuera de la carretera.",
+  "sayTts": "[dramatic] En el Porsche novecientos once Turbo de los setenta era tan brusco que, en mitad de una curva, podía mandarte fuera de la carretera."
+ },
+ {
+  "id": 81,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "serious",
+  "text": "Por eso le acabó cayendo un apodo poco tranquilizador: el «hacedor de viudas».",
+  "sayTts": "[dramatic] Por eso le acabó cayendo un apodo poco tranquilizador: el «hacedor de viudas»."
+ },
+ {
+  "id": 82,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "La solución no fue quitar el turbo. Fue domarlo.",
+  "sayTts": "[thoughtful] La solución no fue quitar el turbo. Fue domarlo."
+ },
+ {
+  "id": 83,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "En 1978, Saab saca el 99 Turbo con otra idea: un turbo pequeño, que sopla menos pero desde abajo, para el día a día.",
+  "say": "En mil novecientos setenta y ocho, Saab saca el noventa y nueve Turbo con otra idea: un turbo pequeño, que sopla menos pero desde abajo, para el día a día.",
+  "sayTts": "[thoughtful] En mil novecientos setenta y ocho, Saab saca el noventa y nueve Turbo con otra idea: un turbo pequeño, que sopla menos pero desde abajo, para el día a día."
+ },
+ {
+  "id": 84,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "Y con una válvula de descarga, la «wastegate», que deja escapar los gases sobrantes para que la presión nunca se pase.",
+  "say": "Y con una válvula de descarga, la «uéistgueit», que deja escapar los gases sobrantes para que la presión nunca se pase.",
+  "sayTts": "[thoughtful] Y con una válvula de descarga, la «uéistgueit», que deja escapar los gases sobrantes para que la presión nunca se pase."
+ },
+ {
+  "id": 85,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "warm",
+  "text": "Por primera vez, un turbo no era solo para locos de la velocidad. Era para ir a trabajar.",
+  "sayTts": "[warmly] Por primera vez, un turbo no era solo para locos de la velocidad. Era para ir a trabajar."
+ },
+ {
+  "id": 86,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "excited",
+  "text": "Mientras tanto, en la Fórmula 1, Renault se atreve con algo que todos tomaban por una tontería.",
+  "sayTts": "[excited] Mientras tanto, en la Fórmula 1, Renault se atreve con algo que todos tomaban por una tontería."
+ },
+ {
+  "id": 87,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "chuckles",
+  "text": "En 1977 estrena un coche turbo que se rompía tanto y echaba tanto humo que lo bautizaron «la tetera amarilla».",
+  "say": "En mil novecientos setenta y siete estrena un coche turbo que se rompía tanto y echaba tanto humo que lo bautizaron «la tetera amarilla».",
+  "sayTts": "[chuckles] En mil novecientos setenta y siete estrena un coche turbo que se rompía tanto y echaba tanto humo que lo bautizaron «la tetera amarilla»."
+ },
+ {
+  "id": 88,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "proud",
+  "text": "Dos años después, en 1979, esa tetera gana su primera carrera, en Francia.",
+  "say": "Dos años después, en mil novecientos setenta y nueve, esa tetera gana su primera carrera, en Francia.",
+  "sayTts": "[proudly] Dos años después, en mil novecientos setenta y nueve, esa tetera gana su primera carrera, en Francia."
+ },
+ {
+  "id": 89,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "Y en pocos años, toda la parrilla es turbo. Motores de solo 1,5 litros que en clasificación pasaban de mil caballos.",
+  "say": "Y en pocos años, toda la parrilla es turbo. Motores de solo uno coma cinco litros que en clasificación pasaban de mil caballos.",
+  "sayTts": "[amazed] Y en pocos años, toda la parrilla es turbo. Motores de solo uno coma cinco litros que en clasificación pasaban de mil caballos."
+ },
+ {
+  "id": 90,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "proud",
+  "text": "En 1983, Nelson Piquet se convierte en el primer campeón del mundo con motor turbo, con un BMW de cuatro cilindros.",
+  "say": "En mil novecientos ochenta y tres, Nélson Piquét se convierte en el primer campeón del mundo con motor turbo, con un BMW de cuatro cilindros.",
+  "sayTts": "[proudly] En mil novecientos ochenta y tres, Nélson Piquét se convierte en el primer campeón del mundo con motor turbo, con un BMW de cuatro cilindros."
+ },
+ {
+  "id": 91,
+  "chapter": 4,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "Eran tan bestias que la Fórmula 1 los prohibió a partir de 1989.",
+  "say": "Eran tan bestias que la Fórmula 1 los prohibió a partir de mil novecientos ochenta y nueve.",
+  "sayTts": "[dramatic] Eran tan bestias que la Fórmula 1 los prohibió a partir de mil novecientos ochenta y nueve."
+ },
+ {
+  "id": 92,
+  "chapter": 4,
+  "piece": 6,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "Pero lo más curioso es que esa pieza, prohibida por demasiado potente, hoy se usa justo para lo contrario: para gastar menos.",
+  "sayTts": "[amazed] Pero lo más curioso es que esa pieza, prohibida por demasiado potente, hoy se usa justo para lo contrario: para gastar menos.",
+  "loop": 3
+ },
+ {
+  "id": 93,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "Piénsalo así: si el turbo te da la potencia de un motor grande… puedes montar un motor pequeño.",
+  "sayTts": "[thoughtful] Piénsalo así: si el turbo te da la potencia de un motor grande… puedes montar un motor pequeño."
+ },
+ {
+  "id": 94,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "Menos cilindros, menos peso, menos rozamiento. Y cuando vas tranquilo por ciudad, gastas como un motor pequeño.",
+  "sayTts": "[thoughtful] Menos cilindros, menos peso, menos rozamiento. Y cuando vas tranquilo por ciudad, gastas como un motor pequeño."
+ },
+ {
+  "id": 95,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "Se llama «downsizing», reducir el motor. Y lo cambió todo hace unos quince años.",
+  "say": "Se llama «dáunsaising», reducir el motor. Y lo cambió todo hace unos quince años.",
+  "sayTts": "[curious] Se llama «dáunsaising», reducir el motor. Y lo cambió todo hace unos quince años."
+ },
+ {
+  "id": 96,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "En 2012, Ford presenta un motor de tres cilindros y un solo litro. Su bloque cabe encima de un folio.",
+  "say": "En dos mil doce, Ford presenta un motor de tres cilindros y un solo litro. Su bloque cabe encima de un folio.",
+  "sayTts": "[amazed] En dos mil doce, Ford presenta un motor de tres cilindros y un solo litro. Su bloque cabe encima de un folio."
+ },
+ {
+  "id": 97,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "excited",
+  "text": "Con turbo saca más de cien caballos, y gana el premio a mejor motor del año varios años seguidos.",
+  "sayTts": "[excited] Con turbo saca más de cien caballos, y gana el premio a mejor motor del año varios años seguidos."
+ },
+ {
+  "id": 98,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "Hoy, en Estados Unidos, más de un tercio de los coches nuevos llevan turbo. Y en los diésel, prácticamente todos desde los años noventa.",
+  "sayTts": "[thoughtful] Hoy, en Estados Unidos, más de un tercio de los coches nuevos llevan turbo. Y en los diésel, prácticamente todos desde los años noventa."
+ },
+ {
+  "id": 99,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "¿Y el famoso retraso? Sigue ahí… pero lo han escondido muy bien.",
+  "sayTts": "[curious] ¿Y el famoso retraso? Sigue ahí… pero lo han escondido muy bien."
+ },
+ {
+  "id": 100,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "Turbos más pequeños y ligeros, que cogen vueltas antes. Turbos dobles: uno pequeño para abajo y otro grande para arriba.",
+  "sayTts": "[thoughtful] Turbos más pequeños y ligeros, que cogen vueltas antes. Turbos dobles: uno pequeño para abajo y otro grande para arriba."
+ },
+ {
+  "id": 101,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "Turbos de geometría variable, con aletas que se mueven y cambian cómo entran los gases, según vayas despacio o a fondo.",
+  "sayTts": "[thoughtful] Turbos de geometría variable, con aletas que se mueven y cambian cómo entran los gases, según vayas despacio o a fondo."
+ },
+ {
+  "id": 102,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "Y el intercooler: un radiador para el aire. Al comprimirlo se calienta, y el aire caliente ocupa más. Enfriarlo mete todavía más.",
+  "sayTts": "[thoughtful] Y el intercooler: un radiador para el aire. Al comprimirlo se calienta, y el aire caliente ocupa más. Enfriarlo mete todavía más."
+ },
+ {
+  "id": 103,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "amazed",
+  "text": "Lo último viene, otra vez, de la Fórmula 1: el turbo eléctrico.",
+  "sayTts": "[amazed] Lo último viene, otra vez, de la Fórmula 1: el turbo eléctrico."
+ },
+ {
+  "id": 104,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "Un pequeño motor eléctrico en el propio eje hace girar el compresor antes de que lleguen los gases. Adiós al retraso.",
+  "sayTts": "[curious] Un pequeño motor eléctrico en el propio eje hace girar el compresor antes de que lleguen los gases. Adiós al retraso."
+ },
+ {
+  "id": 105,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "Y puede funcionar al revés: cuando sobran gases, la turbina mueve un generador y recarga la batería.",
+  "sayTts": "[thoughtful] Y puede funcionar al revés: cuando sobran gases, la turbina mueve un generador y recarga la batería."
+ },
+ {
+  "id": 106,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "dramatic",
+  "text": "Lo que empezó en barcos y bombarderos está ahora en un utilitario aparcado en tu calle.",
+  "sayTts": "[dramatic] Lo que empezó en barcos y bombarderos está ahora en un utilitario aparcado en tu calle."
+ },
+ {
+  "id": 107,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "¿Y cómo sabes si el tuyo lleva turbo? Mira las letras de la parte de atrás.",
+  "sayTts": "[curious] ¿Y cómo sabes si el tuyo lleva turbo? Mira las letras de la parte de atrás."
+ },
+ {
+  "id": 108,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "TSI y TFSI en Volkswagen y Audi, EcoBoost en Ford, TCe en Renault: todos son gasolina con turbo.",
+  "say": "Te ese i y te efe ese i en Volkswagen y Audi, Ecobúst en Ford, te ce e en Renault: todos son gasolina con turbo.",
+  "sayTts": "[thoughtful] Te ese i y te efe ese i en Volkswagen y Audi, Ecobúst en Ford, te ce e en Renault: todos son gasolina con turbo."
+ },
+ {
+  "id": 109,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "chuckles",
+  "text": "Y si es un diésel moderno, TDI, HDi, dCi… no te molestes en mirar: lleva turbo seguro.",
+  "say": "Y si es un diésel moderno, te de i, hache de i, de ce i… no te molestes en mirar: lleva turbo seguro.",
+  "sayTts": "[chuckles] Y si es un diésel moderno, te de i, hache de i, de ce i… no te molestes en mirar: lleva turbo seguro."
+ },
+ {
+  "id": 110,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "warm",
+  "text": "Y si tienes uno, hay algo que deberías saber.",
+  "sayTts": "[warmly] Y si tienes uno, hay algo que deberías saber."
+ },
+ {
+  "id": 111,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "analytical",
+  "text": "El turbo vive pegado al escape, a cientos de grados, y lo lubrica el mismo aceite del motor.",
+  "sayTts": "[thoughtful] El turbo vive pegado al escape, a cientos de grados, y lo lubrica el mismo aceite del motor."
+ },
+ {
+  "id": 112,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "serious",
+  "text": "Si lo has exprimido y apagas el motor en seco, ese aceite se queda quieto sobre un eje ardiendo… y se puede quemar.",
+  "sayTts": "[dramatic] Si lo has exprimido y apagas el motor en seco, ese aceite se queda quieto sobre un eje ardiendo… y se puede quemar."
+ },
+ {
+  "id": 113,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "warm",
+  "text": "Por eso, después de un tramo exigente, merece la pena dejarlo un rato al ralentí antes de apagar. Tu turbo te lo agradecerá.",
+  "sayTts": "[warmly] Por eso, después de un tramo exigente, merece la pena dejarlo un rato al ralentí antes de apagar. Tu turbo te lo agradecerá."
+ },
+ {
+  "id": 114,
+  "chapter": 5,
+  "piece": 7,
+  "gap": 0.18,
+  "emotion": "suspense",
+  "text": "Y dos señales para no ignorar nunca: un silbido como de sirena al acelerar… o humo azulado por el escape.",
+  "sayTts": "[whispers] Y dos señales para no ignorar nunca: un silbido como de sirena al acelerar… o humo azulado por el escape."
+ },
+ {
+  "id": 115,
+  "chapter": 5,
+  "piece": 8,
+  "gap": 0.18,
+  "emotion": "serious",
+  "text": "Las dos pueden significar que el eje se está desgastando o que el turbo está quemando aceite. Mejor revisarlo pronto que cambiarlo entero.",
+  "sayTts": "[dramatic] Las dos pueden significar que el eje se está desgastando o que el turbo está quemando aceite. Mejor revisarlo pronto que cambiarlo entero."
+ },
+ {
+  "id": 116,
+  "chapter": 5,
+  "piece": 8,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "¿Te diste cuenta? Esa pieza que gira a doscientas mil vueltas no gasta nada extra: vive de lo que el motor ya tiraba.",
+  "sayTts": "[curious] ¿Te diste cuenta? Esa pieza que gira a doscientas mil vueltas no gasta nada extra: vive de lo que el motor ya tiraba."
+ },
+ {
+  "id": 117,
+  "chapter": 5,
+  "piece": 8,
+  "gap": 0.18,
+  "emotion": "thoughtful",
+  "text": "El humo que Büchi miró hace más de un siglo… sigue moviendo tu coche hoy.",
+  "say": "El humo que Biuji miró hace más de un siglo… sigue moviendo tu coche hoy.",
+  "sayTts": "[thoughtful] El humo que Biuji miró hace más de un siglo… sigue moviendo tu coche hoy."
+ },
+ {
+  "id": 118,
+  "chapter": 5,
+  "piece": 8,
+  "gap": 0.18,
+  "emotion": "excited",
+  "text": "Comenta «TURBO» y te mando por privado las cinco costumbres que alargan la vida de tu turbo.",
+  "sayTts": "[excited] Comenta «TURBO» y te mando por privado las cinco costumbres que alargan la vida de tu turbo.",
+  "cta": {
+   "keyword": "TURBO",
+   "reply": "¡Aquí tienes las 5 costumbres del turbo!",
+   "channel": "nebuu3d",
+   "mode": "both"
+  }
+ },
+ {
+  "id": 119,
+  "chapter": 5,
+  "piece": 8,
+  "gap": 0.18,
+  "emotion": "curious",
+  "text": "Y en el próximo episodio de «Las piezas de tu coche»: la caja de cambios. La pieza que su inventor describió como «brutal, pero funciona».",
+  "sayTts": "[curious] Y en el próximo episodio de «Las piezas de tu coche»: la caja de cambios. La pieza que su inventor describió como «brutal, pero funciona»."
+ },
+ {
+  "id": 120,
+  "chapter": 5,
+  "piece": 8,
+  "gap": 0.18,
+  "emotion": "mischievous",
+  "text": "Y que sigues usando cada vez que arrancas… aunque tu coche sea automático.",
+  "sayTts": "[mischievously] Y que sigues usando cada vez que arrancas… aunque tu coche sea automático."
+ },
+ {
+  "id": 121,
+  "chapter": 5,
+  "piece": 8,
+  "gap": 0.3,
+  "emotion": "warm",
+  "text": "Si este vídeo te ha ayudado a entender lo que llevas bajo el capó, dale a me gusta, suscríbete para no perderte la caja de cambios y mira el siguiente vídeo del canal. ¡Hasta luego!",
+  "sayTts": "[warmly] Si este vídeo te ha ayudado a entender lo que llevas bajo el capó, dale a me gusta, suscríbete para no perderte la caja de cambios y mira el siguiente vídeo del canal. ¡Hasta luego!"
+ }
+]
