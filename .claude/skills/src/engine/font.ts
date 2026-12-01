@@ -9,6 +9,6 @@ if (typeof document !== "undefined" && !(globalThis as any).__montserratLoaded) 
   const handle = delayRender("Loading Montserrat");
   const face = new FontFace(fontFamily, `url(${staticFile("fonts/montserrat-latin.woff2")}) format("woff2")`, { weight: "100 900", style: "normal" });
   face.load()
-    .then((f) => { document.fonts.add(f); continueRender(handle); })
+    .then((f) => { (document.fonts as unknown as { add(f: FontFace): void }).add(f); continueRender(handle); })
     .catch((e) => { console.error("Montserrat failed to load", e); continueRender(handle); });
 }

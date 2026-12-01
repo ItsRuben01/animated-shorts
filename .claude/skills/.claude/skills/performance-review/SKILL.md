@@ -18,7 +18,13 @@ Tools are `mcp__Windsor_ai_for_Social_Media__*` (load them with ToolSearch `+win
    - **instagram:** `date, media_id, media_type, media_caption, media_permalink, media_views, media_reach, media_like_count, media_comments_count, media_shares, media_saved, media_reel_avg_watch_time` (ms), `media_reel_skip_rate` (share that skipped in the first 3 s), `followers_count`.
    - **tiktok_organic:** `date, video_id, video_caption, video_duration` (s), `video_views_count, video_likes, video_comments, video_shares, video_favorites, video_average_time_watched` (s), `video_full_watched_rate, video_new_followers`.
    - **youtube:** `account_name, video, video_title, published_at, creator_content_type, views, engaged_views, average_view_duration` (s), `average_view_percentage, likes, comments, shares, subscribers_gained`. Keep only `creator_content_type == "shorts"` for the Shorts analysis, and flag any recent upload that came out as `videoOnDemand` (it was meant to be a Short: too long or not vertical).
-4. Pass a short `reasoning` (no personal data), e.g. "pre-production review for next animated short".
+4. Diagnostics (one call each, same date range):
+   - **TikTok retention curve:** `video_id, video_view_retention_second, video_view_retention_percentage` filtered to the newest 3–4 videos plus the best one. Report the retention at **1 s, 3 s and 10 s**, and the second with the biggest drop. Match that second to the line in `timing.json`.
+   - **TikTok sources:** `video_id, video_impression_sources_impression_source, video_impression_sources_percentage`. If For You is ~100 % and the views are flat, the problem is retention.
+   - **Instagram discovery vs. conversion:** `date, views, views_followers, views_non_followers, reach` plus the `followers_count` change. Compute followers gained per 1,000 views.
+   - **YouTube traffic:** `traffic_source, views, engaged_views` (SHORTS feed vs. YT_SEARCH vs. others).
+   - **Coverage check:** list every episode that is missing on any of the 3 platforms.
+5. Pass a short `reasoning` (no personal data), e.g. "pre-production review for next animated short".
 
 ## 2. Match videos across platforms and episodes
 

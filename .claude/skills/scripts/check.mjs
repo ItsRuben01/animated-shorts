@@ -14,7 +14,8 @@ const LIMITS = {
   pace: [3.0, 3.6],                 // words per second
   shots: [10, 16], avgShot: [3.5, 5], maxShot: 6.5,
   firstWord: 0.35,                  // s until the first spoken word (frame 0 must already talk)
-  hookWords: 16,                    // shot 1 line
+  hookWords: 9,                     // shot 1 line (29 Nov review: hook ≤ 1.5 s of voice, 6–9 words)
+  secondLine: 2.5,                  // s: the 2nd voice line starts before this
   titleMax: 60, tags: [3, 5],
   lufs: [-16, -12], truePeak: -1,   // what IG / TikTok / YouTube normalise to (≈ -14 LUFS)
   staticMax: 2.0,                   // s without a visible picture change
@@ -55,6 +56,8 @@ if (timing) {
   add("Guion", `Ningún plano > ${LIMITS.maxShot} s`, longest.l <= LIMITS.maxShot, `más largo: plano ${longest.id}, ${f1(longest.l)} s`, true);
   const w0 = words[0]?.start ?? 99;
   add("Gancho", `La voz arranca en ≤ ${LIMITS.firstWord} s`, w0 <= LIMITS.firstWord, `primera palabra a ${w0.toFixed(2)} s`);
+  const l2 = timing.shots[1]?.words?.[0]?.start ?? timing.shots[1]?.start;
+  if (l2 != null) add("Gancho", `La 2.ª frase empieza antes de ${LIMITS.secondLine} s`, l2 <= LIMITS.secondLine, `a ${l2.toFixed(2)} s`, true);
   if (timing.tempo) add("Voz", "Voz sin acelerar más de ×1,15 (regla del paso 5)", timing.tempo <= 1.15, `tempo ×${timing.tempo}`, true);
 }
 if (shots) {
@@ -99,6 +102,7 @@ if (upload) {
   add("Publicación", `Título ≤ ${LIMITS.titleMax} caracteres`, !!title && [...title].length <= LIMITS.titleMax, title ? `${[...title].length}: «${title}»` : "sin título", true);
   const tags = (upload.match(/#\p{L}[\p{L}\d_]*/gu) || []).length;
   add("Publicación", `${LIMITS.tags.join("–")} hashtags`, inR(tags, LIMITS.tags), `${tags} hashtags`, true);
+  add("Publicación", "Etiqueta de serie «¿Cómo se hace? #N» / «How Is It Made? #N»", /c[oó]mo se hace\?\s*#\d+|how is it made\?\s*#\d+/i.test(upload), /c[oó]mo se hace\?\s*#\d+|how is it made\?\s*#\d+/i.test(upload) ? "ok" : "falta en upload.md", true);
   add("Publicación", "Fuentes en la descripción", /https?:\/\//.test(upload), /https?:\/\//.test(upload) ? "ok" : "sin enlaces");
   const thumb = upload.match(/thumbnail_(short|long)_\d+\.png/)?.[0];
   const thumbPath = thumb && path.join(dir, "out", thumb);

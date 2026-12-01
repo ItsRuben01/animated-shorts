@@ -23,6 +23,8 @@ import { CtaPreview } from "./engine/CtaPreview";
 import { PilotStillES, PilotStillEN } from "./pilot1/Pilot";
 import { Pilot1CoverES, Pilot1CoverEN } from "./pilot1/Covers";
 import { Pilot1EN, Pilot1ES, Pilot1ShotEN, Pilot1ShotES, totalFrames as pilot1Frames } from "./pilot1/Episode";
+import { Avatar } from "./brand/Avatar";
+import { Banner } from "./brand/Banner";
 
 export const Root: React.FC = () => (
   <>
@@ -112,6 +114,12 @@ export const Root: React.FC = () => (
 
     {/* CTA "Comenta «PALABRA»" → respuesta automática por DM (comprobar antes de usarlo en un episodio) */}
     <Composition id="CtaPreview" component={CtaPreview} width={1080} height={1920} fps={30} durationInFrames={150} defaultProps={{ keyword: "PEPINILLO", reply: "¡Aquí lo tienes: el pepinillo por dentro!", lang: "es" as const, channel: "nebuu3d" }} />
+
+    {/* Foto de perfil del canal (personaje + logo NB en el casco) */}
+    <Composition id="Avatar" component={Avatar} width={1080} height={1080} fps={30} durationInFrames={1} defaultProps={{ variant: 1, debug: false }} />
+
+    {/* Banner de YouTube (2560x1440, zona segura 1546x423) */}
+    <Composition id="Banner" component={Banner} width={2560} height={1440} fps={30} durationInFrames={1} defaultProps={{ lang: "es" as const, guides: false }} />
 
     {/* Miniaturas y paneles comparativos (10 portadas en shot.png + exportación individual) */}
     <Composition id="ThumbnailSheet" component={ThumbnailSheet} width={5616} height={3948} fps={30} durationInFrames={1} defaultProps={{ hooks: [], cardWidth: 1080, cardHeight: 1920 }} />
