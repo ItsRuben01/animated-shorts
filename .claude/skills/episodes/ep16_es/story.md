@@ -98,3 +98,21 @@ S1 y S4 son las más fuertes según el playbook (objeto cotidiano, acción en el
 | Levassor (Panhard), sobre su caja de cambios: «C'est brutal, mais ça marche» | 119 | https://en.wikipedia.org/wiki/Panhard#History | ✔ (cita atribuida) |
 
 **Promesa del DM (tiene que existir antes de publicar):** las «5 costumbres que alargan la vida del turbo»: (1) no exigirlo con el aceite frío, (2) dejarlo al ralentí 30–60 s tras un tramo exigente, (3) usar el aceite y el intervalo que pide el fabricante, (4) cambiar el filtro de aire a tiempo, (5) no forzar marchas largas a muy pocas vueltas. El texto completo va en `upload.md` (paso 11).
+
+## Modelos 3D: referencias y medidas (`src/ep16/models.tsx`, todo en código, sin logos)
+| Modelo | Referencia real | Medidas usadas | Detalles |
+|---|---|---|---|
+| Turbo | turbo de turismo de un solo caracol (CHRA refrigerado) | Ruedas Ø 1,16 (escala del hangar) | Caracoles en espiral con sección creciente (0,16 → 0,36), salida tangencial, rueda de compresor con 7 álabes + 7 divisores y barrido hacia atrás, turbina de 11 álabes, abrazaderas en V, entrada de aceite y drenaje, puertos de refrigerante, actuador de la wastegate |
+| Motor del banco | 4 en línea | Carrera 0,72 · biela 1,0 | Cigüeñal con contrapesos, bielas y pistones calculados con la cinemática real, segmentos, válvulas, bujías, colector 4 en 1 al rojo, admisión trasera |
+| BMW 2002 Turbo (1973) | BMW 2002 | 4,23 × 1,59 × 1,41 m, batalla 2,50 | Pilares finos, faros redondos dobles, parrilla doble, alerón con «turbo» en espejo, franjas genéricas |
+| Porsche 911 Turbo (930) | Porsche 930 | 4,29 × 1,78 × 1,31, batalla 2,27 | Fastback, faros «de rana» sobre las aletas |
+| Oldsmobile Jetfire (1962) | F-85 Jetfire | 4,6 × 1,8 × 1,32 (escalado) | Techo bicolor, faros cuádruples, depósito de «líquido turbo cohete» |
+| Chevrolet Corvair Monza (1962) | Corvair | 4,5 × 1,7 × 1,3 | Morro plano con barra cromada |
+| Saab 99 Turbo (1978) | Saab 99 | 4,35 × 1,68 × 1,44 | Parabrisas envolvente, faros rectangulares |
+| Compacto actual | compacto genérico | 4,28 × 1,79 × 1,45 | Portón casi vertical con la insignia (TSI…) |
+| F1 turbo (1977) | Renault RS01 | 4,5 × 2,1 | Monocasco en cuña, pontones, toma de aire, alerón trasero con placas, ruedas traseras anchas, turbo visible y humo |
+| B-17 | Boeing B-17 | 1:2,6 | Morro acristalado, 4 motores radiales con hélices tripala y el turbo bajo cada góndola, torretas |
+| P-47 | Republic P-47 | 1:2,2 | Fuselaje «barril», cabina de burbuja, hélice de 4 palas, turbo en la cola y conductos |
+| Biplano LUSAC-11 | Packard-Le Père LUSAC-11 | 1:1,9 | Dos alas con montantes, hélice bipala |
+| Camión de 1918 + Liberty V12 | prueba de Pikes Peak | — | Chasis de largueros, capó con rejillas, ruedas de radios, V12 con dos bancadas de 6 a 45° |
+| Transatlántico de 1926 | trasatlántico alemán de dos chimeneas | 12,6 m (escala) | Casco con proa afilada, 3 cubiertas, ojos de buey, botes salvavidas y mástiles |

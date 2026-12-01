@@ -157,7 +157,7 @@ const dsStatus = () => {
 };
 const before = dsStatus();
 console.log(before.ok ? "\n↑ subiendo nueva versión del dataset..." : "\n↑ creando el dataset privado...");
-if (before.ok) kaggle(["datasets", "version", "-p", dsDir, "-m", `${ep} ${new Date().toISOString()}`, "-q"]);
+if (before.ok) kaggle(["datasets", "version", "-p", dsDir, "-m", `${ep}_${new Date().toISOString().replace(/[:.]/g, "-")}`, "-q"]);
 else kaggle(["datasets", "create", "-p", dsDir, "-q"]);
 for (let i = 0; ; i++) {
   await sleep(10000);
