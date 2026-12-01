@@ -1,0 +1,126 @@
+{
+ "cardWidth": 1280,
+ "cardHeight": 720,
+ "hooks": [
+  {
+   "index": 1,
+   "archetype": "The Impossible Paradox",
+   "theme": "cream",
+   "topPill": "INGENIERÍA REAL",
+   "headlineTop": "SE MUEVE CON",
+   "headlineSerif": "TU HUMO",
+   "highlightBox": true,
+   "refImage": "thumb_refs/ep16_es/long_ref_1.png",
+   "bottomPill": "200.000 RPM",
+   "characterPose": "shocked",
+   "characterSide": "right",
+   "arrow": true
+  },
+  {
+   "index": 2,
+   "archetype": "Big Number Centerpiece",
+   "theme": "cream",
+   "topPill": "LA PIEZA MÁS RÁPIDA",
+   "headlineTop": "GIRA A",
+   "headlineSerif": "200.000 RPM",
+   "highlightBox": true,
+   "refImage": "thumb_refs/ep16_es/long_ref_1.png",
+   "bottomPill": "Y VIVE DEL ESCAPE",
+   "bigMetric": "200.000"
+  },
+  {
+   "index": 3,
+   "archetype": "CAD Selection Box Mystery",
+   "theme": "dark",
+   "topPill": "1905 → HOY",
+   "headlineTop": "EL INVENTO QUE",
+   "headlineSerif": "VIVE DEL HUMO",
+   "highlightBox": true,
+   "refImage": "thumb_refs/ep16_es/long_ref_1.png",
+   "bottomPill": "HISTORIA DEL TURBO"
+  },
+  {
+   "index": 4,
+   "archetype": "Stop Paying / Stop Doing X",
+   "theme": "cream",
+   "topPill": "TU COCHE",
+   "headlineTop": "NO APAGUES",
+   "headlineSerif": "EN SECO",
+   "highlightBox": true,
+   "refImage": "thumb_refs/ep16_es/long_ref_1.png",
+   "bottomPill": "SI LLEVAS TURBO"
+  },
+  {
+   "index": 5,
+   "archetype": "Before vs. After / Myth vs. Reality",
+   "theme": "dark",
+   "topPill": "1918 · PIKES PEAK",
+   "headlineTop": "230 CV →",
+   "headlineSerif": "356 CV",
+   "highlightBox": true,
+   "refImage": "thumb_refs/ep16_es/long_ref_4.png",
+   "bottomPill": "MISMO MOTOR"
+  },
+  {
+   "index": 6,
+   "archetype": "1-Line / 1-Piece Secret",
+   "theme": "cream",
+   "topPill": "¿SABÍAS QUE...?",
+   "headlineTop": "1 PIEZA",
+   "headlineSerif": "+55 % DE POTENCIA",
+   "highlightBox": true,
+   "refImage": "thumb_refs/ep16_es/long_ref_1.png",
+   "bottomPill": "SIN AGRANDAR EL MOTOR",
+   "characterPose": "shocked",
+   "characterSide": "right",
+   "arrow": true
+  },
+  {
+   "index": 7,
+   "archetype": "The Price / Scale Shock",
+   "theme": "dark",
+   "topPill": "F1 · 1977",
+   "headlineTop": "LA TETERA",
+   "headlineSerif": "AMARILLA",
+   "highlightBox": true,
+   "refImage": "thumb_refs/ep16_es/long_ref_3.png",
+   "bottomPill": "+1.000 CV CON 1,5 L"
+  },
+  {
+   "index": 8,
+   "archetype": "Time-Limit Challenge",
+   "theme": "dark",
+   "topPill": "TURBO LAG",
+   "headlineTop": "PISAS…",
+   "headlineSerif": "Y NADA",
+   "highlightBox": true,
+   "refImage": "thumb_refs/ep16_es/long_ref_1.png",
+   "bottomPill": "1… 2 SEGUNDOS",
+   "characterPose": "shocked",
+   "characterSide": "right",
+   "arrow": true
+  },
+  {
+   "index": 9,
+   "archetype": "Hidden Error / What Went Wrong",
+   "theme": "cream",
+   "topPill": "1973",
+   "headlineTop": "«TURBO»",
+   "headlineSerif": "AL REVÉS",
+   "highlightBox": true,
+   "refImage": "thumb_refs/ep16_es/long_ref_2.png",
+   "bottomPill": "¿POR QUÉ?"
+  },
+  {
+   "index": 10,
+   "archetype": "The 4th Missing Piece",
+   "theme": "dark",
+   "topPill": "LAS PIEZAS DE TU COCHE #1",
+   "headlineTop": "DEL BOMBARDERO",
+   "headlineSerif": "A TU COCHE",
+   "highlightBox": true,
+   "refImage": "thumb_refs/ep16_es/long_ref_4.png",
+   "bottomPill": "EL TURBO"
+  }
+ ]
+}

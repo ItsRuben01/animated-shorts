@@ -71,7 +71,9 @@ export const paperLook: Look = {
 
 export const ramp = (t: number, start: number, end: number) => Math.max(0, Math.min(1, (t - start) / Math.max(0.01, end - start)));
 export const ease = (x: number) => x * x * x * (x * (x * 6 - 15) + 10);
-export const cam = (from: V3, look: V3, fov = 40, to: V3 = from, lookTo: V3 = look) => ({ from, to, lookFrom: look, lookTo, fov });
+// the 9:16 Shorts reuse the 16:9 cameras with a wider field of view (set by the top-level composition)
+export const VIEW = { fovK: 1 };
+export const cam = (from: V3, look: V3, fov = 40, to: V3 = from, lookTo: V3 = look) => ({ from, to, lookFrom: look, lookTo, fov: fov * VIEW.fovK });
 // 16:9 helpers (fov 40). `push`: dolly in by `k` of the distance; `orbit`: slide sideways by `dx`.
 export const push = (from: V3, look: V3, k = 0.14, fov = 40) =>
   cam(from, look, fov, [from[0] + (look[0] - from[0]) * k, from[1] + (look[1] - from[1]) * k, from[2] + (look[2] - from[2]) * k], look);

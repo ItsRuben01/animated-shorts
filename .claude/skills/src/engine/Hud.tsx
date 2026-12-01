@@ -59,7 +59,7 @@ export const Counter: React.FC<CounterProps> = ({
           boxShadow: `0 ${10 * s}px ${30 * s}px rgba(0,0,0,0.45)`,
         }}>
           {play ? <svg width={size * 0.42 * s} height={size * 0.48 * s} viewBox="0 0 10 12"><path d="M0 0 L10 6 L0 12 Z" fill={color} /></svg> : null}
-          <span style={{ fontFamily, fontWeight: 900, fontSize: size * s, color, letterSpacing: -1, fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>
+          <span style={{ fontFamily, fontWeight: 900, fontSize: size * s, color, letterSpacing: -1, fontVariantNumeric: "tabular-nums", lineHeight: 1, whiteSpace: "nowrap" }}>
             {prefix}{formatNumber(v, decimals, lang)}{suffix}
           </span>
         </div>

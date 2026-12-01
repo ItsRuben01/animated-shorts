@@ -11,6 +11,8 @@ import timingES from "../../episodes/ep16_es/timing.json";
 import timingEN from "../../episodes/ep16_en/timing.json";
 import { SHOTS, VerticalCtx } from "./shots";
 import { SHORTS } from "./shorts";
+import { VIEW } from "./world";
+const V_FOV = 1.45;
 
 type Word = { w: string; start: number; end: number };
 type TShot = { id: number; start: number; end: number; words: Word[] };
@@ -41,6 +43,7 @@ type Props = { captions?: boolean; music?: boolean; audio?: boolean };
 
 const Long: React.FC<Props & { lang: Lang }> = ({ lang, captions = true, music = true, audio = true }) => {
   const { fps } = useVideoConfig();
+  VIEW.fovK = 1;
   const words = longShots(lang).flatMap((s) => s.words);
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
@@ -81,6 +84,7 @@ export const shortFrames = (fps: number, lang: Lang, n: number) => shortSegments
 
 const Short: React.FC<Props & { lang: Lang; n: number }> = ({ lang, n, captions = true, music = true, audio = true }) => {
   const { fps } = useVideoConfig();
+  VIEW.fovK = V_FOV;
   const segs = shortSegments(fps, lang, n);
   const src = staticFile(`ep16_${lang}/${music ? "mix" : "voice"}.wav`);
   return (
@@ -103,6 +107,7 @@ export const Ep16ShortEN: React.FC<Props & { n: number }> = (p) => <Short {...p}
 // one shot, for scripts/stills.mjs (--comp=Ep16Shot-ES; Ep16VShot-ES = the same shot framed 9:16)
 const OneShot: React.FC<{ id: number; lang: Lang; vertical?: boolean }> = ({ id, lang, vertical = false }) => {
   const { fps } = useVideoConfig();
+  VIEW.fovK = vertical ? V_FOV : 1;
   const s = shotSpans(fps, lang).find((x) => x.id === id);
   const dur = s ? s.dur : Math.round((blockSpan(lang, id).b - blockSpan(lang, id).a) * fps);
   return <VerticalCtx.Provider value={vertical}><ShotView id={id} dur={dur} lang={lang} /></VerticalCtx.Provider>;
