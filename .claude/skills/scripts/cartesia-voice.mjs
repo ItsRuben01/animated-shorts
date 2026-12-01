@@ -226,7 +226,7 @@ async function renderShot(p, tempo) {
   fs.rmSync(`${tmp}_in.wav`, { force: true }); fs.rmSync(`${tmp}_out.wav`, { force: true });
   const dur = samples.length / SR;
   const got = (json.words || []).map((w) => ({ start: (w.start - cut) / tempo, end: (w.end - cut) / tempo }));
-  return { samples, dur, words: captionWords(p.shot.text, got, dur), dyn: dynamics(samples) };
+  return { samples, dur, raw, words: captionWords(p.shot.text, got, dur), dyn: dynamics(samples) };
 }
 
 async function renderAll(tempo, quiet) {
@@ -282,6 +282,21 @@ fs.mkdirSync(outAudioDir, { recursive: true });
 fs.mkdirSync(outTimingDir, { recursive: true });
 writeWav(path.join(outAudioDir, "voice.wav"), all);
 fs.writeFileSync(path.join(outTimingDir, "timing.json"), JSON.stringify({ voice: label, model: MODEL, speed: 1, tempo, total: +t.toFixed(3), shots: timing }, null, 1));
+
+// Emotion library for the free Kaggle path (kaggle-voice.mjs): one Cartesia take per emotion, used by IndexTTS
+// as the emotion reference while the identity still comes from nebu_ref. Keeps the longest take (≤ 12 s) per emotion.
+const emoDir = path.join(REFS, "emo");
+fs.mkdirSync(emoDir, { recursive: true });
+const savedEmo = [];
+for (let i = 0; i < shots.length; i++) {
+  const emo = String(shots[i].emotion || "").toLowerCase().replace(/[^a-z]/g, "");
+  if (!emo) continue;
+  const f = path.join(emoDir, `${emo}.wav`);
+  const raw = rendered[i].raw.slice(0, 12 * SR);
+  const prev = fs.existsSync(f) ? (fs.statSync(f).size - 44) / 2 : 0;
+  if (raw.length > prev) { writeWav(f, raw); savedEmo.push(emo); }
+}
+if (savedEmo.length) console.log(`biblioteca de emociones para Kaggle actualizada (${emoDir}): ${[...new Set(savedEmo)].join(", ")}`);
 const wps = timing.reduce((a, s) => a + s.words.length, 0) / t;
 console.log(`total ${t.toFixed(1)} s · ${wps.toFixed(2)} palabras/s · ${label} → ${outAudioDir}/voice.wav`);
 const flat = rendered.map((r, i) => ({ id: shots[i].id, dyn: r.dyn })).filter((x) => x.dyn > 0 && x.dyn < 9);
