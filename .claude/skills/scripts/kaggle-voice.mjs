@@ -15,6 +15,9 @@
 //   --reuse            re-assemble from the last run without generating anything (e.g. a new --target or --choice)
 //   --choice=5:2,7:3   force take 2 for shot 5, take 3 for shot 7
 //   --emo=0.65         global emotion strength 0–1 (raise if flat, lower if over-acted)
+//                      --emo=0 → no emotion control at all (most similar to your voice; use it to check the clone)
+//   --emo-mode=audio   emotion from the mood samples (nebu_picaro…) while the identity always comes from nebu_ref
+//                      (default "vector": the 8 sliders; "off": only nebu_ref)
 //   --duration=0.88    native speaking pace (<1 = faster)
 //   --out=<dir>        write voice.wav + timing.json to <dir> instead of public/<ep> + episodes/<ep>
 //   --refs=voice-refs  folder with nebu_ref.wav (+ optional nebu_calmado / nebu_dramatico / nebu_picaro / nebu_emocionado;
@@ -118,6 +121,7 @@ if (flags.takes) settings.TAKES = Number(flags.takes);
 if (flags.tempo) settings.TEMPO = Number(flags.tempo);
 settings.TARGET_SECONDS = flags.target ? Number(flags.target) : null;
 if (flags.emo) settings.EMO_ALPHA = Number(flags.emo);
+if (flags["emo-mode"]) settings.EMO_MODE = String(flags["emo-mode"]);
 if (flags.duration) settings.DURATION_FACTOR = Number(flags.duration);
 const choice = flags.choice ? Object.fromEntries(String(flags.choice).split(",").map((p) => p.split(":").map(Number))) : {};
 

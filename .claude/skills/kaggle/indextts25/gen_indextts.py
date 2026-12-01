@@ -63,12 +63,20 @@ if todo:
         seed = 1000 * s["id"] + t
         torch.manual_seed(seed)
         np.random.seed(seed)
-        kw = {}
-        if s["emo_vector"] is not None:
+        kw, spk = {}, s["ref"]
+        mode = job.get("emo_mode", "vector")
+        if job["emo_alpha"] <= 0 or mode == "off":
+            spk = s.get("spk", s["ref"])                      # solo tu muestra principal: máximo parecido
+        elif mode == "audio":
+            spk = s.get("spk", s["ref"])                      # identidad = muestra principal
+            if s["ref"] != spk:                               # emoción = la muestra de ese estado de ánimo
+                kw["emo_audio_prompt"] = s["ref"]
+                kw["emo_alpha"] = job["emo_alpha"]
+        elif s["emo_vector"] is not None:
             kw["emo_vector"] = tts.normalize_emo_vec(s["emo_vector"], apply_bias=True)  # igual que la WebUI
             kw["emo_alpha"] = job["emo_alpha"]
         t0 = time.time()
-        tts.infer(spk_audio_prompt=s["ref"], text=s["text"], output_path=out, lang=job["lang"],
+        tts.infer(spk_audio_prompt=spk, text=s["text"], output_path=out, lang=job["lang"],
                   use_random=False, verbose=False, duration_factor=job.get("duration_factor", 1.0), **kw)
         wav = trim(to_24k_mono(out), SR)
         sf.write(out, wav, SR, subtype="PCM_16")
