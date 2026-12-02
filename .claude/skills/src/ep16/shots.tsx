@@ -14,10 +14,10 @@ import { Box } from "../engine/kit";
 import { guide, buchi, moss, pilot, driver } from "./cast";
 import {
   Balance, Bearing, Clouds, Engine, F1Car, Gauge, Hangar, Hatch, LagBars, Liner, Mountain, OldCar, Patent, Plane, Plaque,
-  Podium, Sea, SheetEngine, Street, Stream, Truck, Turbo, useT, AIR, GAS,
+  Podium, Sea, SheetEngine, Street, Stream, Truck, Turbo, useT, AIR, GAS, Studio,
 } from "./sets";
 import {
-  cam, ease, glowLook, hangarLook, mountainLook, orbit, paperLook, pitLook, push, ramp, seaLook, seventiesLook, skyLook, streetLook,
+  cam, ease, glowLook, hangarLook, studioLook, mountainLook, orbit, paperLook, pitLook, push, ramp, seaLook, seventiesLook, skyLook, streetLook,
 } from "./world";
 
 type P = { dur: number; lang: Lang };
@@ -41,13 +41,15 @@ const Rpm: React.FC<{ lang: Lang; from: number; end: number }> = ({ lang, from, 
 // ---------------- reusable scenes ----------------
 // the giant turbo in the hangar
 const HERO_POS: V3 = [0, 2.6, 0];
-const Hero: React.FC<{ dur: number; c?: ReturnType<typeof cam>; look?: Look; heat?: number | ((t: number) => number); open?: number | ((t: number) => number); spin?: number | ((t: number) => number); flow?: number | ((t: number) => number); air?: number | ((t: number) => number); guy?: Pose | false; children?: React.ReactNode }> = ({
-  dur, c, look = hangarLook, heat = 0.7, open = 0, spin = 18, flow = 1, air, guy = false, children,
+type NF = number | ((t: number) => number);
+const Hero: React.FC<{ dur: number; c?: ReturnType<typeof cam>; look?: Look; heat?: NF; open?: NF; spin?: NF; flow?: NF; air?: NF; explode?: NF; cad?: NF; guy?: Pose | false; children?: React.ReactNode }> = ({
+  dur, c, look = studioLook, heat = 0.7, open = 0, spin = 18, flow = 1, air, explode = 0, cad = 0, guy = false, children,
 }) => (
   <Stage look={look} dur={dur} cam={c ?? push([0, 3.2, 9.5], [0, 2.6, 0], 0.12)}>
-    <Hangar />
-    <Box size={[5.2, 0.9, 2.4]} pos={[0, 0.45, 0]} color="#3a3f66" rough={0.5} ink />
-    <Turbo pos={HERO_POS} s={1.3} heat={heat} open={open} spin={spin} flow={flow} air={air} />
+    <Studio />
+    {/* low glossy plinth */}
+    <mesh position={[0, 0.3, 0]} receiveShadow castShadow><cylinderGeometry args={[2.6, 2.8, 0.6, 64]} /><meshPhysicalMaterial color="#141824" roughness={0.2} metalness={0.7} clearcoat={1} /></mesh>
+    <Turbo pos={HERO_POS} s={1.3} heat={heat} open={open} spin={spin} flow={flow} air={air} explode={explode} cad={cad} />
     {guy ? <Guy pos={[-4.4, 0, 1.6]} pose={{ armR: "point", look: 0.7, ...guy }} /> : null}
     {children}
   </Stage>
@@ -204,10 +206,11 @@ export const SHOTS: Record<number, React.FC<P>> = {
     <group position={[4.0, 3.2, 1.0]} rotation={[useT() * 6, 0, 0]}>{[0, 1, 2, 3].map((i) => <Box key={i} size={[0.06, 0.8, 0.3]} pos={[0, 0.35, 0]} rot={[i * Math.PI / 2, 0, 0]} color={["#e0442a", "#f2c14e", "#3f6fae", "#4f8a3c"][i]} bevel={false} />)}</group>
     <Stream color={GAS} speed={0.8} n={24} path={(u) => [1.6 + u * 2.8, 2.55 + u * 0.7, 1.0]} />
   </Bench>,
-  29: ({ dur }) => <Hero dur={dur} c={push([0, 3.0, 7.6], [0, 2.6, 0], 0.12)} open={1} heat={0.5} />,
+  // exploded view, colour-coded like a CAD sheet: turbine (orange) · shaft · compressor (blue)
+  29: ({ dur }) => <Hero dur={dur} c={orbit([1.2, 4.0, 9.6], [0, 2.6, 0], 2.0)} open={1} heat={0.2} spin={6} explode={(t) => ease(ramp(t, 0.2, S(dur) * 0.6))} cad={(t) => ease(ramp(t, 0.3, S(dur) * 0.7))} />,
   30: ({ dur }) => <Hero dur={dur} look={glowLook} c={turbineClose(0.12)} open={1} heat={0.9} spin={24} />,
   31: ({ dur }) => <Hero dur={dur} c={compClose(0.14)} open={1} heat={0.5} spin={24} />,
-  32: ({ dur }) => <Hero dur={dur} c={orbit([0, 4.4, 7.4], [0, 2.6, 0], 2.4)} open={(t) => 1 - ramp(t, 0.3, S(dur) * 0.7)} heat={0.9} />,
+  32: ({ dur }) => <Hero dur={dur} c={orbit([0, 4.2, 9.0], [0, 2.6, 0], 2.4)} open={(t) => 1 - ramp(t, S(dur) * 0.5, S(dur) * 0.85)} explode={(t) => 1 - ease(ramp(t, 0.1, S(dur) * 0.55))} cad={(t) => 1 - ramp(t, 0.1, S(dur) * 0.5)} heat={0.9} />,
   33: ({ dur }) => <Bench dur={dur} turbo heat={0.9} boost={(t) => ramp(t, 0.2, S(dur) * 0.8)} c={push([1.6, 3.0, 8.0], [1.4, 2.2, 0], 0.14)} />,
   34: ({ dur, lang }) => <>
     <Stage look={hangarLook} dur={dur} cam={push([0, 2.4, 6.4], [0, 2.4, 0], 0.1)}><Hangar /><Gauge pos={[0, 2.4, 0]} s={1.4} value={(t) => 0.25 + 0.5 * ease(ramp(t, 0.3, S(dur) * 0.7))} /></Stage>
@@ -217,7 +220,7 @@ export const SHOTS: Record<number, React.FC<P>> = {
     {/* a second "atmosphere": a translucent blue slab pressing down */}
     <mesh position={[-0.6, 4.6 - 1.0 * ease(ramp(useT(), 0.2, S(dur) * 0.6)), -0.2]}><boxGeometry args={[5, 1.0, 2.2]} /><meshBasicMaterial color={AIR} transparent opacity={0.35} toneMapped={false} /></mesh>
   </Bench>,
-  36: ({ dur }) => <Stage look={glowLook} dur={dur} cam={push([1.2, 2.9, 4.6], [0, 2.0, 0], 0.14, 38)}><Hangar /><Bearing pos={[0, 2.0, 0]} heat={0.5} oil={1} /></Stage>,
+  36: ({ dur }) => <Stage look={glowLook} dur={dur} cam={push([0.9, 3.4, 6.6], [0, 2.0, 0], 0.14, 38)}><Studio /><Bearing pos={[0, 2.0, 0]} heat={0.5} oil={1} /></Stage>,
   37: ({ dur }) => <Road dur={dur} c={orbit([4, 2.0, 8], [0, 1.0, -2.4], -1.2)}><Guy pos={[3.0, 0, 0.4]} pose={{ armR: "show", face: "smirk", look: -0.6 }} /></Road>,
   38: ({ dur, lang }) => <CtaShot dur={dur} lang={lang} />,
   39: ({ dur }) => <Paper dur={dur} c={orbit([2.2, 2.6, 7.4], [0, 2.0, 0], -1.6)} />,
@@ -302,7 +305,7 @@ export const SHOTS: Record<number, React.FC<P>> = {
     </Garage>
     <Num dur={dur} lang={lang} from={100} to={400} suffix=" %" a={0.3} b={0.75} accent="#ff6a5a" label={lang === "es" ? "petróleo" : "oil price"} />
   </>,
-  73: ({ dur }) => <Garage dur={dur} c={push([4.2, 0.6, 0.4], [2.2, 0.35, 0], 0.12, 36)}><OldCar pos={[0, 0, 0]} rotY={0} color="#f2f0ea" spoiler /></Garage>,
+  73: ({ dur }) => <Garage dur={dur} c={push([3.4, 0.42, 0.25], [2.3, 0.28, 0], 0.12, 34)}><OldCar pos={[0, 0, 0]} rotY={0} color="#f2f0ea" spoiler /></Garage>,
   74: ({ dur, lang }) => <>
     <Garage dur={dur} c={push([3.2, 1.4, 4.4], [1.4, 0.6, 0], 0.1, 38)}><OldCar pos={[0, 0, 0]} rotY={0.6} color="#f2f0ea" spoiler /><Guy spec={driver} pos={[-2.6, 0, 1.2]} pose={{ face: "laugh" }} /></Garage>
     <Num dur={dur} lang={lang} from={0} to={1672} a={0.4} b={0.85} label={lang === "es" ? "unidades" : "built"} />
@@ -388,8 +391,8 @@ export const SHOTS: Record<number, React.FC<P>> = {
     return <Road dur={dur} badge={badges[i]} color={["#4a4e5e", "#9aa8c0", "#5a3a2a"][i]} c={push([-4.6, 1.05, -1.5], [-1.97, 0.82, -2.1], 0.06, 38)} />;
   },
   110: ({ dur }) => <Road dur={dur}><Guy pos={[3.2, 0, 0.4]} pose={{ face: "neutral", armR: "point", look: -0.6 }} /></Road>,
-  111: ({ dur }) => <Stage look={glowLook} dur={dur} cam={push([1.2, 2.9, 4.6], [0, 2.0, 0], 0.12, 38)}><Hangar /><Bearing pos={[0, 2.0, 0]} heat={0.7} oil={1} /></Stage>,
-  112: ({ dur }) => <Stage look={glowLook} dur={dur} cam={push([1.2, 2.9, 4.6], [0, 2.0, 0], 0.2, 38)}><Hangar /><Bearing pos={[0, 2.0, 0]} heat={1} oil={(t) => 1 - 0.5 * ramp(t, 0.4, S(dur))} burnt={(t) => ramp(t, S(dur) * 0.4, S(dur))} /></Stage>,
+  111: ({ dur }) => <Stage look={glowLook} dur={dur} cam={push([0.9, 3.4, 6.6], [0, 2.0, 0], 0.12, 38)}><Studio /><Bearing pos={[0, 2.0, 0]} heat={0.7} oil={1} /></Stage>,
+  112: ({ dur }) => <Stage look={glowLook} dur={dur} cam={push([0.9, 3.4, 6.6], [0, 2.0, 0], 0.2, 38)}><Studio /><Bearing pos={[0, 2.0, 0]} heat={1} oil={(t) => 1 - 0.5 * ramp(t, 0.4, S(dur))} burnt={(t) => ramp(t, S(dur) * 0.4, S(dur))} /></Stage>,
   113: ({ dur, lang }) => <>
     <Road dur={dur}><Guy pos={[3.2, 0, 0.4]} pose={{ face: "happy", armR: "show", look: -0.6 }} /></Road>
     <Num dur={dur} lang={lang} from={0} to={60} suffix=" s" a={0.3} b={0.8} label={lang === "es" ? "al ralentí" : "idling"} />
@@ -397,7 +400,7 @@ export const SHOTS: Record<number, React.FC<P>> = {
   114: ({ dur }) => <Road dur={dur} c={push([-6, 1.0, 1.0], [-2.0, 0.6, -2.4], 0.12, 38)}>
     <Stream color="#a8b8e8" speed={0.4} n={24} size={0.16} glow={false} on={(t) => ramp(t, S(dur) * 0.5, S(dur) * 0.7)} path={(u) => [-2.2 - u * 3, 0.55 + u * 1.0, -2.4 + (u - 0.5) * 0.6]} />
   </Road>,
-  115: ({ dur }) => <Stage look={glowLook} dur={dur} cam={orbit([1.2, 2.9, 4.6], [0, 2.0, 0], -0.8, 38)}><Hangar /><Bearing pos={[0, 2.0, 0]} heat={0.8} oil={0.4} burnt={0.8} /></Stage>,
+  115: ({ dur }) => <Stage look={glowLook} dur={dur} cam={orbit([0.9, 3.4, 6.6], [0, 2.0, 0], -0.8, 38)}><Studio /><Bearing pos={[0, 2.0, 0]} heat={0.8} oil={0.4} burnt={0.8} /></Stage>,
   116: ({ dur, lang }) => <>
     <Hero dur={dur} look={glowLook} c={push([-4.4, 2.8, 1.5], [-1.4, 2.6, 0], 0.12, 38)} heat={1} open={1} spin={30} />
     <Rpm lang={lang} from={200000} end={0.1} />
@@ -422,7 +425,7 @@ export const SHOTS: Record<number, React.FC<P>> = {
   120: ({ dur }) => <Road dur={dur} c={push([0, 2.0, 7], [0, 1.2, -2.4], 0.12)}><Guy pos={[3.2, 0, 0.4]} pose={{ face: "smirk", armR: "point", look: -0.6 }} /></Road>,
   // ===== Short-only lines (9:16 cut-downs): hooks with the action at frame 0 + the Short CTA =====
   122: ({ dur }) => <MountainScene dur={dur} turbo smoke={1} people={false} c={push([1.2, 2.4, 6.2], [0.4, 2.0, 0], 0.16, 40)} />,
-  123: ({ dur }) => <Garage dur={dur} c={push([4.0, 0.7, 0.6], [2.2, 0.4, 0], 0.16, 38)}><OldCar pos={[0, 0, 0]} rotY={0} color="#f2f0ea" spoiler /></Garage>,
+  123: ({ dur }) => <Garage dur={dur} c={push([3.3, 0.42, 0.2], [2.3, 0.28, 0], 0.14, 36)}><OldCar pos={[0, 0, 0]} rotY={0} color="#f2f0ea" spoiler /></Garage>,
   124: ({ dur }) => <Road dur={dur} badge="TSI" c={push([-4.4, 1.0, -1.6], [-1.97, 0.82, -2.1], 0.18, 38)} />,
   125: ({ dur, lang }) => <CtaShot dur={dur} lang={lang} short />,
   121: ({ dur }) => <Road dur={dur} c={push([7, 3.0, 12], [0, 1.0, -2.4], 0.12)}>

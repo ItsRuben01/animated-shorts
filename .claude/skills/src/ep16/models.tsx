@@ -3,11 +3,13 @@
 // cars from real side profiles (BMW 2002 · Porsche 930 · Oldsmobile Jetfire · Corvair · Saab 99 · modern hatch),
 // the 1977 turbo F1 car, B-17 / P-47 / LUSAC biplane, a 1918 truck with a Liberty V12, a two-funnel liner, and a cut-away
 // inline-4 with a real crank/conrod/piston kinematics. Sizes in metres; cars ≈ 4.2–4.6 m long, wheels on the ground.
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
+import { useThree } from "@react-three/fiber";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import * as THREE from "three";
 import { Box, Cyl } from "../engine/kit";
 import type { V3 } from "../engine/Stage";
-import { LAYER_FX, LAYER_INK } from "../engine/Stage";
+import { LAYER_FX } from "../engine/Stage";
 import { useT } from "../ep6/sets";
 import { Plaque, Stream, num, type N, HOT, GAS, AIR } from "./sets";
 
@@ -17,13 +19,51 @@ const mix = (a: string, b: string, k: number) => "#" + new THREE.Color(a).lerp(n
 const TAU = Math.PI * 2;
 
 // ---------- materials ----------
+// car paint: metallic base + clear coat (reflects the studio environment)
 const Paint: React.FC<{ c: string; glow?: number; side?: THREE.Side }> = ({ c, glow = 0, side }) =>
-  <meshPhysicalMaterial color={c} roughness={0.28} clearcoat={0.9} clearcoatRoughness={0.15} emissive={HOT} emissiveIntensity={glow} side={side} />;
-const Chrome: React.FC = () => <meshPhysicalMaterial color="#e8edf3" roughness={0.12} metalness={0.35} clearcoat={1} />;
-const GlassM: React.FC = () => <meshPhysicalMaterial color="#1d2c48" roughness={0.05} clearcoat={1} metalness={0.1} />;
-const Rubber: React.FC = () => <meshPhysicalMaterial color="#2c2b36" roughness={0.85} />;
-const Metal: React.FC<{ c?: string; glow?: number; side?: THREE.Side }> = ({ c = "#9aa2ae", glow = 0, side }) =>
-  <meshPhysicalMaterial color={c} roughness={0.38} metalness={0.25} clearcoat={0.3} emissive={HOT} emissiveIntensity={glow} side={side} />;
+  <meshPhysicalMaterial color={c} roughness={0.32} metalness={0.45} clearcoat={1} clearcoatRoughness={0.06} emissive={HOT} emissiveIntensity={glow} side={side} envMapIntensity={1.1} />;
+const Chrome: React.FC = () => <meshPhysicalMaterial color="#f2f5f8" roughness={0.06} metalness={1} envMapIntensity={1.4} />;
+const GlassM: React.FC = () => <meshPhysicalMaterial color="#141c2c" roughness={0.02} metalness={0.2} clearcoat={1} envMapIntensity={1.3} />;
+const Rubber: React.FC = () => <meshPhysicalMaterial color="#26252e" roughness={0.78} envMapIntensity={0.3} />;
+// machined / polished metal (aluminium by default); `cast` = cast iron (rougher, darker)
+const Metal: React.FC<{ c?: string; glow?: number; side?: THREE.Side; rough?: number; metal?: number }> = ({ c = "#b9c0ca", glow = 0, side, rough = 0.24, metal = 0.92 }) =>
+  <meshPhysicalMaterial color={c} roughness={rough} metalness={metal} clearcoat={0.2} emissive={HOT} emissiveIntensity={glow} side={side} envMapIntensity={1.2} />;
+
+// ---------- studio environment + set (product-render look) ----------
+// a procedural room HDR (three.js RoomEnvironment → PMREM), made in code, no downloaded image
+export const StudioEnv: React.FC<{ intensity?: number }> = ({ intensity = 1 }) => {
+  const { gl, scene } = useThree();
+  const tex = useMemo(() => { const pm = new THREE.PMREMGenerator(gl); const t = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); return t; }, [gl]);
+  scene.environment = tex;
+  scene.environmentIntensity = intensity;
+  useEffect(() => () => { scene.environment = null; }, [scene]);
+  return null;
+};
+const glowTex = (inner: string) => {
+  const c = document.createElement("canvas"); c.width = c.height = 512;
+  const g = c.getContext("2d")!;
+  const r = g.createRadialGradient(256, 256, 10, 256, 256, 256);
+  r.addColorStop(0, inner); r.addColorStop(0.45, "rgba(40,60,110,0.35)"); r.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = r; g.fillRect(0, 0, 512, 512);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+};
+// dark cyclorama, soft radial glow behind the centrepiece, glossy black floor, cool + warm rim lights
+export const Studio: React.FC<{ glow?: string; floorY?: number }> = ({ glow = "rgba(120,160,255,0.55)", floorY = 0 }) => {
+  const tex = useMemo(() => glowTex(glow), [glow]);
+  return (
+    <group>
+      <StudioEnv intensity={0.9} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, floorY, 0]} receiveShadow>
+        <circleGeometry args={[40, 64]} />
+        <meshPhysicalMaterial color="#0c0f17" roughness={0.18} metalness={0.6} clearcoat={1} clearcoatRoughness={0.05} envMapIntensity={0.6} />
+      </mesh>
+      <mesh position={[0, 4, -9]} layers={LAYER_FX}><planeGeometry args={[30, 18]} /><meshBasicMaterial map={tex} transparent toneMapped={false} fog={false} /></mesh>
+      <spotLight position={[-7, 7, -5]} color="#9fc4ff" intensity={180} angle={0.5} penumbra={0.8} distance={30} decay={1.6} />
+      <spotLight position={[7, 6, -4]} color="#ffd2a8" intensity={140} angle={0.5} penumbra={0.8} distance={30} decay={1.6} />
+      <spotLight position={[0, 10, 8]} color="#ffffff" intensity={120} angle={0.6} penumbra={0.9} distance={30} decay={1.6} castShadow />
+    </group>
+  );
+};
 
 // ---------- geometry helpers ----------
 type P2 = [number, number];
@@ -49,14 +89,14 @@ const varTube = (pts: THREE.Vector3[], radius: (u: number) => number, seg = 96, 
   return g;
 };
 // side profile (x along the car, y up) extruded across the width, centred on z = 0
-const extrude = (pts: P2[], width: number, bevel = 0.05, holes: { cx: number; cy: number; r: number }[] = []) => {
+const extrude = (pts: P2[], width: number, bevel = 0.05, holes: { cx: number; cy: number; r: number }[] = [], segs = 3) => {
   const s = new THREE.Shape();
   s.moveTo(pts[0][0], pts[0][1]);
   pts.slice(1).forEach((p) => s.lineTo(p[0], p[1]));
   s.closePath();
   holes.forEach((h) => { const p = new THREE.Path(); p.absarc(h.cx, h.cy, h.r, 0, TAU, false); s.holes.push(p); });
   const d = Math.max(0.01, width - 2 * bevel);
-  const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 18 });
+  const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: segs, curveSegments: 18 });
   g.translate(0, 0, -d / 2);
   g.computeVertexNormals();
   return g;
@@ -121,13 +161,13 @@ export const TurboWheel: React.FC<{ kind?: "comp" | "turb"; color?: string; glow
   const split = useMemo(() => bladeGeo(L, r * 0.2, r * (comp ? 0.62 : 0.7), r, comp ? -0.9 : 0.5, comp ? 0.55 : -0.35, 0.4), [L, r, comp]);
   const hub = useMemo(() => hubGeo(L, r * 0.2, r * 0.98), [L, r]);
   const n = comp ? 7 : 11;
-  const mat = <meshPhysicalMaterial color={color} roughness={0.25} metalness={0.3} clearcoat={0.6} side={THREE.DoubleSide} emissive={HOT} emissiveIntensity={glow * 1.6} />;
+  const mat = <meshPhysicalMaterial color={color} roughness={0.16} metalness={0.95} side={THREE.DoubleSide} emissive={HOT} emissiveIntensity={glow * 1.6} envMapIntensity={1.4} />;
   return (
     <group rotation={[angle, 0, 0]} scale={[comp ? 1 : -1, 1, 1]}>
-      <mesh geometry={hub} castShadow layers={LAYER_INK}>{mat}</mesh>
+      <mesh geometry={hub} castShadow>{mat}</mesh>
       {Array.from({ length: n }).map((_, i) => (
         <group key={i} rotation={[(i / n) * TAU, 0, 0]}>
-          <mesh geometry={full} castShadow layers={LAYER_INK}>{mat}</mesh>
+          <mesh geometry={full} castShadow>{mat}</mesh>
           {comp ? <group rotation={[TAU / n / 2, 0, 0]}><mesh geometry={split} castShadow>{mat}</mesh></group> : null}
         </group>
       ))}
@@ -149,34 +189,39 @@ const voluteGeo = (R: number, rMin: number, rMax: number, exit: number, dir: 1 |
   const nTurn = (n + 1) / pts.length;
   return varTube(pts, (u) => (u < nTurn ? rMin + (rMax - rMin) * (u / nTurn) : rMax), 140, 22);
 };
-export const Turbo: React.FC<{ pos?: V3; s?: number; rotY?: number; spin?: N; heat?: N; open?: N; flow?: N; air?: N }> = ({
-  pos = [0, 2, 0], s = 1, rotY = 0, spin = 18, heat = 0.6, open = 0, flow = 1, air,
+// `explode` 0..1 pulls the parts apart along the shaft (exploded view); `cad` colour-codes them (turbine orange, compressor blue)
+export const Turbo: React.FC<{ pos?: V3; s?: number; rotY?: number; spin?: N; heat?: N; open?: N; flow?: N; air?: N; explode?: N; cad?: N }> = ({
+  pos = [0, 2, 0], s = 1, rotY = 0, spin = 18, heat = 0.6, open = 0, flow = 1, air, explode = 0, cad = 0,
 }) => {
   const t = useT();
   const w = num(spin, t), h = clamp(num(heat, t)), o = clamp(num(open, t)), f = clamp(num(flow, t)), a = clamp(num(air ?? flow, t));
   const ang = t * w;
-  const castCol = mix("#5a5660", "#b4462a", h);
+  const e = clamp(num(explode, t)), cd = clamp(num(cad, t));
+  const castCol = mix(mix("#6a6670", "#b4462a", h), "#8c5a3a", cd * 0.5);
   const compVol = useMemo(() => voluteGeo(0.98, 0.16, 0.36, 0.9, 1), []);
   const turbVol = useMemo(() => voluteGeo(0.98, 0.18, 0.38, 0.7, -1), []);
   const cover = 1 - o;
   return (
     <group position={pos} rotation={[0, rotY, 0]} scale={s}>
       {/* CHRA: centre housing, oil in on top, oil drain below, coolant ports, V-band clamps */}
-      <mesh rotation={[0, 0, Math.PI / 2]} castShadow layers={LAYER_INK}><cylinderGeometry args={[0.32, 0.36, 0.86, 28]} /><Metal c="#8d96a2" /></mesh>
+      <mesh rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.32, 0.36, 0.86, 28]} /><Metal c="#8d96a2" /></mesh>
       {[-0.43, 0.43].map((x) => <mesh key={x} position={[x, 0, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.42, 0.045, 10, 36]} /><Chrome /></mesh>)}
       <Cyl r={0.06} h={0.3} pos={[0, 0.46, 0]} color="#b8a24a" rough={0.3} />
       <Cyl r={0.09} h={0.34} pos={[0, -0.48, 0]} color="#6a7280" rough={0.4} />
       <Cyl r={0.05} h={0.26} pos={[0.12, 0.1, 0.4]} rot={[Math.PI / 2, 0, 0]} color="#3a6fae" rough={0.4} />
-      <mesh rotation={[ang, 0, Math.PI / 2]} layers={LAYER_INK}><cylinderGeometry args={[0.06, 0.06, 2.4, 14]} /><meshPhysicalMaterial color="#eef1f5" roughness={0.15} clearcoat={1} emissive={HOT} emissiveIntensity={h * 0.4} /></mesh>
+      <mesh rotation={[ang, 0, Math.PI / 2]}><cylinderGeometry args={[0.06, 0.06, 2.4 + 3.6 * e, 14]} /><meshPhysicalMaterial color="#f2f4f7" roughness={0.08} metalness={1} emissive={HOT} emissiveIntensity={h * 0.4} /></mesh>
       {/* TURBINE side (-X): cast-iron volute, glowing with heat */}
       <group position={[-1.05, 0, 0]}>
-        <mesh geometry={turbVol} castShadow receiveShadow layers={LAYER_INK}><Metal c={castCol} glow={h * 0.75} /></mesh>
-        <mesh position={[0.3, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[1.3, 1.3, 0.1, 44]} /><Metal c={mix(castCol, "#000000", 0.2)} glow={h * 0.4} /></mesh>
-        <TurboWheel kind="turb" color={mix("#9aa2ae", "#ffb070", h)} glow={h} angle={ang} />
+        <group position={[-1.9 * e, 0, 0]}>
+        <mesh geometry={turbVol} castShadow receiveShadow><Metal c={castCol} glow={h * 0.75} rough={0.55} metal={0.7} /></mesh>
+        <mesh position={[0.3, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[1.3, 1.3, 0.1, 44]} /><Metal c={mix(castCol, "#000000", 0.2)} glow={h * 0.4} rough={0.55} metal={0.7} /></mesh>
+        </group>
+        <group position={[-0.9 * e, 0, 0]}><TurboWheel kind="turb" color={mix(mix("#b9c0ca", "#ffb070", h), "#ff7a1e", cd)} glow={h} angle={ang} /></group>
+        <group position={[-1.9 * e, 0, 0]}>
         {/* exhaust outlet bell + flange (removed when the cut-away opens) */}
         {cover > 0.02 ? (
           <group scale={[cover, 1, 1]}>
-            <mesh position={[-0.45, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow layers={LAYER_INK}><cylinderGeometry args={[0.5, 0.62, 0.5, 36, 1, true]} /><Metal c={castCol} glow={h * 0.6} side={THREE.DoubleSide} /></mesh>
+            <mesh position={[-0.45, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.5, 0.62, 0.5, 36, 1, true]} /><Metal c={castCol} glow={h * 0.6} side={THREE.DoubleSide} /></mesh>
             <mesh position={[-0.72, 0, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.52, 0.06, 10, 36]} /><Metal c={castCol} glow={h * 0.5} /></mesh>
           </group>
         ) : null}
@@ -185,24 +230,29 @@ export const Turbo: React.FC<{ pos?: V3; s?: number; rotY?: number; spin?: N; he
           <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.2, 0.2, 0.16, 24]} /><Metal c="#c9a24a" /></mesh>
           <Cyl r={0.025} h={0.6} pos={[-0.25, -0.3, 0]} rot={[0, 0, 0.6]} color="#d8dce4" rough={0.2} />
         </group>
+        </group>
         {h > 0.05 ? <pointLight position={[-1.5, 0, 0.8]} intensity={18 * h} distance={7} decay={1.6} color="#ff6a2a" /> : null}
       </group>
       {/* COMPRESSOR side (+X): aluminium volute, inlet bell, discharge */}
       <group position={[1.05, 0, 0]}>
-        <mesh geometry={compVol} castShadow receiveShadow layers={LAYER_INK}><Metal c="#c9cfd8" /></mesh>
-        <mesh position={[-0.3, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[1.3, 1.3, 0.1, 44]} /><Metal c="#b8bec8" /></mesh>
-        <TurboWheel kind="comp" color="#e6eaf0" angle={-ang} />
+        <group position={[1.9 * e, 0, 0]}>
+        <mesh geometry={compVol} castShadow receiveShadow><Metal c="#d4d9e0" rough={0.18} /></mesh>
+        <mesh position={[-0.3, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[1.3, 1.3, 0.1, 44]} /><Metal c="#c4cad2" /></mesh>
+        </group>
+        <group position={[0.9 * e, 0, 0]}><TurboWheel kind="comp" color={mix("#eef1f5", "#3a8cff", cd)} angle={-ang} /></group>
+        <group position={[1.9 * e, 0, 0]}>
         {cover > 0.02 ? (
           <group scale={[cover, 1, 1]}>
-            <mesh position={[0.55, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow layers={LAYER_INK}><cylinderGeometry args={[0.66, 0.5, 0.7, 40, 1, true]} /><Metal c="#c9cfd8" side={THREE.DoubleSide} /></mesh>
+            <mesh position={[0.55, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.66, 0.5, 0.7, 40, 1, true]} /><Metal c="#c9cfd8" side={THREE.DoubleSide} /></mesh>
             <mesh position={[0.92, 0, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.66, 0.06, 10, 40]} /><Metal c="#d8dde4" /></mesh>
           </group>
         ) : null}
+        </group>
       </group>
       {/* flows: hot gas spirals in through the turbine volute and out along -X; air is sucked in along +X and pushed out of the discharge */}
-      <Stream on={f} color={GAS} speed={0.9} n={30} size={0.05}
+      <Stream on={f * (1 - e)} color={GAS} speed={0.9} n={30} size={0.05}
         path={(u) => { const k = u < 0.7 ? u / 0.7 : 1; const a2 = -(0.2 + (1 - k) * TAU * 0.9); const rr = 1.1 - 0.5 * k; return u < 0.7 ? [-1.05 + 0.1, rr * Math.cos(a2), rr * Math.sin(a2)] : [-1.05 - (u - 0.7) * 3, -0.4 - (u - 0.7) * 3, Math.cos(u * 40) * 0.2]; }} />
-      <Stream on={a} color={AIR} speed={0.75} n={34} size={0.075}
+      <Stream on={a * (1 - e)} color={AIR} speed={0.75} n={34} size={0.075}
         path={(u) => { if (u < 0.4) return [4.0 - u * 7.2, Math.sin(u * 30) * 0.25, Math.cos(u * 30) * 0.25]; const k = (u - 0.4) / 0.6; const a2 = 0.2 + k * TAU * 0.92; const rr = 0.6 + 0.6 * k; return [1.05, rr * Math.cos(a2), rr * Math.sin(a2)]; }} />
     </group>
   );
@@ -278,18 +328,22 @@ const SPECS: Record<CarModel, Spec> = {
     lights: [{ y: 0.74, z: 0.58, w: 0.42, h: 0.12 }], tail: [{ y: 0.98, z: 0.56, w: 0.36, h: 0.12 }], grille: { y: 0.5, w: 0.9, h: 0.2 },
   },
 };
-export const CarWheel: React.FC<{ r?: number; w?: number; spin?: number; spokes?: number; rim?: string }> = ({ r = 0.31, w = 0.2, spin = 0, spokes = 5, rim = "#d8dde4" }) => (
+export const CarWheel: React.FC<{ r?: number; w?: number; spin?: number; spokes?: number; rim?: string }> = ({ r = 0.31, w = 0.2, spin = 0, spokes = 10, rim = "#d8dde4" }) => (
   <group rotation={[Math.PI / 2, 0, 0]}>
+    {/* brake disc + calliper (don't spin) */}
+    <mesh position={[0, w * 0.1, 0]}><cylinderGeometry args={[r * 0.62, r * 0.62, 0.03, 32]} /><Metal c="#8a8f98" rough={0.35} /></mesh>
+    <mesh position={[r * 0.45, w * 0.18, 0]}><boxGeometry args={[r * 0.25, 0.08, r * 0.5]} /><meshPhysicalMaterial color="#c0392b" roughness={0.3} clearcoat={1} /></mesh>
     <group rotation={[0, spin, 0]}>
-      <mesh castShadow><cylinderGeometry args={[r, r, w, 32]} /><Rubber /></mesh>
-      <mesh><torusGeometry args={[r * 0.98, w * 0.42, 10, 32]} /><Rubber /></mesh>
-      <mesh position={[0, w / 2 + 0.001, 0]}><cylinderGeometry args={[r * 0.66, r * 0.66, 0.02, 28]} /><meshPhysicalMaterial color="#3a3f4a" roughness={0.6} /></mesh>
+      <mesh castShadow><cylinderGeometry args={[r, r, w, 40]} /><Rubber /></mesh>
+      <mesh><torusGeometry args={[r * 0.97, w * 0.45, 12, 40]} /><Rubber /></mesh>
+      <mesh position={[0, w / 2 - 0.01, 0]}><cylinderGeometry args={[r * 0.7, r * 0.7, 0.02, 40, 1, true]} /><Metal c={rim} rough={0.15} /></mesh>
+      <mesh position={[0, w / 2 + 0.005, 0]}><torusGeometry args={[r * 0.68, 0.018, 8, 40]} /><Metal c={rim} rough={0.12} /></mesh>
       {Array.from({ length: spokes }).map((_, i) => (
-        <mesh key={i} position={[Math.cos((i / spokes) * TAU) * r * 0.32, w / 2 + 0.02, Math.sin((i / spokes) * TAU) * r * 0.32]} rotation={[0, -(i / spokes) * TAU, 0]}>
-          <boxGeometry args={[r * 0.6, 0.03, r * 0.16]} /><meshPhysicalMaterial color={rim} roughness={0.2} metalness={0.3} clearcoat={1} />
+        <mesh key={i} position={[Math.cos((i / spokes) * TAU) * r * 0.36, w / 2 + 0.02, Math.sin((i / spokes) * TAU) * r * 0.36]} rotation={[0, -(i / spokes) * TAU, 0]}>
+          <boxGeometry args={[r * 0.6, 0.035, r * 0.07]} /><Metal c={rim} rough={0.15} />
         </mesh>
       ))}
-      <mesh position={[0, w / 2 + 0.03, 0]}><cylinderGeometry args={[r * 0.16, r * 0.16, 0.04, 18]} /><Chrome /></mesh>
+      <mesh position={[0, w / 2 + 0.035, 0]}><cylinderGeometry args={[r * 0.14, r * 0.16, 0.04, 20]} /><Chrome /></mesh>
     </group>
   </group>
 );
@@ -299,14 +353,14 @@ export const OldCar: React.FC<{ pos?: V3; rotY?: number; color?: string; spoiler
   const t = useT();
   const j = num(jolt, t);
   const S = SPECS[model];
-  const body = useMemo(() => extrude(bodyWithArches(S.top, S.bottom, [{ x: S.wb / 2, r: S.r + 0.05, y: S.r }, { x: -S.wb / 2, r: S.r + 0.05, y: S.r }]), S.W, 0.07), [model]);
-  const gh = useMemo(() => extrude(S.gh, S.Wg, 0.05), [model]);
+  const body = useMemo(() => extrude(bodyWithArches(S.top, S.bottom + 0.1, [{ x: S.wb / 2, r: S.r + 0.19, y: S.r }, { x: -S.wb / 2, r: S.r + 0.19, y: S.r }]).map(([x, y]) => [x * (1 - 0.1 / S.L * 2) , y] as P2), S.W, 0.14, [], 6), [model]);
+  const gh = useMemo(() => extrude(S.gh, S.Wg, 0.09, [], 5), [model]);
   const win = useMemo(() => extrude(S.win, S.Wg + 0.03, 0.0), [model]);
-  const xF = S.top[S.top.length - 1][0] + 0.07, xR = S.top[0][0] - 0.07; // + the bevel of the extrusion
+  const xF = S.top[S.top.length - 1][0] + 0.04, xR = S.top[0][0] - 0.04; // body scaled in 0.1 + 0.14 bevel
   return (
     <group position={pos} rotation={[0, rotY, -0.05 * j]} scale={s}>
-      <mesh geometry={body} castShadow receiveShadow layers={LAYER_INK}><Paint c={color} /></mesh>
-      <mesh geometry={gh} castShadow layers={LAYER_INK}><Paint c={S.roof ?? color} /></mesh>
+      <mesh geometry={body} castShadow receiveShadow><Paint c={color} /></mesh>
+      <mesh geometry={gh} castShadow><Paint c={S.roof ?? color} /></mesh>
       <mesh geometry={win}><GlassM /></mesh>
       <Pane p1={S.gh[2]} p2={S.gh[3]} w={S.Wg - 0.12}><GlassM /></Pane>
       <Pane p1={S.gh[0]} p2={S.gh[1]} w={S.Wg - 0.14}><GlassM /></Pane>
@@ -358,8 +412,8 @@ export const F1Car: React.FC<{ pos?: V3; rotY?: number; color?: string; smoke?: 
   const pod = useMemo(() => extrude([[-1.35, 0.16], [-1.4, 0.5], [-0.2, 0.62], [0.45, 0.55], [0.55, 0.16]], 0.5, 0.06), []);
   return (
     <group position={pos} rotation={[0, rotY, 0]} scale={s}>
-      <mesh geometry={mono} castShadow layers={LAYER_INK}><Paint c={color} /></mesh>
-      {[-1, 1].map((sd) => <mesh key={sd} geometry={pod} position={[0, 0, sd * 0.6]} castShadow layers={LAYER_INK}><Paint c={color} /></mesh>)}
+      <mesh geometry={mono} castShadow><Paint c={color} /></mesh>
+      {[-1, 1].map((sd) => <mesh key={sd} geometry={pod} position={[0, 0, sd * 0.6]} castShadow><Paint c={color} /></mesh>)}
       <mesh position={[0.2, 0.95, 0]} scale={[0.95, 0.9, 0.9]}><sphereGeometry args={[0.16, 20, 14]} /><meshPhysicalMaterial color="#f4f4f2" roughness={0.2} clearcoat={1} /></mesh>
       <Pane p1={[0.05, 0.72]} p2={[0.3, 0.86]} w={0.5}><meshPhysicalMaterial color="#9fd0f0" roughness={0.05} transparent opacity={0.6} /></Pane>
       {/* front wing + end plates */}
@@ -437,17 +491,17 @@ export const Plane: React.FC<{ pos?: V3; rot?: V3; s?: number; kind?: "bomber" |
   }, [kind]);
   const mat = <Paint c={color} />;
   const wingL = (y: number, k = "w") => <>
-    <mesh key={k + "r"} geometry={geo.wing} position={[0, y, 0]} castShadow layers={LAYER_INK}>{mat}</mesh>
-    <mesh key={k + "l"} geometry={geo.wing} position={[0, y, 0]} scale={[1, 1, -1]} castShadow layers={LAYER_INK}><Paint c={color} side={THREE.DoubleSide} /></mesh>
+    <mesh key={k + "r"} geometry={geo.wing} position={[0, y, 0]} castShadow>{mat}</mesh>
+    <mesh key={k + "l"} geometry={geo.wing} position={[0, y, 0]} scale={[1, 1, -1]} castShadow><Paint c={color} side={THREE.DoubleSide} /></mesh>
   </>;
   return (
     <group position={pos} rotation={rot} scale={s}>
-      <mesh geometry={geo.fus} castShadow layers={LAYER_INK}>{mat}</mesh>
+      <mesh geometry={geo.fus} castShadow>{mat}</mesh>
       {wingL(kind === "biplane" ? 0.55 : kind === "fighter" ? -0.35 : -0.1)}
       {kind === "biplane" ? wingL(-0.4, "b") : null}
       <mesh geometry={geo.tail} position={[0, kind === "bomber" ? 0.25 : 0.1, 0]} castShadow>{mat}</mesh>
       <mesh geometry={geo.tail} position={[0, kind === "bomber" ? 0.25 : 0.1, 0]} scale={[1, 1, -1]}><Paint c={color} side={THREE.DoubleSide} /></mesh>
-      <mesh geometry={geo.fin} castShadow layers={LAYER_INK}>{mat}</mesh>
+      <mesh geometry={geo.fin} castShadow>{mat}</mesh>
       {kind === "bomber" ? <>
         {/* glazed nose, cockpit, top + ball turrets */}
         <mesh position={[4.15, 0.1, 0]} scale={[0.5, 0.42, 0.42]}><sphereGeometry args={[1, 20, 14]} /><meshPhysicalMaterial color="#9fd0f0" roughness={0.05} transparent opacity={0.7} /></mesh>
@@ -556,7 +610,7 @@ export const Liner: React.FC<{ pos?: V3; s?: number; smoke?: N }> = ({ pos = [0,
   }, []);
   return (
     <group position={[pos[0], pos[1] + bob, pos[2]]} rotation={[0, 0, Math.sin(t * 0.8) * 0.012]} scale={s}>
-      <mesh geometry={hull} castShadow receiveShadow layers={LAYER_INK}><Paint c="#1f2a3a" /></mesh>
+      <mesh geometry={hull} castShadow receiveShadow><Paint c="#1f2a3a" /></mesh>
       <mesh position={[0.2, -0.1, 0]} scale={[1.0, 1, 1]}><boxGeometry args={[12.6, 0.3, 2.5]} /><meshStandardMaterial color="#b8392f" /></mesh>
       <Box size={[9.4, 0.12, 2.3]} pos={[-0.4, 1.0, 0]} color="#b89a6a" rough={0.8} />
       {[[8.0, 0.8, 1.3], [6.4, 0.7, 2.1], [4.2, 0.6, 2.8]].map(([w, h, y], i) => (
@@ -569,7 +623,7 @@ export const Liner: React.FC<{ pos?: V3; s?: number; smoke?: N }> = ({ pos = [0,
       {[-3.6, -1.2, 1.2].map((x) => [-1, 1].map((sd) => <Box key={"lb" + x + sd} size={[0.9, 0.22, 0.3]} pos={[x, 2.75, sd * 0.85]} color="#f2f0ea" rough={0.5} />))}
       {[-1.8, 0.8].map((x) => (
         <group key={x}>
-          <mesh position={[x, 4.1, 0]} castShadow layers={LAYER_INK}><cylinderGeometry args={[0.46, 0.52, 2.2, 24]} /><meshPhysicalMaterial color="#e0a83a" roughness={0.4} clearcoat={0.4} /></mesh>
+          <mesh position={[x, 4.1, 0]} castShadow><cylinderGeometry args={[0.46, 0.52, 2.2, 24]} /><meshPhysicalMaterial color="#e0a83a" roughness={0.4} clearcoat={0.4} /></mesh>
           <mesh position={[x, 5.0, 0]}><cylinderGeometry args={[0.47, 0.47, 0.4, 24]} /><meshStandardMaterial color="#1f1f26" /></mesh>
           <mesh position={[x, 4.3, 0]}><cylinderGeometry args={[0.47, 0.47, 0.12, 24]} /><meshStandardMaterial color="#f2f0ea" /></mesh>
           {Array.from({ length: 6 }).map((_, i) => {
@@ -624,7 +678,7 @@ export const Engine: React.FC<{ pos?: V3; s?: number; rpm?: number; boost?: N; t
             </group>
             {/* conrod pin → piston */}
             <mesh position={[px / 2, (yPin + yPiston) / 2, 0.02]} rotation={[0, 0, -ang]}><boxGeometry args={[0.1, rod, 0.08]} /><Metal c="#d8dce4" /></mesh>
-            <mesh position={[0, yPiston + 0.1, 0]} castShadow layers={LAYER_INK}><cylinderGeometry args={[0.38, 0.38, 0.4, 28]} /><Metal c="#c9ced6" /></mesh>
+            <mesh position={[0, yPiston + 0.1, 0]} castShadow><cylinderGeometry args={[0.38, 0.38, 0.4, 28]} /><Metal c="#c9ced6" /></mesh>
             {[0, 1].map((k) => <mesh key={k} position={[0, yPiston + 0.2 + k * 0.08, 0]}><torusGeometry args={[0.385, 0.012, 6, 28]} /><meshStandardMaterial color="#5a5f68" /></mesh>)}
             {/* air charge (blue, denser with boost) + combustion flash */}
             <mesh position={[0, 2.35, 0]} scale={[0.36, 0.14 + 0.18 * b + 0.1 * intake, 0.36]} layers={LAYER_FX}><sphereGeometry args={[1, 14, 10]} /><meshBasicMaterial color={AIR} transparent opacity={0.22 + 0.5 * b} toneMapped={false} /></mesh>

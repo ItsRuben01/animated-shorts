@@ -20,6 +20,7 @@
 //   --refs=voice-refs  folder with nebu_ref.wav (+ optional nebu_calmado / nebu_dramatico / nebu_picaro / nebu_emocionado;
 //                      record them with kaggle/guion_grabacion_nebu.md — only their first 15 s are used)
 //   --dry-run          prepare everything and print the plan, upload nothing
+//   --fetch            the notebook already finished (script interrupted): just download + install its output
 //
 // One-time setup (see kaggle/README.md): python -m pip install kaggle · Kaggle → Settings → API → Create New Token ·
 // verify your phone on Kaggle · put your voice samples in voice-refs/.
@@ -149,6 +150,13 @@ console.log(`dataset ${DATASET}${prev ? ` (+${prev} archivos de la ejecución an
 console.log(`ajustes: ${JSON.stringify(settings)}${Object.keys(choice).length ? ` · tomas forzadas ${JSON.stringify(choice)}` : ""}`);
 if (DRY) { console.log(`\n--dry-run: preparado en ${ROOT}/ (no se ha subido nada)`); process.exit(0); }
 
+// --fetch: the notebook already finished (e.g. this script was interrupted while waiting) → only download + install
+const FETCH = !!flags.fetch;
+let status = FETCH ? "COMPLETE" : "";
+if (FETCH) console.log(`
+↓ --fetch: descargo la salida de la última ejecución de ${KERNEL} (no se genera nada)`);
+if (!FETCH) {
+
 // ---------- 3. upload the dataset and wait until Kaggle has processed it ----------
 const dsStatus = () => {
   const r = kaggle(["datasets", "status", DATASET, "--format", "json"], { quiet: true, allowFail: true });
@@ -172,7 +180,6 @@ for (let i = 0; ; i++) {
 console.log("▶ lanzando el notebook en Kaggle (T4)... la primera parte instala el modelo (~10 min)");
 kaggle(["kernels", "push", "-p", kDir, "--accelerator", "NvidiaTeslaT4"]);
 const t0 = Date.now();
-let status = "";
 for (;;) {
   await sleep(30000);
   const out = kaggle(["kernels", "status", KERNEL], { quiet: true, allowFail: true }).out;
@@ -182,6 +189,8 @@ for (;;) {
   if (Date.now() - t0 > 3 * 3600 * 1000) die("Más de 3 h: algo va mal. Míralo en kaggle.com/code/" + KERNEL);
 }
 console.log();
+
+}
 
 // ---------- 5. download and install the result ----------
 const outDir = path.join(ROOT, "out", ep);

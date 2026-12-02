@@ -6,7 +6,7 @@
 ## Vídeo largo (16:9, YouTube · canal NebuES)
 - **Título (≤ 60):** La Historia Del Turbo: El Invento Que Vive Del Humo
 - **Alternativa (estilo La Máquina Olvidada):** La Historia Del Turbo: Del Bombardero A Tu Coche
-- **Miniatura:** `episodes/ep16_es/out/thumbnail_long_<N>.png` (paso 10, skill thumbnails-hooks)
+- **Miniatura:** `episodes/ep16_es/out/thumbnail_long_3.png` (n.º 3 «El invento que vive del humo»; alternativa n.º 2 «200.000 RPM»). Shorts: `thumbnail_short_1.png`
 - **Descripción:**
   > Una pieza que gira a 200.000 rpm moviéndose con el humo que tu coche tira a la calle. Así nació el turbo: de la patente de Alfred Büchi (1905) a Pikes Peak (1918), los barcos de 1926, los bombarderos de la Segunda Guerra Mundial, el BMW 2002 Turbo, la «tetera amarilla» de Renault en F1… y el motor de tu coche.
   > Las piezas de tu coche #1 · Próximo episodio: la caja de cambios.

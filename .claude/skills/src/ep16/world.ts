@@ -11,14 +11,16 @@ export const hangarLook: Look = {
   ambient: 0.22, exposure: 1.12, aperture: 0.48, vignette: 0.4, saturation: 1.08,
   warm: "#ffb070", cool: "#5a4fd0", ink: 1, bloom: 0.34, contrast: 1.16,
 };
-// the hero close-ups of the glowing turbine: darker fill so the red glow and the bloom carry the frame
-export const glowLook: Look = {
-  ...hangarLook,
-  fog: "#262a52", fogNear: 8, fogFar: 34,
-  sun: { pos: [-6, 12, 10], color: "#ffe2c0", intensity: 1.5, shadow: 8 },
-  hemi: { sky: "#8f98d6", ground: "#2c2a66", intensity: 0.75 },
-  exposure: 1.1, aperture: 0.6, bloom: 0.5, vignette: 0.48, contrast: 1.22,
+// product-render studio (dark cyclorama, glossy floor, rim lights) for the turbo / engine hero shots
+export const studioLook: Look = {
+  fog: "#0d1019", fogNear: 18, fogFar: 60,
+  sun: { pos: [-6, 14, 10], color: "#fff2e0", intensity: 1.7, shadow: 10 },
+  hemi: { sky: "#7f8fc8", ground: "#1a1a3a", intensity: 0.55 },
+  ambient: 0.14, exposure: 1.12, aperture: 0.5, vignette: 0.5, saturation: 1.06,
+  warm: "#ffb070", cool: "#4f6fd0", ink: 1, bloom: 0.42, contrast: 1.18,
 };
+// the glowing-turbine close-ups: the same studio, a little darker so the red glow carries the frame
+export const glowLook: Look = { ...studioLook, sun: { pos: [-6, 12, 10], color: "#ffe2c0", intensity: 1.3, shadow: 8 }, aperture: 0.6, bloom: 0.55, vignette: 0.55 };
 export const mountainLook: Look = {
   fog: "#d8e6f4", fogNear: 30, fogFar: 140,
   sun: { pos: [14, 22, 10], color: "#fff4e0", intensity: 2.7, shadow: 40 },

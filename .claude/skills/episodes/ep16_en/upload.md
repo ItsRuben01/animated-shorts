@@ -7,7 +7,7 @@
 ## Long video (16:9, YouTube)
 - **Title (≤ 60):** The History of the Turbo: The Invention That Eats Smoke
 - **Alternative:** The History of the Turbo: From Bombers to Your Car
-- **Thumbnail:** `episodes/ep16_en/out/thumbnail_long_<N>.png` (step 10, thumbnails-hooks)
+- **Thumbnail:** `episodes/ep16_en/out/thumbnail_long_3.png` (no. 3 "The invention that eats smoke"; alternative no. 2 "200,000 RPM"). Shorts: `thumbnail_short_1.png`
 - **Description:**
   > A part that spins at 200,000 rpm, powered by the smoke your car throws away. This is how the turbo was born: from Alfred Büchi's 1905 patent to Pikes Peak (1918), the 1926 liners, the bombers of World War Two, the BMW 2002 Turbo, Renault's "Yellow Teapot" in F1… and the engine in your car.
   > The Parts in Your Car #1 · Next episode: the gearbox.

@@ -8,7 +8,8 @@ import type { V3 } from "../engine/Stage";
 import { LAYER_FX, LAYER_INK } from "../engine/Stage";
 import { useT } from "../ep6/sets";
 import { ramp, ease } from "./world";
-export { Turbo, Engine, Truck, Liner, Plane, OldCar, F1Car, Hatch, SheetEngine, LibertyV12, CarWheel, TurboWheel } from "./models";
+export { Turbo, Engine, Truck, Liner, Plane, OldCar, F1Car, Hatch, SheetEngine, LibertyV12, CarWheel, TurboWheel, Studio, StudioEnv } from "./models";
+import { StudioEnv as Env } from "./models";
 
 export { useT };
 export type N = number | ((t: number) => number);
@@ -50,6 +51,7 @@ export const Hangar: React.FC<{ z?: number; bench?: boolean }> = ({ z = -8, benc
   const wall = useMemo(() => painted("#4c5180", [4, 2], 900), []);
   return (
     <group>
+      <Env intensity={0.55} />
       <Box size={[70, 0.4, 60]} pos={[0, -0.2, 0]} map={floor} rough={0.8} bevel={false} />
       <Box size={[70, 22, 0.4]} pos={[0, 11, z]} map={wall} rough={0.9} bevel={false} />
       {/* tall windows: soft warm light strips */}
@@ -184,6 +186,7 @@ export const Patent: React.FC<{ pos?: V3; rot?: V3; s?: number }> = ({ pos = [0,
 // ---------- mountain (Pikes Peak) + a 1918 truck carrying an aircraft engine ----------
 export const Mountain: React.FC = () => (
   <group>
+    <Env intensity={0.6} />
     <Box size={[220, 0.4, 220]} pos={[0, -0.2, 0]} color="#7a6a5a" rough={0.95} bevel={false} />
     {[[-18, -30, 26, 30], [10, -40, 34, 36], [36, -26, 18, 22], [-40, -20, 16, 18]].map(([x, z, h, r], i) => (
       <group key={i} position={[x, 0, z]}>
@@ -204,6 +207,7 @@ export const Sea: React.FC = () => {
   const t = useT();
   return (
     <group>
+      <Env intensity={0.55} />
       <Box size={[240, 0.4, 240]} pos={[0, -0.3, 0]} color="#3f7fb8" rough={0.3} bevel={false} />
       {Array.from({ length: 20 }).map((_, i) => (
         <Box key={i} size={[1.2, 0.04, 0.12]} pos={[(hash(i) - 0.5) * 34 + Math.sin(t + i) * 0.3, -0.08, -2 - hash(i + 3) * 18]} color="#d8ecf8" rough={0.4} bevel={false} shadow={false} />
@@ -217,6 +221,7 @@ export const Clouds: React.FC<{ y?: number; n?: number; drift?: number }> = ({ y
   const t = useT();
   return (
     <group>
+      <Env intensity={0.55} />
       <Box size={[300, 60, 0.4]} pos={[0, 10, -90]} color="#bcd8f4" rough={1} bevel={false} shadow={false} />
       {Array.from({ length: n }).map((_, i) => (
         <group key={i} position={[((hash(i) - 0.5) * 80 + t * drift + 40) % 80 - 40, y + hash(i + 2) * 3, -6 - hash(i + 5) * 40]}>
@@ -231,6 +236,7 @@ export const Street: React.FC = () => {
   const road = useMemo(() => painted("#4a4e5e", [6, 2], 900), []);
   return (
     <group>
+      <Env intensity={0.55} />
       <Box size={[90, 0.4, 14]} pos={[0, -0.2, 0]} map={road} rough={0.85} bevel={false} />
       <Box size={[90, 0.5, 6]} pos={[0, -0.05, -9]} color="#b8b4ac" rough={0.9} bevel={false} />
       {Array.from({ length: 12 }).map((_, i) => <Box key={i} size={[2, 0.02, 0.2]} pos={[-30 + i * 5.5, 0.01, 0]} color="#f2f0ea" bevel={false} shadow={false} />)}
