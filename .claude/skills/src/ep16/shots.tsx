@@ -92,7 +92,7 @@ const SkyScene: React.FC<{ dur: number; c?: ReturnType<typeof cam>; kind?: "bomb
 };
 const Garage: React.FC<{ dur: number; c?: ReturnType<typeof cam>; children?: React.ReactNode }> = ({ dur, c, children }) => (
   <Stage look={seventiesLook} dur={dur} cam={c ?? push([3.5, 2.4, 9], [0, 1.0, 0], 0.12)}>
-    <Hangar bench={false} />
+    <Hangar bench={false} warm />
     {children}
   </Stage>
 );
@@ -313,10 +313,10 @@ export const SHOTS: Record<number, React.FC<P>> = {
   75: ({ dur }) => <Hero dur={dur} c={push([0, 3.0, 7.0], [0, 2.6, 0], 0.18)} heat={0.2} spin={4} flow={0.1}><Plaque text="?" pos={[0, 5.0, -0.6]} w={0.8} h={0.8} pop={(t) => ramp(t, 0.3, 0.7)} /></Hero>,
   76: ({ dur }) => <Hero dur={dur} c={turbineClose(0.08)} open={1} heat={0.2} spin={3} flow={0.15} air={0.1} />,
   77: ({ dur }) => <>
-    <Stage look={seventiesLook} dur={dur} cam={push([0, 3.0, 7.5], [0, 2.6, 0], 0.06)}><Hangar bench={false} /><LagBars pos={[0, 2.8, 0]} t0={S(dur) * 0.15} lag={S(dur) * 0.7} /></Stage>
+    <Stage look={seventiesLook} dur={dur} cam={push([0, 3.0, 7.5], [0, 2.6, 0], 0.06)}><Hangar bench={false} warm /><LagBars pos={[0, 2.8, 0]} t0={S(dur) * 0.15} lag={S(dur) * 0.7} /></Stage>
   </>,
   78: ({ dur }) => <Hero dur={dur} c={push([-2.8, 2.8, 6.0], [0, 2.6, 0], 0.3)} open={1} heat={(t) => 0.3 + 0.7 * ramp(t, 0.3, S(dur) * 0.5)} spin={(t) => 3 + 30 * ramp(t, 0.3, S(dur) * 0.5)} flow={(t) => ramp(t, 0.3, S(dur) * 0.5)} />,
-  79: ({ dur }) => <><Stage look={seventiesLook} dur={dur} cam={push([0, 3.0, 7.5], [0, 2.6, 0], 0.08)}><Hangar bench={false} /><LagBars pos={[0, 2.8, 0]} t0={0} lag={0.9} /></Stage><Cards flips={[-1, -1, S(dur) * 0.5]} active={2} /></>,
+  79: ({ dur }) => <><Stage look={seventiesLook} dur={dur} cam={push([0, 3.0, 7.5], [0, 2.6, 0], 0.08)}><Hangar bench={false} warm /><LagBars pos={[0, 2.8, 0]} t0={0} lag={0.9} /></Stage><Cards flips={[-1, -1, S(dur) * 0.5]} active={2} /></>,
   80: ({ dur }) => {
     const t = useT();
     const k = ramp(t, 0.3, S(dur));

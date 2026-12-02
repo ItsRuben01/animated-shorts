@@ -9,7 +9,7 @@ import { LAYER_FX, LAYER_INK } from "../engine/Stage";
 import { useT } from "../ep6/sets";
 import { ramp, ease } from "./world";
 export { Turbo, Engine, Truck, Liner, Plane, OldCar, F1Car, Hatch, SheetEngine, LibertyV12, CarWheel, TurboWheel, Studio, StudioEnv } from "./models";
-import { StudioEnv as Env } from "./models";
+import { StudioEnv as Env, Studio as StudioSet } from "./models";
 
 export { useT };
 export type N = number | ((t: number) => number);
@@ -46,35 +46,19 @@ export const Plaque: React.FC<{ text: string | string[]; pos: V3; w?: number; h?
 };
 
 // ---------- the workshop hangar (chapter hub) ----------
-export const Hangar: React.FC<{ z?: number; bench?: boolean }> = ({ z = -8, bench = true }) => {
-  const floor = useMemo(() => painted("#5d6178", [6, 6], 1400), []);
-  const wall = useMemo(() => painted("#4c5180", [4, 2], 900), []);
-  return (
-    <group>
-      <Env intensity={0.55} />
-      <Box size={[70, 0.4, 60]} pos={[0, -0.2, 0]} map={floor} rough={0.8} bevel={false} />
-      <Box size={[70, 22, 0.4]} pos={[0, 11, z]} map={wall} rough={0.9} bevel={false} />
-      {/* tall windows: soft warm light strips */}
-      {[-12, -6, 0, 6, 12].map((x) => (
-        <mesh key={x} position={[x, 7, z + 0.25]} layers={LAYER_FX}>
-          <planeGeometry args={[3.2, 7]} />
-          <meshBasicMaterial color="#ffe7c2" toneMapped={false} fog={false} />
-        </mesh>
-      ))}
-      {[-15, -9, -3, 3, 9, 15].map((x) => <Box key={x} size={[0.5, 16, 0.5]} pos={[x, 8, z + 0.5]} color="#3a3f66" rough={0.6} />)}
-      <Box size={[70, 0.6, 0.6]} pos={[0, 14.5, z + 0.6]} color="#3a3f66" rough={0.6} bevel={false} />
-      {bench ? (
-        <group position={[-7.5, 0, z + 2.2]}>
-          <Box size={[4.2, 0.18, 1.4]} pos={[0, 1.0, 0]} color="#8a5a3a" rough={0.7} />
-          {[-1.9, 1.9].map((x) => <Box key={x} size={[0.14, 1.0, 1.2]} pos={[x, 0.5, 0]} color="#3a3f4a" rough={0.6} />)}
-          <Box size={[4.2, 2.2, 0.08]} pos={[0, 2.4, -0.66]} color="#2f3b2f" rough={0.9} />
-          {[-1.4, -0.6, 0.2, 1.0].map((x, i) => <Box key={x} size={[0.12, 0.7 + i * 0.1, 0.06]} pos={[x, 2.4, -0.6]} color={i % 2 ? "#c9ced6" : "#b8392f"} rough={0.4} />)}
-        </group>
-      ) : null}
-      <pointLight position={[0, 9, 4]} intensity={30} distance={30} decay={1.6} color="#ffe0bc" />
-    </group>
-  );
-};
+// the "workshop" is now a dark realistic studio: lacquered floor, soft halo, rim lights (+ an optional dim tool wall)
+export const Hangar: React.FC<{ z?: number; bench?: boolean; warm?: boolean }> = ({ bench = true, warm = false }) => (
+  <group>
+    <StudioSet glow={warm ? "rgba(255,150,80,0.45)" : "rgba(120,160,255,0.5)"} key2={warm ? "#ffb070" : "#ffd2a8"} />
+    {bench ? (
+      <group position={[-8.5, 0, -6]}>
+        <mesh position={[0, 2.2, -0.4]}><boxGeometry args={[5, 3.4, 0.1]} /><meshPhysicalMaterial color="#141822" roughness={0.6} metalness={0.4} /></mesh>
+        {[-1.6, -0.8, 0, 0.8, 1.6].map((x, i) => <mesh key={x} position={[x, 2.2 + (i % 2) * 0.3, -0.3]}><boxGeometry args={[0.1, 0.9 + i * 0.12, 0.05]} /><meshPhysicalMaterial color="#9aa2ae" roughness={0.2} metalness={1} /></mesh>)}
+        <mesh position={[0, 1.0, 0.4]}><boxGeometry args={[5, 0.12, 1.4]} /><meshPhysicalMaterial color="#1c1f28" roughness={0.3} metalness={0.6} /></mesh>
+      </group>
+    ) : null}
+  </group>
+);
 
 // a stream of small spheres along a path p(u) (u 0..1), flowing at `speed`
 export const Stream: React.FC<{ path: (u: number) => V3; n?: number; color?: string; size?: number; speed?: number; on?: N; glow?: boolean }> = ({
@@ -184,69 +168,63 @@ export const Patent: React.FC<{ pos?: V3; rot?: V3; s?: number }> = ({ pos = [0,
 };
 
 // ---------- mountain (Pikes Peak) + a 1918 truck carrying an aircraft engine ----------
+// Pikes Peak as a dark diorama: rock floor, snow-capped peaks fading into the dark, rocks and snow patches
 export const Mountain: React.FC = () => (
   <group>
-    <Env intensity={0.6} />
-    <Box size={[220, 0.4, 220]} pos={[0, -0.2, 0]} color="#7a6a5a" rough={0.95} bevel={false} />
+    <StudioSet floor="rock" glow="rgba(170,190,255,0.45)" glowZ={-60} glowSize={140} reach={3} />
     {[[-18, -30, 26, 30], [10, -40, 34, 36], [36, -26, 18, 22], [-40, -20, 16, 18]].map(([x, z, h, r], i) => (
       <group key={i} position={[x, 0, z]}>
-        <mesh position={[0, h / 2, 0]} castShadow receiveShadow><coneGeometry args={[r, h, 7]} /><meshStandardMaterial color="#6e6070" roughness={0.95} /></mesh>
-        <mesh position={[0, h * 0.82, 0]}><coneGeometry args={[r * 0.36, h * 0.36, 7]} /><meshStandardMaterial color="#f4f6fa" roughness={0.8} /></mesh>
+        <mesh position={[0, h / 2, 0]} castShadow receiveShadow><coneGeometry args={[r, h, 9]} /><meshPhysicalMaterial color="#3a3442" roughness={0.9} flatShading /></mesh>
+        <mesh position={[0, h * 0.8, 0]}><coneGeometry args={[r * 0.4, h * 0.4, 9]} /><meshPhysicalMaterial color="#e8eef8" roughness={0.6} flatShading /></mesh>
       </group>
     ))}
-    {Array.from({ length: 14 }).map((_, i) => (
-      <mesh key={i} position={[(hash(i) - 0.5) * 30, 0.3, -2 - hash(i + 4) * 12]} scale={[0.6 + hash(i + 1), 0.4 + hash(i + 2) * 0.5, 0.6]}><dodecahedronGeometry args={[1, 0]} /><meshStandardMaterial color="#8a7c70" roughness={1} /></mesh>
+    {Array.from({ length: 18 }).map((_, i) => (
+      <mesh key={i} position={[(hash(i) - 0.5) * 30, 0.3, -2 - hash(i + 4) * 12]} scale={[0.6 + hash(i + 1), 0.4 + hash(i + 2) * 0.5, 0.6]} castShadow><dodecahedronGeometry args={[1, 0]} /><meshPhysicalMaterial color="#4a4450" roughness={0.85} flatShading /></mesh>
     ))}
     {Array.from({ length: 10 }).map((_, i) => (
-      <mesh key={"s" + i} position={[(hash(i + 20) - 0.5) * 26, 0.05, -1 - hash(i + 30) * 10]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.8 + hash(i) * 1.2, 10]} /><meshStandardMaterial color="#f4f6fa" roughness={0.9} /></mesh>
+      <mesh key={"s" + i} position={[(hash(i + 20) - 0.5) * 26, 0.02, -1 - hash(i + 30) * 10]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.8 + hash(i) * 1.2, 12]} /><meshPhysicalMaterial color="#dfe6f2" roughness={0.5} /></mesh>
     ))}
   </group>
 );
 // ---------- a 1920s passenger liner (two funnels) on the open sea ----------
+// a dark, glassy night sea with slow swell lines and a cool halo on the horizon
 export const Sea: React.FC = () => {
   const t = useT();
   return (
     <group>
-      <Env intensity={0.55} />
-      <Box size={[240, 0.4, 240]} pos={[0, -0.3, 0]} color="#3f7fb8" rough={0.3} bevel={false} />
-      {Array.from({ length: 20 }).map((_, i) => (
-        <Box key={i} size={[1.2, 0.04, 0.12]} pos={[(hash(i) - 0.5) * 34 + Math.sin(t + i) * 0.3, -0.08, -2 - hash(i + 3) * 18]} color="#d8ecf8" rough={0.4} bevel={false} shadow={false} />
+      <StudioSet floor="water" floorY={-0.25} glow="rgba(110,170,255,0.5)" glowZ={-55} glowSize={140} reach={3} />
+      {Array.from({ length: 26 }).map((_, i) => (
+        <mesh key={i} position={[(hash(i) - 0.5) * 40 + Math.sin(t * 0.6 + i) * 0.4, -0.2, -2 - hash(i + 3) * 24]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[1.6 + hash(i + 9) * 1.4, 0.05]} /><meshBasicMaterial color="#7fa8d8" transparent opacity={0.5} />
+        </mesh>
       ))}
-      <Box size={[240, 40, 0.4]} pos={[0, 18, -60]} color="#a9d0ee" rough={1} bevel={false} shadow={false} />
     </group>
   );
 };
 // ---------- sky: clouds + generic WWII-style aircraft ----------
+// the sky: night-blue studio, no floor, soft lit cloud banks drifting below the aircraft
 export const Clouds: React.FC<{ y?: number; n?: number; drift?: number }> = ({ y = -6, n = 22, drift = 2 }) => {
   const t = useT();
   return (
     <group>
-      <Env intensity={0.55} />
-      <Box size={[300, 60, 0.4]} pos={[0, 10, -90]} color="#bcd8f4" rough={1} bevel={false} shadow={false} />
+      <StudioSet floor="none" glow="rgba(150,180,255,0.55)" glowZ={-70} glowSize={160} reach={3} />
       {Array.from({ length: n }).map((_, i) => (
         <group key={i} position={[((hash(i) - 0.5) * 80 + t * drift + 40) % 80 - 40, y + hash(i + 2) * 3, -6 - hash(i + 5) * 40]}>
-          {[0, 1, 2].map((j) => <mesh key={j} position={[j * 1.6 - 1.6, (j % 2) * 0.5, 0]} scale={[2.2, 1.2, 1.6]}><sphereGeometry args={[1, 12, 10]} /><meshStandardMaterial color="#ffffff" roughness={1} /></mesh>)}
+          {[0, 1, 2, 3].map((j) => <mesh key={j} position={[j * 1.5 - 2.2, (j % 2) * 0.5, (j % 3) * 0.4]} scale={[2.2, 1.1 + (j % 2) * 0.4, 1.6]}><sphereGeometry args={[1, 16, 12]} /><meshPhysicalMaterial color="#b8c6e4" roughness={0.95} transparent opacity={0.92} /></mesh>)}
         </group>
       ))}
     </group>
   );
 };
 // ---------- street of today ----------
-export const Street: React.FC = () => {
-  const road = useMemo(() => painted("#4a4e5e", [6, 2], 900), []);
-  return (
-    <group>
-      <Env intensity={0.55} />
-      <Box size={[90, 0.4, 14]} pos={[0, -0.2, 0]} map={road} rough={0.85} bevel={false} />
-      <Box size={[90, 0.5, 6]} pos={[0, -0.05, -9]} color="#b8b4ac" rough={0.9} bevel={false} />
-      {Array.from({ length: 12 }).map((_, i) => <Box key={i} size={[2, 0.02, 0.2]} pos={[-30 + i * 5.5, 0.01, 0]} color="#f2f0ea" bevel={false} shadow={false} />)}
-      {Array.from({ length: 8 }).map((_, i) => (
-        <Box key={"b" + i} size={[6, 8 + hash(i) * 8, 6]} pos={[-24 + i * 7, 4 + hash(i) * 4, -15]} color={["#c9a88a", "#9aa8c0", "#d8c8a8", "#a8b89a"][i % 4]} rough={0.9} />
-      ))}
-      {Array.from({ length: 6 }).map((_, i) => <Cyl key={"l" + i} r={0.08} h={4} pos={[-20 + i * 8, 2, -6.6]} color="#3a3f4a" />)}
-    </group>
-  );
-};
+// "the street" as a car-reveal studio: polished dark asphalt, faint lane lines, light strips reflected in the paint
+export const Street: React.FC = () => (
+  <group>
+    <StudioSet floor="asphalt" glow="rgba(140,170,255,0.5)" glowZ={-14} glowSize={48} reach={1.4} />
+    {Array.from({ length: 12 }).map((_, i) => <mesh key={i} position={[-30 + i * 5.5, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[2, 0.16]} /><meshPhysicalMaterial color="#c9ccd4" roughness={0.4} /></mesh>)}
+    {[-6, 0, 6].map((x) => <mesh key={"l" + x} position={[x, 9, -2]} rotation={[Math.PI / 2, 0, 0]} layers={LAYER_FX}><planeGeometry args={[4, 0.3]} /><meshBasicMaterial color="#ffffff" toneMapped={false} /></mesh>)}
+  </group>
+);
 
 // ---------- the shaft in its bearing, floating on an oil film (close-up) ----------
 export const Bearing: React.FC<{ pos?: V3; s?: number; heat?: N; oil?: N; burnt?: N }> = ({ pos = [0, 2, 0], s = 1, heat = 0.4, oil = 1, burnt = 0 }) => {

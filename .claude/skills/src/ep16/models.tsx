@@ -47,20 +47,26 @@ const glowTex = (inner: string) => {
   g.fillStyle = r; g.fillRect(0, 0, 512, 512);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 };
-// dark cyclorama, soft radial glow behind the centrepiece, glossy black floor, cool + warm rim lights
-export const Studio: React.FC<{ glow?: string; floorY?: number }> = ({ glow = "rgba(120,160,255,0.55)", floorY = 0 }) => {
+// dark cyclorama, soft radial glow behind the centrepiece, glossy floor, cool + warm rim lights.
+// `floor`: "gloss" (black lacquer), "asphalt" (polished dark road), "water" (dark reflective sea), "rock", or "none".
+export const Studio: React.FC<{ glow?: string; floorY?: number; floor?: "gloss" | "asphalt" | "water" | "rock" | "none"; glowZ?: number; glowSize?: number; key2?: string; reach?: number }> = ({
+  glow = "rgba(120,160,255,0.55)", floorY = 0, floor = "gloss", glowZ = -9, glowSize = 30, key2 = "#ffd2a8", reach = 1,
+}) => {
   const tex = useMemo(() => glowTex(glow), [glow]);
+  const fm = floor === "asphalt" ? { c: "#15171d", r: 0.32, m: 0.35 } : floor === "water" ? { c: "#0a1830", r: 0.06, m: 0.5 } : floor === "rock" ? { c: "#2a2630", r: 0.7, m: 0.1 } : { c: "#0c0f17", r: 0.18, m: 0.6 };
   return (
     <group>
       <StudioEnv intensity={0.9} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, floorY, 0]} receiveShadow>
-        <circleGeometry args={[40, 64]} />
-        <meshPhysicalMaterial color="#0c0f17" roughness={0.18} metalness={0.6} clearcoat={1} clearcoatRoughness={0.05} envMapIntensity={0.6} />
-      </mesh>
-      <mesh position={[0, 4, -9]} layers={LAYER_FX}><planeGeometry args={[30, 18]} /><meshBasicMaterial map={tex} transparent toneMapped={false} fog={false} /></mesh>
-      <spotLight position={[-7, 7, -5]} color="#9fc4ff" intensity={180} angle={0.5} penumbra={0.8} distance={30} decay={1.6} />
-      <spotLight position={[7, 6, -4]} color="#ffd2a8" intensity={140} angle={0.5} penumbra={0.8} distance={30} decay={1.6} />
-      <spotLight position={[0, 10, 8]} color="#ffffff" intensity={120} angle={0.6} penumbra={0.9} distance={30} decay={1.6} castShadow />
+      {floor !== "none" ? (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, floorY, 0]} receiveShadow>
+          <circleGeometry args={[60 * reach, 72]} />
+          <meshPhysicalMaterial color={fm.c} roughness={fm.r} metalness={fm.m} clearcoat={floor === "rock" ? 0 : 1} clearcoatRoughness={0.05} envMapIntensity={0.6} />
+        </mesh>
+      ) : null}
+      <mesh position={[0, 4 * reach, glowZ]} layers={LAYER_FX}><planeGeometry args={[glowSize, glowSize * 0.6]} /><meshBasicMaterial map={tex} transparent toneMapped={false} fog={false} /></mesh>
+      <spotLight position={[-7 * reach, 7 * reach, -5 * reach]} color="#9fc4ff" intensity={180 * reach} angle={0.5} penumbra={0.8} distance={30 * reach} decay={1.6} />
+      <spotLight position={[7 * reach, 6 * reach, -4 * reach]} color={key2} intensity={140 * reach} angle={0.5} penumbra={0.8} distance={30 * reach} decay={1.6} />
+      <spotLight position={[0, 10 * reach, 8 * reach]} color="#ffffff" intensity={120 * reach} angle={0.6} penumbra={0.9} distance={30 * reach} decay={1.6} castShadow />
     </group>
   );
 };
@@ -652,11 +658,11 @@ export const Engine: React.FC<{ pos?: V3; s?: number; rpm?: number; boost?: N; t
   return (
     <group position={pos} scale={s}>
       {/* block (back half), head, cam cover with ribs, sump */}
-      <Box size={[4.6, 2.0, 0.9]} pos={[0, 1.65, -0.6]} color="#7a8294" rough={0.45} ink />
-      <Box size={[4.7, 0.5, 1.7]} pos={[0, 2.9, -0.2]} color="#8a93a6" rough={0.4} ink />
-      <Box size={[4.5, 0.32, 1.2]} pos={[0, 3.3, -0.2]} color="#b8392f" rough={0.35} ink />
+      <mesh position={[0, 1.65, -0.6]} castShadow receiveShadow><boxGeometry args={[4.6, 2.0, 0.9]} /><Metal c="#7a8294" rough={0.34} metal={0.85} /></mesh>
+      <mesh position={[0, 2.9, -0.2]} castShadow receiveShadow><boxGeometry args={[4.7, 0.5, 1.7]} /><Metal c="#8a93a6" rough={0.34} metal={0.85} /></mesh>
+      <mesh position={[0, 3.3, -0.2]} castShadow receiveShadow><boxGeometry args={[4.5, 0.32, 1.2]} /><Paint c="#b8392f" /></mesh>
       {Array.from({ length: 9 }).map((_, i) => <Box key={i} size={[0.06, 0.05, 1.0]} pos={[-2.0 + i * 0.5, 3.48, -0.2]} color="#8a2a22" bevel={false} />)}
-      <Box size={[4.2, 0.55, 1.5]} pos={[0, 0.28, -0.2]} color="#4a5062" rough={0.6} />
+      <mesh position={[0, 0.28, -0.2]} castShadow receiveShadow><boxGeometry args={[4.2, 0.55, 1.5]} /><Metal c="#4a5062" rough={0.34} metal={0.85} /></mesh>
       {/* crankshaft along X with throws and counterweights */}
       <mesh position={[0, crankY, 0.25]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.1, 0.1, 4.6, 14]} /><Metal c="#c9ced6" /></mesh>
       {xs.map((x, i) => {
@@ -673,7 +679,7 @@ export const Engine: React.FC<{ pos?: V3; s?: number; rpm?: number; boost?: N; t
             <mesh position={[0, 2.0, 0]}><cylinderGeometry args={[0.42, 0.42, 1.3, 28, 1, true, Math.PI / 2, Math.PI]} /><meshPhysicalMaterial color="#9fb8d8" roughness={0.1} transparent opacity={0.35} side={THREE.DoubleSide} /></mesh>
             {/* throw + counterweight */}
             <group position={[0, crankY, 0]} rotation={[0, 0, -a]}>
-              <Box size={[0.12, crank + 0.2, 0.22]} pos={[0, crank / 2, 0]} color="#aeb6c2" rough={0.35} bevel={false} />
+              <mesh position={[0, crank / 2, 0]} castShadow receiveShadow><boxGeometry args={[0.12, crank + 0.2, 0.22]} /><Metal c="#aeb6c2" rough={0.34} metal={0.85} /></mesh>
               <mesh position={[0, -0.18, 0]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.3, 0.3, 0.12, 20, 1, false, Math.PI * 0.6, Math.PI * 0.8]} /><Metal c="#8e96a3" /></mesh>
             </group>
             {/* conrod pin → piston */}
