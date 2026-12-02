@@ -642,10 +642,45 @@ const carGeo = (S: CarSpec) => {
   const roof = smooth(gx.map((x) => interp(S.gh, x)), 3);
   const belt = gx.map((x) => interp(S.top, x) - 0.03);
   const ghW = S.Wg / 2;
-  const glass = loftGeo(gx.map((x, i) => ({ x, b: belt[i], t: Math.max(belt[i] + 0.02, roof[i]), wb: Math.min(ghW, hwAt(x) * 0.9), wt: ghW * 0.74 })), 4, 32, false);
-  const r1 = S.gh[1][0] + 0.02, r2 = S.gh[2][0] - 0.02, K = 24;
-  const rx = Array.from({ length: K + 1 }, (_, i) => r1 + ((r2 - r1) * i) / K);
-  const roofCap = loftGeo(rx.map((x) => { const y = interp(S.gh, x); return { x, b: y - 0.045, t: y + 0.012, wb: ghW * 0.765, wt: ghW * 0.735 }; }), 4, 28, false);
+  // ---- the cabin: ONE surface (same rounded section, tumblehome towards the roof). Window quads are cut out of the
+  // body-colour shell and given to the glass instead, so roof + A/B/C pillars are just the metal left between windows.
+  const RAD = 72, nC = 4;
+  const sec = gx.map((x, i) => ({ x, b: belt[i] - 0.02, t: Math.max(belt[i] + 0.02, roof[i]), wb: Math.min(ghW, hwAt(x) * 0.9), wt: ghW * 0.74 }));
+  const pos: number[] = [];
+  sec.forEach((S2) => {
+    const yc = (S2.t + S2.b) / 2, hh = (S2.t - S2.b) / 2;
+    for (let j = 0; j <= RAD; j++) {
+      const a = (j / RAD) * TAU, c = Math.cos(a), sn = Math.sin(a);
+      const y = yc + hh * spow(sn, 2 / nC), k = (y - S2.b) / Math.max(1e-6, S2.t - S2.b);
+      pos.push(S2.x, y, (S2.wb + (S2.wt - S2.wb) * k) * spow(c, 2 / nC));
+    }
+  });
+  const g1 = S.gh[1][0], g2 = S.gh[2][0], bp = S.bpillar;
+  // which part of the cabin is glass? (x along the car, a = angle around the section: 0 = right side, π/2 = top, π = left side)
+  const region = (x: number, a: number) => {
+    const aa = ((a % TAU) + TAU) % TAU;
+    const side = (aa > TAU - 0.3 || aa < 0.82) || (aa > Math.PI - 0.82 && aa < Math.PI + 0.3);
+    const top = aa > 1.08 && aa < Math.PI - 1.08;
+    if (side && x > g0 + 0.1 && x < g3 - 0.14 && !(bp != null && Math.abs(x - bp) < 0.05)) {
+      // the side window's upper edge follows the roof slope near the ends, so the pillars stay a constant width
+      return "glass";
+    }
+    if (top && ((x > g2 + 0.05 && x < g3 - 0.07) || (x > g0 + 0.07 && x < g1 - 0.05))) return "glass";
+    return "shell";
+  };
+  const shellIdx: number[] = [], glassIdx: number[] = [];
+  const RR = RAD + 1;
+  for (let i = 0; i < sec.length - 1; i++) for (let j = 0; j < RAD; j++) {
+    const a0 = i * RR + j, b0 = a0 + RR;
+    const xm = (sec[i].x + sec[i + 1].x) / 2, am = ((j + 0.5) / RAD) * TAU;
+    (region(xm, am) === "glass" ? glassIdx : shellIdx).push(a0, b0, a0 + 1, b0, b0 + 1, a0 + 1);
+  }
+  // close both ends of the cabin shell
+  [0, sec.length - 1].forEach((ii, e) => { const S2 = sec[ii]; const c0 = pos.length / 3; pos.push(S2.x, (S2.t + S2.b) / 2, 0); for (let j = 0; j < RAD; j++) { const a0 = ii * RR + j; e ? shellIdx.push(c0, a0 + 1, a0) : shellIdx.push(c0, a0, a0 + 1); } });
+  const all = new THREE.BufferGeometry();
+  all.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); all.setIndex([...shellIdx, ...glassIdx]); all.computeVertexNormals();
+  const mk = (idx: number[]) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", all.getAttribute("position")); g.setAttribute("normal", all.getAttribute("normal")); g.setIndex(idx); return g; };
+  const cabin = mk(shellIdx), glass = mk(glassIdx);
   // fender lips: half-ring around each arch, flush with the body side
   const lip = new THREE.TorusGeometry(R + 0.005, 0.024, 8, 24, Math.PI);
   // dark inner wheel-house liner (upper half-cylinder) so each arch has real depth
@@ -662,7 +697,7 @@ const carGeo = (S: CarSpec) => {
     const k = (y - b) / (t - b);
     return (hw * 0.97 + (hw * 0.92 - hw * 0.97) * k) * Math.pow(cosA, 2 / S.n);
   };
-  return { body, glass, roofCap, lip, liner, hwAt, topAt, botAt, zAt, xF, xR, R };
+  return { body, glass, cabin, lip, liner, hwAt, topAt, botAt, zAt, xF, xR, R };
 };
 // a full car: lofted body, arches wrapping the tyres (tyres inside the body line), glass with interior, framed lamps,
 // grille, bumpers with relief, mirrors, door lines; `hood` / `trunk` 0..1 open them.
@@ -687,11 +722,8 @@ export const Car: React.FC<{ pos?: V3; rotY?: number; color?: string; model?: Ca
     <group position={pos} rotation={[0, rotY, roll]}>
       <mesh geometry={G.body} castShadow receiveShadow><Cel c={col} /></mesh>
       {/* glass: see-through with the interior visible */}
-      <mesh geometry={G.glass}><meshToonMaterial color="#3e6690" gradientMap={celRamp(2)} transparent opacity={0.82} depthWrite={false} /></mesh>
-      <mesh geometry={G.roofCap} castShadow><Cel c={roofCol} /></mesh>
-      {pillar(S.gh[3][0], S.gh[2][0], 0.046)}
-      {pillar(S.gh[0][0], S.gh[1][0], model === "911" || model === "hatch" ? 0.045 : 0.055)}
-      {S.bpillar != null ? [-1, 1].map((sd) => <Band key={"b" + sd} a={[S.bpillar!, belt(S.bpillar!), sd * (Math.min(ghW, G.hwAt(S.bpillar!) * 0.9) + 0.004)]} b={[S.bpillar!, interp(S.gh, S.bpillar!) - 0.01, sd * (ghW * 0.75 + 0.004)]} w={0.08} n={[0, 0.35, sd]} c="#16181e" />) : null}
+      <mesh geometry={G.cabin} castShadow receiveShadow><Cel c={roofCol} side={THREE.DoubleSide} /></mesh>
+      <mesh geometry={G.glass}><meshToonMaterial color="#3e6690" gradientMap={celRamp(2)} transparent opacity={0.7} depthWrite={false} side={THREE.DoubleSide} /></mesh>
       {/* side repeaters on the front wings + roof antenna */}
       {[-1, 1].map((sd) => { const x = S.wb / 2 + S.r + 0.12, y = G.topAt(x) - 0.14; return <mesh key={"rep" + sd} position={[x, y, sd * (G.zAt(x, y) + 0.004)]} rotation={[0, 0, 0]}><boxGeometry args={[0.08, 0.035, 0.012]} /><Glow c="#ffa630" /></mesh>; })}
       <CCyl r={0.008} h={0.4} p={[S.gh[1][0] + 0.1, interp(S.gh, S.gh[1][0] + 0.1) + 0.18, ghW * 0.4]} rot={[0, 0, 0.35]} c="#1e1e24" />
@@ -711,13 +743,13 @@ export const Car: React.FC<{ pos?: V3; rotY?: number; color?: string; model?: Ca
       </group>
       {/* arches: body-colour lips wrapping the top of each tyre (the tyre sits inside the body line) */}
       {[S.wb / 2, -S.wb / 2].flatMap((x) => [-1, 1].map((sd) => (
-        <mesh key={"lip" + x + sd} geometry={G.lip} position={[x, S.r, sd * (G.hwAt(x) * 0.95 + (S.fenderFlare ?? 0))]} castShadow><Cel c={col} /></mesh>
+        null
       )))}
       {[S.wb / 2, -S.wb / 2].flatMap((x) => [-1, 1].map((sd) => (
         <mesh key={"lin" + x + sd} geometry={G.liner} position={[x, S.r, sd * (G.hwAt(x) * 0.95 - 0.2)]}><Cel c="#121318" side={THREE.DoubleSide} /></mesh>
       )))}
       {/* belt-line rubber strip along the bottom of the windows */}
-      {[-1, 1].map((sd) => <mesh key={"belt" + sd} position={[(S.gh[0][0] + S.gh[3][0]) / 2, belt((S.gh[0][0] + S.gh[3][0]) / 2) + 0.012, sd * Math.min(ghW, G.hwAt(0) * 0.9) * 0.995]}><boxGeometry args={[S.gh[3][0] - S.gh[0][0], 0.035, 0.03]} /><Cel c={S.chrome ? "#e8ecf2" : "#16181e"} /></mesh>)}
+      {S.chrome ? [-1, 1].map((sd) => <mesh key={"belt" + sd} position={[(S.gh[0][0] + S.gh[3][0]) / 2, belt((S.gh[0][0] + S.gh[3][0]) / 2) - 0.012, sd * Math.min(ghW, G.hwAt(0) * 0.9) * 1.0]}><boxGeometry args={[S.gh[3][0] - S.gh[0][0] - 0.2, 0.018, 0.012]} /><Cel c="#e8ecf2" /></mesh>) : null}
       {/* door handles */}
       {[-1, 1].flatMap((sd) => [S.gh[3][0] - 0.35, (S.bpillar ?? 0) - 0.35].map((x) => <mesh key={"h" + sd + x} position={[x, belt(x) - 0.12, sd * G.hwAt(x) * 0.985]}><boxGeometry args={[0.16, 0.035, 0.03]} /><Cel c={S.chrome ? "#e8ecf2" : "#2a2c34"} /></mesh>))}
       {/* blank number plates front + rear (no text) */}
