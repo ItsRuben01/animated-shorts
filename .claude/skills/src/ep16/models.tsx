@@ -306,7 +306,7 @@ const SPECS: Record<CarModel, Spec> = {
     gh: [[-1.28, 0.81], [-0.78, 1.31], [0.42, 1.32], [0.98, 0.81]],
     win: [[-1.12, 0.86], [-0.74, 1.25], [0.4, 1.26], [0.86, 0.86]],
     lights: [{ y: 0.6, z: 0.66, r: 0.075, round: true }, { y: 0.6, z: 0.47, r: 0.075, round: true }],
-    tail: [{ y: 0.62, z: 0.6, w: 0.34, h: 0.1 }], grille: { y: 0.55, w: 1.0, h: 0.18 }, roof: "#f2f0ea", chromeLine: 0.66,
+    tail: [{ y: 0.62, z: 0.6, w: 0.34, h: 0.1 }], grille: { y: 0.55, w: 1.0, h: 0.18 }, roof: "#e6e4de", chromeLine: 0.66,
   },
   // Chevrolet Corvair Monza Spyder (1962): 4.57 × 1.70 × 1.30, rear engine, flat nose with a full-width chrome bar
   corvair: {
@@ -342,7 +342,7 @@ export const CarWheel: React.FC<{ r?: number; w?: number; spin?: number; spokes?
     <group rotation={[0, spin, 0]}>
       <mesh castShadow><cylinderGeometry args={[r, r, w, 40]} /><Rubber /></mesh>
       <mesh><torusGeometry args={[r * 0.97, w * 0.45, 12, 40]} /><Rubber /></mesh>
-      <mesh position={[0, w / 2 - 0.01, 0]}><cylinderGeometry args={[r * 0.7, r * 0.7, 0.02, 40, 1, true]} /><Metal c={rim} rough={0.15} /></mesh>
+      <mesh position={[0, w / 2 - 0.005, 0]}><cylinderGeometry args={[r * 0.72, r * 0.72, 0.02, 40]} /><Metal c="#3a3e48" rough={0.4} /></mesh>
       <mesh position={[0, w / 2 + 0.005, 0]}><torusGeometry args={[r * 0.68, 0.018, 8, 40]} /><Metal c={rim} rough={0.12} /></mesh>
       {Array.from({ length: spokes }).map((_, i) => (
         <mesh key={i} position={[Math.cos((i / spokes) * TAU) * r * 0.36, w / 2 + 0.02, Math.sin((i / spokes) * TAU) * r * 0.36]} rotation={[0, -(i / spokes) * TAU, 0]}>
@@ -353,58 +353,132 @@ export const CarWheel: React.FC<{ r?: number; w?: number; spin?: number; spokes?
     </group>
   </group>
 );
+// ---------- lofted bodies: a rounded cross-section (superellipse) swept along the car ----------
+const interp = (pts: P2[], x: number) => {
+  if (x <= pts[0][0]) return pts[0][1];
+  for (let k = 1; k < pts.length; k++) if (x <= pts[k][0]) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k]; return y0 + ((y1 - y0) * (x - x0)) / Math.max(1e-6, x1 - x0); }
+  return pts[pts.length - 1][1];
+};
+const smooth = (a: number[], passes = 3) => { let v = a.slice(); for (let p = 0; p < passes; p++) v = v.map((y, k) => (k === 0 || k === v.length - 1 ? y : 0.25 * v[k - 1] + 0.5 * y + 0.25 * v[k + 1])); return v; };
+const spow = (v: number, e: number) => Math.sign(v) * Math.pow(Math.abs(v), e);
+// stations: x, bottom y, top y, half-width at the bottom, half-width at the top. n = section roundness (2 = ellipse, 6 = boxy)
+const loftGeo = (st: { x: number; b: number; t: number; wb: number; wt: number }[], n: number, radial = 36, flatBottom = true) => {
+  const pos: number[] = [], idx: number[] = [];
+  st.forEach((S) => {
+    const yc = (S.t + S.b) / 2, hh = (S.t - S.b) / 2;
+    for (let j = 0; j <= radial; j++) {
+      const a = (j / radial) * TAU, c = Math.cos(a), sn = Math.sin(a);
+      const e = 2 / (sn < 0 && flatBottom ? n * 1.8 : n);
+      const y = yc + hh * spow(sn, e);
+      const k = (y - S.b) / Math.max(1e-6, S.t - S.b);
+      const w = S.wb + (S.wt - S.wb) * k;
+      pos.push(S.x, y, w * spow(c, 2 / n));
+    }
+  });
+  const R = radial + 1;
+  for (let i = 0; i < st.length - 1; i++) for (let j = 0; j < radial; j++) { const a = i * R + j, b = a + R; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  // end caps (fans)
+  [0, st.length - 1].forEach((ii, e) => {
+    const S = st[ii]; const c0 = pos.length / 3; pos.push(S.x, (S.t + S.b) / 2, 0);
+    for (let j = 0; j < radial; j++) { const a = ii * R + j; e ? idx.push(c0, a, a + 1) : idx.push(c0, a + 1, a); }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+};
+const ROUND: Record<CarModel, number> = { bmw: 5, "911": 3.2, jetfire: 6, corvair: 5, saab: 3.6, hatch: 3.4 };
+const carGeo = (S: Spec, model: CarModel) => {
+  const N = 90, xR = S.top[0][0], xF = S.top[S.top.length - 1][0];
+  const xs = Array.from({ length: N + 1 }, (_, i) => xR + ((xF - xR) * i) / N);
+  const top = smooth(xs.map((x) => interp(S.top, x)), 4);
+  const R = S.r + 0.07;
+  const bot = smooth(xs.map((x) => {
+    let y = S.bottom + 0.06;
+    for (const xw of [S.wb / 2, -S.wb / 2]) if (Math.abs(x - xw) < R) y = Math.max(y, S.r + Math.sqrt(R * R - (x - xw) ** 2) - 0.04);
+    return y;
+  }), 1);
+  const hwAt = (x: number) => { const u = Math.abs((2 * (x - xR)) / (xF - xR) - 1); const k = Math.max(0, (u - 0.8) / 0.2); return (S.W / 2) * Math.sqrt(Math.max(0.05, 1 - 0.6 * k * k)); };
+  const body = loftGeo(xs.map((x, i) => ({ x, b: Math.min(bot[i], top[i] - 0.06), t: top[i], wb: hwAt(x) * 0.97, wt: hwAt(x) * 0.93 })), ROUND[model]);
+  // glasshouse: roof line from the greenhouse points, tumblehome towards the roof
+  const g0 = S.gh[0][0], g3 = S.gh[3][0], M = 50;
+  const gx = Array.from({ length: M + 1 }, (_, i) => g0 + ((g3 - g0) * i) / M);
+  const roof = smooth(gx.map((x) => interp(S.gh, x)), 3);
+  const belt = gx.map((x) => interp(S.top, x) - 0.03);
+  const ghW = S.Wg / 2;
+  const glass = loftGeo(gx.map((x, i) => ({ x, b: belt[i], t: Math.max(belt[i] + 0.02, roof[i]), wb: Math.min(ghW, hwAt(x) * 0.9), wt: ghW * 0.74 })), 4, 32, false);
+  // roof panel: the flat part of the roof in body colour
+  const r1 = S.gh[1][0] - 0.05, r2 = S.gh[2][0] + 0.12, K = 24;
+  const rx = Array.from({ length: K + 1 }, (_, i) => r1 + ((r2 - r1) * i) / K);
+  const roofCap = loftGeo(rx.map((x) => { const y = interp(S.gh, x); return { x, b: y - 0.05, t: y + 0.012, wb: ghW * 0.77, wt: ghW * 0.72 }; }), 4, 28, false);
+  return { body, glass, roofCap, hwAt, xF, xR };
+};
+// light colours are toned down so white paint doesn't burn out under the studio reflections
+const tone = (c: string) => { const col = new THREE.Color(c); const l = col.getHSL({ h: 0, s: 0, l: 0 }).l; return l > 0.78 ? mix(c, "#8e94a0", 0.3) : c; };
+const Tube: React.FC<{ a: V3; b: V3; r?: number; children: React.ReactNode }> = ({ a, b, r = 0.035, children }) => {
+  const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b), mid = va.clone().add(vb).multiplyScalar(0.5), d = vb.clone().sub(va);
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+  return <mesh position={mid.toArray() as V3} quaternion={q} castShadow><cylinderGeometry args={[r, r, d.length(), 10]} />{children}</mesh>;
+};
 export const OldCar: React.FC<{ pos?: V3; rotY?: number; color?: string; spoiler?: boolean; s?: number; jolt?: N; tank?: boolean; model?: CarModel; badge?: string; spin?: number }> = ({
   pos = [0, 0, 0], rotY = 0, color = "#e8e4da", spoiler = false, s = 1, jolt = 0, tank = false, model = "bmw", badge, spin = 0,
 }) => {
   const t = useT();
   const j = num(jolt, t);
   const S = SPECS[model];
-  const body = useMemo(() => extrude(bodyWithArches(S.top, S.bottom + 0.1, [{ x: S.wb / 2, r: S.r + 0.19, y: S.r }, { x: -S.wb / 2, r: S.r + 0.19, y: S.r }]).map(([x, y]) => [x * (1 - 0.1 / S.L * 2) , y] as P2), S.W, 0.14, [], 6), [model]);
-  const gh = useMemo(() => extrude(S.gh, S.Wg, 0.09, [], 5), [model]);
-  const win = useMemo(() => extrude(S.win, S.Wg + 0.03, 0.0), [model]);
-  const xF = S.top[S.top.length - 1][0] + 0.04, xR = S.top[0][0] - 0.04; // body scaled in 0.1 + 0.14 bevel
+  const G = useMemo(() => carGeo(S, model), [model]);
+  const col = tone(color), roofCol = tone(S.roof ?? color);
+  const classic = model !== "hatch";
+  const xF = G.xF, xR = G.xR;
+  const belt = (x: number) => interp(S.top, x) - 0.03;
+  const ghW = S.Wg / 2;
+  const pillar = (x0: number, x1: number, r: number) => [-1, 1].map((sd) => (
+    <Tube key={x0 + ":" + sd} a={[x0, belt(x0), sd * Math.min(ghW, G.hwAt(x0) * 0.9)]} b={[x1, interp(S.gh, x1), sd * ghW * 0.74]} r={r}><Paint c={roofCol} /></Tube>
+  ));
   return (
     <group position={pos} rotation={[0, rotY, -0.05 * j]} scale={s}>
-      <mesh geometry={body} castShadow receiveShadow><Paint c={color} /></mesh>
-      <mesh geometry={gh} castShadow><Paint c={S.roof ?? color} /></mesh>
-      <mesh geometry={win}><GlassM /></mesh>
-      <Pane p1={S.gh[2]} p2={S.gh[3]} w={S.Wg - 0.12}><GlassM /></Pane>
-      <Pane p1={S.gh[0]} p2={S.gh[1]} w={S.Wg - 0.14}><GlassM /></Pane>
-      {S.bpillar != null ? <mesh position={[S.bpillar, (S.win[0][1] + S.win[2][1]) / 2, 0]}><boxGeometry args={[0.07, S.win[2][1] - S.win[0][1], S.Wg + 0.04]} /><Paint c={S.roof ?? color} /></mesh> : null}
-      {S.chromeLine ? <mesh position={[0, S.chromeLine, 0]}><boxGeometry args={[S.L * 0.9, 0.025, S.W + 0.012]} /><Chrome /></mesh> : null}
-      {/* bumpers */}
-      {[xF + 0.04, xR - 0.04].map((x) => <mesh key={x} position={[x, 0.4, 0]}><boxGeometry args={[0.08, 0.1, S.W * 0.98]} /><Chrome /></mesh>)}
-      {/* lamps (both sides) */}
-      {S.lights.flatMap((l, i) => [-1, 1].map((sd) => (
-        <mesh key={i + ":" + sd} position={S.frog ? [xF - 0.45, l.y, sd * l.z] : [xF + 0.01, l.y, sd * l.z]} rotation={[0, Math.PI / 2, 0]}>
-          {l.round ? <circleGeometry args={[l.r ?? 0.08, 24]} /> : <planeGeometry args={[l.w ?? 0.3, l.h ?? 0.12]} />}
-          <meshBasicMaterial color="#fff4d6" toneMapped={false} />
-        </mesh>
+      <mesh geometry={G.body} castShadow receiveShadow><Paint c={col} /></mesh>
+      <mesh geometry={G.glass} castShadow><GlassM /></mesh>
+      <mesh geometry={G.roofCap} castShadow><Paint c={roofCol} /></mesh>
+      {pillar(S.gh[3][0], S.gh[2][0], 0.035)}
+      {pillar(S.gh[0][0], S.gh[1][0], classic ? 0.05 : 0.07)}
+      {S.bpillar != null ? [-1, 1].map((sd) => <Tube key={"b" + sd} a={[S.bpillar!, belt(S.bpillar!), sd * Math.min(ghW, G.hwAt(S.bpillar!) * 0.9)]} b={[S.bpillar!, interp(S.gh, S.bpillar!), sd * ghW * 0.75]} r={0.03}><meshStandardMaterial color="#15171d" /></Tube>) : null}
+      {/* door shut lines + side mirrors */}
+      {[-1, 1].flatMap((sd) => [S.gh[3][0] - 0.05, S.bpillar ?? (S.gh[0][0] + S.gh[3][0]) / 2].map((x) => (
+        <mesh key={"d" + sd + x} position={[x, (belt(x) + S.bottom + 0.2) / 2, sd * G.hwAt(x) * 0.975]}><boxGeometry args={[0.012, belt(x) - S.bottom - 0.25, 0.01]} /><meshStandardMaterial color="#202228" /></mesh>
       )))}
-      {S.frog ? [-1, 1].map((sd) => <mesh key={"f" + sd} position={[xF - 0.5, 0.76, sd * 0.6]} rotation={[0, 0, -0.5]}><cylinderGeometry args={[0.13, 0.15, 0.16, 20]} /><Paint c={color} /></mesh>) : null}
+      {[-1, 1].map((sd) => <mesh key={"m" + sd} position={[S.gh[3][0] - 0.08, belt(S.gh[3][0]) + 0.08, sd * (G.hwAt(S.gh[3][0]) * 0.97 + 0.06)]} scale={[0.1, 0.07, 0.06]}><sphereGeometry args={[1, 14, 10]} /><Paint c={col} /></mesh>)}
+      {S.chromeLine ? [-1, 1].map((sd) => <mesh key={"c" + sd} position={[0, S.chromeLine!, sd * (S.W / 2) * 0.975]}><boxGeometry args={[S.L * 0.78, 0.022, 0.012]} /><Chrome /></mesh>) : null}
+      {/* bumpers: chrome bars on the classics, body-colour lip on the modern car */}
+      {[xF + 0.02, xR - 0.02].map((x) => <mesh key={x} position={[x, 0.42, 0]}><boxGeometry args={[0.07, 0.1, S.W * 0.9]} />{classic ? <Chrome /> : <meshPhysicalMaterial color="#1a1c22" roughness={0.5} />}</mesh>)}
+      {/* lamps: chrome bezel + glowing lens (round classics) or LED strip (modern) */}
+      {S.lights.flatMap((l, i) => [-1, 1].map((sd) => (
+        <group key={i + ":" + sd} position={S.frog ? [xF - 0.45, l.y + 0.06, sd * l.z] : [xF + 0.012, l.y, sd * l.z]} rotation={[0, Math.PI / 2, 0]}>
+          {l.round ? <>
+            <mesh><torusGeometry args={[l.r ?? 0.08, 0.016, 8, 24]} /><Chrome /></mesh>
+            <mesh><circleGeometry args={[(l.r ?? 0.08) * 0.92, 24]} /><meshBasicMaterial color="#fff4d6" toneMapped={false} /></mesh>
+          </> : <mesh><planeGeometry args={[l.w ?? 0.3, l.h ?? 0.12]} /><meshBasicMaterial color={classic ? "#fff4d6" : "#e8f4ff"} toneMapped={false} /></mesh>}
+        </group>
+      )))}
       {S.tail.flatMap((l, i) => (l.z === 0 ? [0] : [-1, 1]).map((sd) => (
-        <mesh key={"t" + i + sd} position={[xR - 0.01, l.y, sd * l.z]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[l.w, l.h]} /><meshStandardMaterial color="#d0302a" emissive="#ff2a1a" emissiveIntensity={0.6} /></mesh>
+        <mesh key={"t" + i + sd} position={[xR - 0.012, l.y, sd * l.z]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[l.w, l.h]} /><meshStandardMaterial color="#d0302a" emissive="#ff2a1a" emissiveIntensity={0.8} /></mesh>
       )))}
       {S.grille ? (S.grille.kidney
-        ? [-1, 1].map((sd) => <mesh key={"k" + sd} position={[xF + 0.012, S.grille!.y, sd * 0.09]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[0.14, S.grille!.h]} /><meshStandardMaterial color="#1a1c24" /></mesh>)
-        : <mesh position={[xF + 0.012, S.grille.y, 0]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[S.grille.w, S.grille.h]} /><meshStandardMaterial color="#1a1c24" /></mesh>) : null}
-      {/* wheels */}
+        ? [-1, 1].map((sd) => <mesh key={"k" + sd} position={[xF + 0.014, S.grille!.y, sd * 0.09]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[0.14, S.grille!.h]} /><meshStandardMaterial color="#111318" /></mesh>)
+        : <mesh position={[xF + 0.014, S.grille.y, 0]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[S.grille.w, S.grille.h]} /><meshStandardMaterial color="#111318" /></mesh>) : null}
+      {/* wheels sit in the arch cut-outs */}
       {[S.wb / 2, -S.wb / 2].flatMap((x) => [-1, 1].map((sd) => (
-        <group key={x + ":" + sd} position={[x, S.r, sd * (S.W / 2 - 0.1)]} rotation={[0, sd < 0 ? Math.PI : 0, 0]}><CarWheel r={S.r} spin={t * spin} /></group>
+        <group key={x + ":" + sd} position={[x, S.r, sd * (G.hwAt(x) * 0.95 - 0.1)]} rotation={[0, sd < 0 ? Math.PI : 0, 0]}><CarWheel r={S.r} spin={t * spin} /></group>
       )))}
-      {/* the 2002 Turbo front spoiler with the mirrored word */}
+      {/* the 2002 Turbo front spoiler with the mirrored word + side stripes */}
       {spoiler ? (
-        <group position={[xF + 0.08, 0.27, 0]} rotation={[0, Math.PI / 2, 0]}>
-          <Box size={[S.W * 0.95, 0.18, 0.14]} color="#1e1e24" rough={0.5} />
+        <group position={[xF + 0.06, 0.27, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <Box size={[S.W * 0.92, 0.18, 0.14]} color="#1e1e24" rough={0.5} />
           <Plaque text="turbo" pos={[0, 0, 0.08]} w={1.1} h={0.16} bg="#1e1e24" fg="#f2c14e" mirror />
-          {[0, 1, 2].map((i) => <mesh key={i} position={[0, 0.13 + i * 0.0, 0.08]} />)}
         </group>
       ) : null}
-      {/* stripes along the side (generic, no brand colours) */}
-      {spoiler ? [0, 1, 2].map((i) => <mesh key={"s" + i} position={[0, 0.66 - i * 0.045, 0]}><boxGeometry args={[S.L * 0.8, 0.03, S.W + 0.014]} /><meshStandardMaterial color={["#f2c14e", "#e0702a", "#c0392b"][i]} /></mesh>) : null}
-      {/* Jetfire: the "Turbo-Rocket Fluid" tank under the bonnet, shown through a cut-out glow */}
+      {spoiler ? [0, 1, 2].flatMap((i) => [-1, 1].map((sd) => <mesh key={"s" + i + sd} position={[0.1, 0.62 - i * 0.045, sd * (S.W / 2) * 0.985]}><boxGeometry args={[S.L * 0.72, 0.03, 0.01]} /><meshStandardMaterial color={["#f2c14e", "#e0702a", "#c0392b"][i]} /></mesh>)) : null}
       {tank ? <group position={[1.3, 0.95, 0.45]}><Cyl r={0.16} h={0.36} color="#7fc8ff" rough={0.15} /><mesh scale={0.22} layers={LAYER_FX}><sphereGeometry args={[1, 12, 10]} /><meshBasicMaterial color="#7fc8ff" transparent opacity={0.35} toneMapped={false} /></mesh></group> : null}
-      {badge ? <Plaque text={badge} pos={[xR - 0.06, 0.82, 0]} rotY={-Math.PI / 2} w={1.0} h={0.34} bg="#d8dce4" fg="#1e1e24" /> : null}
+      {badge ? <Plaque text={badge} pos={[xR - 0.05, 0.82, 0]} rotY={-Math.PI / 2} w={1.0} h={0.34} bg="#d8dce4" fg="#1e1e24" /> : null}
     </group>
   );
 };
@@ -414,12 +488,19 @@ export const Hatch: React.FC<{ pos?: V3; rotY?: number; color?: string; badge?: 
 export const F1Car: React.FC<{ pos?: V3; rotY?: number; color?: string; smoke?: N; s?: number }> = ({ pos = [0, 0, 0], rotY = 0, color = "#f2c230", smoke = 0, s = 1 }) => {
   const t = useT();
   const k = clamp(num(smoke, t));
-  const mono = useMemo(() => extrude([[-1.7, 0.18], [-1.75, 0.62], [-0.55, 0.78], [-0.45, 1.12], [-0.2, 1.14], [0.05, 0.72], [0.55, 0.62], [2.25, 0.3], [2.3, 0.16]], 0.72, 0.06), []);
-  const pod = useMemo(() => extrude([[-1.35, 0.16], [-1.4, 0.5], [-0.2, 0.62], [0.45, 0.55], [0.55, 0.16]], 0.5, 0.06), []);
+  const mono = useMemo(() => {
+    const xs = Array.from({ length: 61 }, (_, i) => -1.75 + (4.05 * i) / 60);
+    const top = smooth(xs.map((x) => interp([[-1.75, 0.6], [-0.6, 0.76], [-0.45, 1.08], [-0.15, 1.1], [0.05, 0.74], [0.6, 0.62], [2.3, 0.3]], x)), 3);
+    return loftGeo(xs.map((x, i) => ({ x, b: 0.16, t: top[i], wb: x > 0.6 ? 0.36 - 0.24 * ((x - 0.6) / 1.7) : 0.38, wt: x > 0.6 ? 0.26 - 0.18 * ((x - 0.6) / 1.7) : x > -0.5 && x < 0.1 ? 0.16 : 0.3 })), 3.2);
+  }, []);
+  const pod = useMemo(() => {
+    const xs = Array.from({ length: 31 }, (_, i) => -1.4 + (1.95 * i) / 30);
+    return loftGeo(xs.map((x) => { const u = (x + 1.4) / 1.95; return { x, b: 0.16, t: 0.5 + 0.1 * Math.sin(u * Math.PI) - (u > 0.85 ? (u - 0.85) * 1.6 : 0), wb: 0.27, wt: 0.24 }; }), 4);
+  }, []);
   return (
     <group position={pos} rotation={[0, rotY, 0]} scale={s}>
       <mesh geometry={mono} castShadow><Paint c={color} /></mesh>
-      {[-1, 1].map((sd) => <mesh key={sd} geometry={pod} position={[0, 0, sd * 0.6]} castShadow><Paint c={color} /></mesh>)}
+      {[-1, 1].map((sd) => <mesh key={sd} geometry={pod} position={[0, 0, sd * 0.66]} castShadow><Paint c={color} /></mesh>)}
       <mesh position={[0.2, 0.95, 0]} scale={[0.95, 0.9, 0.9]}><sphereGeometry args={[0.16, 20, 14]} /><meshPhysicalMaterial color="#f4f4f2" roughness={0.2} clearcoat={1} /></mesh>
       <Pane p1={[0.05, 0.72]} p2={[0.3, 0.86]} w={0.5}><meshPhysicalMaterial color="#9fd0f0" roughness={0.05} transparent opacity={0.6} /></Pane>
       {/* front wing + end plates */}

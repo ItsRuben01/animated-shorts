@@ -147,7 +147,7 @@ export const SHOTS: Record<number, React.FC<P>> = {
   6: ({ dur }) => <><Hero dur={dur} c={push([0, 3.6, 11], [0, 2.6, 0], 0.1)} heat={0.6} guy={{ armR: "show" }} /><Cards appear={S(dur) * 0.2} /></>,
   7: ({ dur }) => <><Paper dur={dur} /><Cards active={0} /></>,
   8: ({ dur }) => <><SkyScene dur={dur} turbo={1} /><Cards active={1} /></>,
-  9: ({ dur }) => <><Garage dur={dur}><OldCar model="jetfire" pos={[0, 0, 0]} rotY={0.3} color="#e8e4da" /><Guy spec={driver} pos={[-3.4, 0, 1.6]} pose={{ face: "skeptical", armL: "hips", armR: "hips" }} /></Garage><Cards active={2} /></>,
+  9: ({ dur }) => <><Garage dur={dur}><OldCar model="jetfire" pos={[0, 0, 0]} rotY={0.3} color="#6e2228" /><Guy spec={driver} pos={[-3.4, 0, 1.6]} pose={{ face: "skeptical", armL: "hips", armR: "hips" }} /></Garage><Cards active={2} /></>,
   10: ({ dur }) => <Hero dur={dur} c={push([0, 4.2, 13], [0, 2.4, 0], 0.18)} heat={0.7} guy={{ armR: "wave", face: "happy" }}>
     <Plaque text="#1" pos={[4.2, 3.6, -1]} w={1.4} h={1.0} pop={(t) => ramp(t, 0.3, 0.8)} />
   </Hero>,
@@ -287,27 +287,27 @@ export const SHOTS: Record<number, React.FC<P>> = {
     <Plaque text="Ni · Cr" pos={[-3.6, 4.2, -0.5]} w={1.6} h={0.6} pop={(t) => ramp(t, 0.4, 0.8)} />
   </Hero>,
   63: ({ dur }) => <><Hero dur={dur} c={push([0, 3.4, 10], [0, 2.6, 0], 0.14)} heat={0.6} guy={{ face: "proud", armR: "up" }} /><Cards flips={[-1, S(dur) * 0.5]} active={1} /></>,
-  64: ({ dur }) => <Garage dur={dur} c={push([4, 1.6, 7], [0, 1.0, 0], 0.14)}><OldCar model="jetfire" pos={[0, 0, 0]} rotY={0.4} color="#e8e4da" jolt={(t) => (t > S(dur) * 0.6 ? Math.sin(t * 30) * 0.4 : 0)} /></Garage>,
+  64: ({ dur }) => <Garage dur={dur} c={push([4, 1.6, 7], [0, 1.0, 0], 0.14)}><OldCar model="jetfire" pos={[0, 0, 0]} rotY={0.4} color="#6e2228" jolt={(t) => (t > S(dur) * 0.6 ? Math.sin(t * 30) * 0.4 : 0)} /></Garage>,
 
   // ===== 4 — 1962–1989 =====
-  65: ({ dur }) => <Garage dur={dur}><OldCar model="jetfire" pos={[-2.8, 0, 0]} rotY={0.35} color="#c9d8e8" /><OldCar model="corvair" pos={[2.8, 0, -1]} rotY={0.25} color="#d0a03a" /><Plaque text="1962" pos={[0, 4.2, -2]} w={1.8} h={0.8} pop={(t) => ramp(t, 0.2, 0.6)} /></Garage>,
+  65: ({ dur }) => <Garage dur={dur}><OldCar model="jetfire" pos={[-2.8, 0, 0]} rotY={0.35} color="#6e2228" /><OldCar model="corvair" pos={[2.8, 0, -1]} rotY={0.25} color="#d0a03a" /><Plaque text="1962" pos={[0, 4.2, -2]} w={1.8} h={0.8} pop={(t) => ramp(t, 0.2, 0.6)} /></Garage>,
   66: ({ dur }) => <Paper dur={dur} c={push([0, 2.6, 7.6], [0, 2.0, 0], 0.1)}><Plaque text="1879 – 1959" pos={[3.6, 4.0, -0.6]} w={2.6} h={0.7} bg="#2a2a30" fg="#e8e4da" pop={(t) => ramp(t, 0.3, 0.8)} /></Paper>,
-  67: ({ dur }) => <Garage dur={dur} c={push([3.2, 2.6, 4.6], [1.2, 1.2, 0.4], 0.12, 38)}><OldCar model="jetfire" pos={[0, 0, 0]} rotY={0.2} color="#c9d8e8" tank /><Stream color={AIR} speed={0.6} n={14} path={(u) => [1.4 - u * 1.2, 1.2 - u * 0.3, 0.55]} /></Garage>,
-  68: ({ dur }) => <Garage dur={dur} c={orbit([3, 2.2, 6], [0.8, 1.2, 0], -1.4)}><OldCar model="jetfire" pos={[0, 0, 0]} rotY={0.2} color="#c9d8e8" tank /><Guy spec={driver} pos={[-2.8, 0, 1.4]} pose={{ face: "lol", armR: "point", look: 0.6 }} /></Garage>,
-  69: ({ dur }) => <Garage dur={dur}><OldCar model="jetfire" pos={[0, 0, 0]} rotY={0.3} color="#c9d8e8" /><Guy pos={[-2.8, 0, 1.6]} pose={{ face: "skeptical", armL: "cross", armR: "cross" }} /><Guy spec={driver} pos={[2.8, 0, 1.6]} pose={{ face: "poker", armL: "hips", armR: "hips" }} /></Garage>,
+  67: ({ dur }) => <Garage dur={dur} c={push([3.2, 2.6, 4.6], [1.2, 1.2, 0.4], 0.12, 38)}><OldCar model="jetfire" pos={[0, 0, 0]} rotY={0.2} color="#6e2228" tank /><Stream color={AIR} speed={0.6} n={14} path={(u) => [1.4 - u * 1.2, 1.2 - u * 0.3, 0.55]} /></Garage>,
+  68: ({ dur }) => <Garage dur={dur} c={orbit([3, 2.2, 6], [0.8, 1.2, 0], -1.4)}><OldCar model="jetfire" pos={[0, 0, 0]} rotY={0.2} color="#6e2228" tank /><Guy spec={driver} pos={[-2.8, 0, 1.4]} pose={{ face: "lol", armR: "point", look: 0.6 }} /></Garage>,
+  69: ({ dur }) => <Garage dur={dur}><OldCar model="jetfire" pos={[0, 0, 0]} rotY={0.3} color="#6e2228" /><Guy pos={[-2.8, 0, 1.6]} pose={{ face: "skeptical", armL: "cross", armR: "cross" }} /><Guy spec={driver} pos={[2.8, 0, 1.6]} pose={{ face: "poker", armL: "hips", armR: "hips" }} /></Garage>,
   70: ({ dur }) => <Hero dur={dur} c={orbit([-3, 3.4, 10], [0, 2.4, 0], 2)} heat={0.4} spin={8} guy={{ face: "poker" }} />,
-  71: ({ dur }) => <Garage dur={dur} c={orbit([4.2, 1.8, 6.2], [0, 1.0, 0], -1.4)}><OldCar pos={[0, 0, 0]} rotY={0.5} color="#f2f0ea" spoiler /><Plaque text="1973" pos={[-3, 3.6, -1.6]} w={1.8} h={0.8} pop={(t) => ramp(t, 0.2, 0.6)} /></Garage>,
+  71: ({ dur }) => <Garage dur={dur} c={orbit([4.2, 1.8, 6.2], [0, 1.0, 0], -1.4)}><OldCar pos={[0, 0, 0]} rotY={0.5} color="#b8bec8" spoiler /><Plaque text="1973" pos={[-3, 3.6, -1.6]} w={1.8} h={0.8} pop={(t) => ramp(t, 0.2, 0.6)} /></Garage>,
   72: ({ dur, lang }) => <>
     <Garage dur={dur} c={push([2, 2.4, 7], [0, 1.4, 0], 0.12)}>
       <Box size={[0.8, 2.2, 0.6]} pos={[-2.6, 1.1, 0]} color="#c0392b" rough={0.4} ink />
       <Box size={[0.6, 0.5, 0.05]} pos={[-2.6, 1.6, 0.32]} color="#f4efe2" bevel={false} />
-      <OldCar pos={[1.4, 0, 0]} rotY={0.5} color="#f2f0ea" spoiler />
+      <OldCar pos={[1.4, 0, 0]} rotY={0.5} color="#b8bec8" spoiler />
     </Garage>
     <Num dur={dur} lang={lang} from={100} to={400} suffix=" %" a={0.3} b={0.75} accent="#ff6a5a" label={lang === "es" ? "petróleo" : "oil price"} />
   </>,
-  73: ({ dur }) => <Garage dur={dur} c={push([3.4, 0.42, 0.25], [2.3, 0.28, 0], 0.12, 34)}><OldCar pos={[0, 0, 0]} rotY={0} color="#f2f0ea" spoiler /></Garage>,
+  73: ({ dur }) => <Garage dur={dur} c={push([3.4, 0.42, 0.25], [2.3, 0.28, 0], 0.12, 34)}><OldCar pos={[0, 0, 0]} rotY={0} color="#b8bec8" spoiler /></Garage>,
   74: ({ dur, lang }) => <>
-    <Garage dur={dur} c={push([3.2, 1.4, 4.4], [1.4, 0.6, 0], 0.1, 38)}><OldCar pos={[0, 0, 0]} rotY={0.6} color="#f2f0ea" spoiler /><Guy spec={driver} pos={[-2.6, 0, 1.2]} pose={{ face: "laugh" }} /></Garage>
+    <Garage dur={dur} c={push([3.2, 1.4, 4.4], [1.4, 0.6, 0], 0.1, 38)}><OldCar pos={[0, 0, 0]} rotY={0.6} color="#b8bec8" spoiler /><Guy spec={driver} pos={[-2.6, 0, 1.2]} pose={{ face: "laugh" }} /></Garage>
     <Num dur={dur} lang={lang} from={0} to={1672} a={0.4} b={0.85} label={lang === "es" ? "unidades" : "built"} />
   </>,
   75: ({ dur }) => <Hero dur={dur} c={push([0, 3.0, 7.0], [0, 2.6, 0], 0.18)} heat={0.2} spin={4} flow={0.1}><Plaque text="?" pos={[0, 5.0, -0.6]} w={0.8} h={0.8} pop={(t) => ramp(t, 0.3, 0.7)} /></Hero>,
@@ -425,7 +425,7 @@ export const SHOTS: Record<number, React.FC<P>> = {
   120: ({ dur }) => <Road dur={dur} c={push([0, 2.0, 7], [0, 1.2, -2.4], 0.12)}><Guy pos={[3.2, 0, 0.4]} pose={{ face: "smirk", armR: "point", look: -0.6 }} /></Road>,
   // ===== Short-only lines (9:16 cut-downs): hooks with the action at frame 0 + the Short CTA =====
   122: ({ dur }) => <MountainScene dur={dur} turbo smoke={1} people={false} c={push([1.2, 2.4, 6.2], [0.4, 2.0, 0], 0.16, 40)} />,
-  123: ({ dur }) => <Garage dur={dur} c={push([3.3, 0.42, 0.2], [2.3, 0.28, 0], 0.14, 36)}><OldCar pos={[0, 0, 0]} rotY={0} color="#f2f0ea" spoiler /></Garage>,
+  123: ({ dur }) => <Garage dur={dur} c={push([3.3, 0.42, 0.2], [2.3, 0.28, 0], 0.14, 36)}><OldCar pos={[0, 0, 0]} rotY={0} color="#b8bec8" spoiler /></Garage>,
   124: ({ dur }) => <Road dur={dur} badge="TSI" c={push([-4.4, 1.0, -1.6], [-1.97, 0.82, -2.1], 0.18, 38)} />,
   125: ({ dur, lang }) => <CtaShot dur={dur} lang={lang} short />,
   121: ({ dur }) => <Road dur={dur} c={push([7, 3.0, 12], [0, 1.0, -2.4], 0.12)}>
