@@ -376,11 +376,11 @@ const loftGeo = (st: { x: number; b: number; t: number; wb: number; wt: number }
     }
   });
   const R = radial + 1;
-  for (let i = 0; i < st.length - 1; i++) for (let j = 0; j < radial; j++) { const a = i * R + j, b = a + R; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  for (let i = 0; i < st.length - 1; i++) for (let j = 0; j < radial; j++) { const a = i * R + j, b = a + R; idx.push(a, b, a + 1, b, b + 1, a + 1); }
   // end caps (fans)
   [0, st.length - 1].forEach((ii, e) => {
     const S = st[ii]; const c0 = pos.length / 3; pos.push(S.x, (S.t + S.b) / 2, 0);
-    for (let j = 0; j < radial; j++) { const a = ii * R + j; e ? idx.push(c0, a, a + 1) : idx.push(c0, a + 1, a); }
+    for (let j = 0; j < radial; j++) { const a = ii * R + j; e ? idx.push(c0, a + 1, a) : idx.push(c0, a, a + 1); }
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();

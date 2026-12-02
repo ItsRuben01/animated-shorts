@@ -40,6 +40,13 @@ export const KitTest: React.FC<{ view?: number }> = ({ view = 1 }) => {
       <Car model="911" color="#e0a62a" pos={[0, 0, 1.5]} rotY={0.2} />
     </Stage>
   );
+  if (view === 6) return (
+    <Stage look={dayLook} dur={60} cam={cam([4.6, 1.7, 6.2], [0.2, 0.75, 0.6], 38)}>
+      <TownEnv />
+      <Car model="911" color="#e0a62a" pos={[-1.6, 0, 1.2]} rotY={0.55} />
+      <Car model="bmw" color="#c3c8d0" pos={[2.4, 0, -1.4]} rotY={-0.35} />
+    </Stage>
+  );
   if (view === 5) return (
     <Stage look={{ ...dayLook, fog: "#fdf0dc", fogNear: 60, fogFar: 320 }} dur={60} cam={cam([10, 4, 20], [0, 2, 0])}>
       <SeaEnv />

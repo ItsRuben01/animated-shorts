@@ -223,15 +223,15 @@ export const TownEnv: React.FC<{ track?: boolean; roadZ?: number; seed?: number 
 const strataGeo = (len: number, depth: number, h: number, seed: number) => {
   const s = new THREE.Shape();
   s.moveTo(-len / 2, 0);
-  const n = 24;
-  for (let i = 0; i <= n; i++) s.lineTo(-len / 2 + (len * i) / n, h * (0.75 + 0.25 * hash(seed + i)));
+  const n = 40;
+  for (let i = 0; i <= n; i++) s.lineTo(-len / 2 + (len * i) / n, h * (0.55 + 0.45 * hash(seed + i)) + Math.sin(i * 0.7 + seed) * h * 0.25);
   s.lineTo(len / 2, 0); s.closePath();
   const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false });
   g.translate(0, 0, -depth / 2);
   return g;
 };
-export const CanyonEnv: React.FC<{ snow?: boolean; river?: boolean; bridge?: boolean; wallZ?: number }> = ({ snow = false, river = true, bridge = true, wallZ = -18 }) => {
-  const layers = useMemo(() => Array.from({ length: 7 }).map((_, i) => strataGeo(160, 6 - i * 0.5, 2.2, i * 31)), []);
+export const CanyonEnv: React.FC<{ snow?: boolean; river?: boolean; bridge?: boolean; wallZ?: number }> = ({ snow = false, river = true, bridge = true, wallZ = -26 }) => {
+  const layers = useMemo(() => Array.from({ length: 6 }).map((_, i) => strataGeo(170, 7 - i * 0.7, 1.7, i * 31)), []);
   const t = useSec();
   const cols = ["#c8643c", "#d98c4e", "#e3b878", "#c26a40", "#d9a05b", "#b85a38", "#e0b070"];
   return (
@@ -242,7 +242,10 @@ export const CanyonEnv: React.FC<{ snow?: boolean; river?: boolean; bridge?: boo
       <CBox s={[160, 1, 12]} p={[0, -0.5, 0]} c="#c28a5a" />
       <Road w={6.5} sidewalk={false} z={1.5} />
       {/* the cliff wall behind: stacked strata, each set back a little */}
-      {layers.map((g, i) => <mesh key={i} geometry={g} position={[0, i * 2.0, wallZ - i * 0.6]} castShadow receiveShadow><Cel c={snow && i >= 5 ? "#eef3f8" : cols[i]} flat /></mesh>)}
+      {layers.map((g, i) => <mesh key={i} geometry={g} position={[(i % 2) * 3, i * 1.45, wallZ - i * 1.1]} castShadow receiveShadow><Cel c={snow && i >= 4 ? "#eef3f8" : cols[i]} /></mesh>)}
+      {/* boulders + shrubs on the ledge */}
+      {Array.from({ length: 16 }).map((_, i) => <mesh key={"bo" + i} position={[-70 + i * 9 + hash(i) * 4, 0.25, -4.5 - hash(i + 3) * 3]} scale={[0.6 + hash(i) * 0.9, 0.4 + hash(i + 1) * 0.6, 0.6 + hash(i + 2) * 0.6]} castShadow receiveShadow><dodecahedronGeometry args={[1, 0]} /><Cel c={["#b5734a", "#c98a5a", "#a8673e"][i % 3]} /></mesh>)}
+      {Array.from({ length: 20 }).map((_, i) => <mesh key={"sh" + i} position={[-75 + i * 7.5 + hash(i + 8) * 3, 0.35, -3.2 - hash(i + 5) * 4]} scale={0.35 + hash(i) * 0.3} castShadow><icosahedronGeometry args={[1, 0]} /><Cel c={snow ? "#5f8a5a" : "#7a9a4a"} /></mesh>)}
       {/* far mesas */}
       {Array.from({ length: 6 }).map((_, i) => (
         <group key={"m" + i} position={[-70 + i * 28, 0, -70 - hash(i) * 30]}>
@@ -384,8 +387,8 @@ export const loftGeo = (st: { x: number; b: number; t: number; wb: number; wt: n
     }
   });
   const R = radial + 1;
-  for (let i = 0; i < st.length - 1; i++) for (let j = 0; j < radial; j++) { const a = i * R + j, b = a + R; idx.push(a, a + 1, b, b, a + 1, b + 1); }
-  [0, st.length - 1].forEach((ii, e) => { const S = st[ii]; const c0 = pos.length / 3; pos.push(S.x, (S.t + S.b) / 2, 0); for (let j = 0; j < radial; j++) { const a = ii * R + j; e ? idx.push(c0, a, a + 1) : idx.push(c0, a + 1, a); } });
+  for (let i = 0; i < st.length - 1; i++) for (let j = 0; j < radial; j++) { const a = i * R + j, b = a + R; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  [0, st.length - 1].forEach((ii, e) => { const S = st[ii]; const c0 = pos.length / 3; pos.push(S.x, (S.t + S.b) / 2, 0); for (let j = 0; j < radial; j++) { const a = ii * R + j; e ? idx.push(c0, a + 1, a) : idx.push(c0, a, a + 1); } });
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   return g;
@@ -424,6 +427,8 @@ export const CAR_SPECS: Record<CarModel, CarSpec> = {
     gh: [[-2.05, 0.98], [-1.85, 1.43], [-0.1, 1.47], [0.96, 0.94]], bpillar: -0.55,
     lamps: [{ y: 0.74, z: 0.58, w: 0.42, h: 0.12 }], tail: [{ y: 0.98, z: 0.56, w: 0.36, h: 0.12 }], grille: { y: 0.5, w: 0.9, h: 0.2 } },
 };
+// the side profiles above are closed outlines (rear-bottom → roof line → front-bottom); the loft only needs the top line
+Object.values(CAR_SPECS).forEach((sp) => { sp.top = sp.top.slice(1, -1); });
 // thick tyre with a rounded rubber profile + rim (spokes or hubcap)
 export const CarWheel: React.FC<{ r?: number; w?: number; spin?: number; spokes?: number; rim?: string; hubcap?: boolean }> = ({ r = 0.31, w = 0.2, spin = 0, spokes = 6, rim = "#d8dce4", hubcap = false }) => {
   const tyre = useMemo(() => {
@@ -471,7 +476,7 @@ const carGeo = (S: CarSpec) => {
   const rx = Array.from({ length: K + 1 }, (_, i) => r1 + ((r2 - r1) * i) / K);
   const roofCap = loftGeo(rx.map((x) => { const y = interp(S.gh, x); return { x, b: y - 0.05, t: y + 0.015, wb: ghW * 0.77, wt: ghW * 0.72 }; }), 4, 28, false);
   // fender lips: half-ring around each arch, flush with the body side
-  const lip = new THREE.TorusGeometry(R + 0.01, 0.035, 8, 24, Math.PI);
+  const lip = new THREE.TorusGeometry(R + 0.005, 0.024, 8, 24, Math.PI);
   return { body, glass, roofCap, lip, hwAt, xF, xR, R };
 };
 // a full car: lofted body, arches wrapping the tyres (tyres inside the body line), glass with interior, framed lamps,
@@ -495,7 +500,7 @@ export const Car: React.FC<{ pos?: V3; rotY?: number; color?: string; model?: Ca
     <group position={pos} rotation={[0, rotY, roll]}>
       <mesh geometry={G.body} castShadow receiveShadow><Cel c={col} /></mesh>
       {/* glass: see-through with the interior visible */}
-      <mesh geometry={G.glass}><meshToonMaterial color="#5f8fbf" gradientMap={celRamp(2)} transparent opacity={0.68} depthWrite={false} /></mesh>
+      <mesh geometry={G.glass}><meshToonMaterial color="#3e6690" gradientMap={celRamp(2)} transparent opacity={0.82} depthWrite={false} /></mesh>
       <mesh geometry={G.roofCap} castShadow><Cel c={roofCol} /></mesh>
       {pillar(S.gh[3][0], S.gh[2][0], 0.04)}
       {pillar(S.gh[0][0], S.gh[1][0], 0.06)}
@@ -518,6 +523,15 @@ export const Car: React.FC<{ pos?: V3; rotY?: number; color?: string; model?: Ca
       {[S.wb / 2, -S.wb / 2].flatMap((x) => [-1, 1].map((sd) => (
         <mesh key={"lip" + x + sd} geometry={G.lip} position={[x, S.r, sd * (G.hwAt(x) * 0.95 + (S.fenderFlare ?? 0))]} castShadow><Cel c={col} /></mesh>
       )))}
+      {/* belt-line rubber strip along the bottom of the windows */}
+      {[-1, 1].map((sd) => <mesh key={"belt" + sd} position={[(S.gh[0][0] + S.gh[3][0]) / 2, belt((S.gh[0][0] + S.gh[3][0]) / 2) + 0.012, sd * Math.min(ghW, G.hwAt(0) * 0.9) * 0.995]}><boxGeometry args={[S.gh[3][0] - S.gh[0][0], 0.035, 0.03]} /><Cel c={S.chrome ? "#e8ecf2" : "#16181e"} /></mesh>)}
+      {/* door handles */}
+      {[-1, 1].flatMap((sd) => [S.gh[3][0] - 0.35, (S.bpillar ?? 0) - 0.35].map((x) => <mesh key={"h" + sd + x} position={[x, belt(x) - 0.12, sd * G.hwAt(x) * 0.985]}><boxGeometry args={[0.16, 0.035, 0.03]} /><Cel c={S.chrome ? "#e8ecf2" : "#2a2c34"} /></mesh>))}
+      {/* blank number plates front + rear (no text) */}
+      {[[xF + 0.04, 1], [xR - 0.04, -1]].map(([x, d]) => <group key={"pl" + d} position={[x as number, 0.42, 0]} rotation={[0, (d as number) > 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
+        <mesh position={[0, 0, 0.065]}><planeGeometry args={[0.52, 0.12]} /><Cel c="#1a1c22" /></mesh>
+        <mesh position={[0, 0, 0.07]}><planeGeometry args={[0.48, 0.09]} /><Cel c="#f2f2ee" /></mesh>
+      </group>)}
       {/* door lines + mirrors on stalks */}
       {[-1, 1].flatMap((sd) => [S.gh[3][0] - 0.05, S.bpillar ?? (S.gh[0][0] + S.gh[3][0]) / 2].map((x) => (
         <mesh key={"d" + sd + x} position={[x, (belt(x) + S.bottom + 0.22) / 2, sd * G.hwAt(x) * 0.975]}><boxGeometry args={[0.014, belt(x) - S.bottom - 0.25, 0.012]} /><Cel c="#202228" /></mesh>
@@ -528,8 +542,8 @@ export const Car: React.FC<{ pos?: V3; rotY?: number; color?: string; model?: Ca
       </group>)}
       {/* bumpers with relief */}
       {[xF, xR].map((x, i) => <group key={"bp" + i} position={[x + (i ? -0.02 : 0.02), 0.42, 0]}>
-        <mesh scale={[0.12, 0.12, S.W * 0.47]}><sphereGeometry args={[1, 16, 10]} /><Cel c={trim} /></mesh>
-        {S.chrome ? [-1, 1].map((sd) => <CBox key={sd} s={[0.1, 0.18, 0.08]} p={[i ? -0.02 : 0.02, 0.04, sd * S.W * 0.32]} c={trim} />) : null}
+        <mesh scale={[0.08, 0.075, G.hwAt(i ? xR + 0.2 : xF - 0.2) * 0.98]}><sphereGeometry args={[1, 16, 10]} /><Cel c={S.chrome ? trim : mixc(col, "#000000", 0.25)} /></mesh>
+        {S.chrome ? [-1, 1].map((sd) => <CBox key={sd} s={[0.1, 0.18, 0.08]} p={[i ? -0.02 : 0.02, 0.04, sd * G.hwAt(i ? xR + 0.2 : xF - 0.2) * 0.6]} c={trim} />) : null}
       </group>)}
       {/* lamps: framed round lamps (classics) or LED units, inner reflector + lens */}
       {S.lamps.flatMap((l, i) => [-1, 1].map((sd) => (
@@ -644,7 +658,10 @@ const latheX = (prof: P2[], seg = 40) => { const g = new THREE.LatheGeometry(pro
 const Propeller: React.FC<{ r: number; n?: number; spin: number; hub?: string }> = ({ r, n = 3, spin, hub = "#d8dce4" }) => (
   <group rotation={[spin, 0, 0]}>
     <mesh rotation={[0, 0, -Math.PI / 2]} castShadow><coneGeometry args={[r * 0.16, r * 0.4, 18]} /><Cel c={hub} /></mesh>
-    {Array.from({ length: n }).map((_, i) => <group key={i} rotation={[(i / n) * TAU, 0, 0]}><mesh position={[0, r * 0.5, 0]} rotation={[0.35, 0, 0]} castShadow><boxGeometry args={[0.05, r * 0.95, r * 0.16]} /><Cel c="#2a2a30" /></mesh></group>)}
+    {Array.from({ length: n }).map((_, i) => <group key={i} rotation={[(i / n) * TAU, 0, 0]}>
+      <mesh position={[0, r * 0.46, 0]} rotation={[0.35, 0, 0]} scale={[0.035, r * 0.88, r * 0.11]} castShadow><cylinderGeometry args={[0.6, 1, 1, 8]} /><Cel c="#4a4e58" /></mesh>
+      <mesh position={[0, r * 0.93, 0]} rotation={[0.35, 0, 0]} scale={[0.036, r * 0.08, r * 0.07]}><boxGeometry args={[1, 1, 1]} /><Cel c="#f2c230" /></mesh>
+    </group>)}
     {/* motion disc (FX) */}
     <mesh rotation={[0, Math.PI / 2, 0]} layers={LAYER_FX}><circleGeometry args={[r, 32]} /><meshBasicMaterial color="#ffffff" transparent opacity={0.12} depthWrite={false} /></mesh>
   </group>
