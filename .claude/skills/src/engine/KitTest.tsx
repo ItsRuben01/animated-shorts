@@ -9,7 +9,7 @@ import { MEME_CAST } from "./CastSheet";
 import { Aircraft, Car, CanyonEnv, F1, SeaEnv, Ship, SkyEnv, TownEnv, WorkshopEnv } from "./kit2";
 
 export const dayLook: Look = {
-  fog: "#fde7c8", fogNear: 60, fogFar: 300,
+  fog: "#f3ead9", fogNear: 110, fogFar: 380,
   sun: { pos: [-14, 22, 12], color: "#fff4e0", intensity: 2.4, shadow: 26 },
   hemi: { sky: "#cfe6ff", ground: "#c9b58e", intensity: 1.25 },
   ambient: 0.35, exposure: 1.05, aperture: 0.18, vignette: 0.18, saturation: 1.25,
@@ -28,7 +28,7 @@ export const KitTest: React.FC<{ view?: number }> = ({ view = 1 }) => {
     </Stage>
   );
   if (view === 3) return (
-    <Stage look={{ ...dayLook, fog: "#e9f2fb", fogNear: 80, fogFar: 340 }} dur={60} cam={cam([9, 2.5, 15], [0, 0, 0])}>
+    <Stage look={{ ...dayLook, fog: "#d8ecfb", fogNear: 120, fogFar: 380 }} dur={60} cam={cam([9, 2.5, 15], [0, 0, 0])}>
       <SkyEnv />
       <Aircraft kind="bomber" pos={[0, 0, 0]} rot={[0.05, -0.3, 0.04]} color="#b9c0c8" />
       <Aircraft kind="fighter" pos={[-7, 3, 6]} rot={[0, -0.3, -0.1]} color="#7d8a62" accent="#c0392b" />
