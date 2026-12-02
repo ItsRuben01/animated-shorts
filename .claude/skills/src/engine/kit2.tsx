@@ -1,0 +1,774 @@
+// kit v2 — cel-shaded comic world (opt-in: use it with a Look that has `worldInk: 1`).
+// Flat toon materials (3-tone ramp), a real sky dome, stylised clouds, full environments (road/town, canyon/bridge,
+// workshop interior, sea, open sky) and detailed vehicles (cars, F1, aircraft, ship). Characters are untouched.
+// Everything is code; no downloaded models/textures. Units ≈ metres; cars ≈ 4.2–4.6 m.
+import React, { useMemo } from "react";
+import * as THREE from "three";
+import { useCurrentFrame, useVideoConfig } from "remotion";
+import type { V3 } from "./Stage";
+import { LAYER_FX } from "./Stage";
+
+const TAU = Math.PI * 2;
+const clamp = (x: number) => Math.max(0, Math.min(1, x));
+const hash = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const mixc = (a: string, b: string, k: number) => "#" + new THREE.Color(a).lerp(new THREE.Color(b), clamp(k)).getHexString();
+export const useSec = () => { const f = useCurrentFrame(); const { fps } = useVideoConfig(); return f / fps; };
+type N = number | ((t: number) => number);
+const val = (v: N, t: number) => (typeof v === "function" ? v(t) : v);
+
+// ======================================================================================
+// CEL MATERIALS
+// ======================================================================================
+const rampCache: Record<string, THREE.DataTexture> = {};
+export const celRamp = (steps = 3) => {
+  const k = String(steps);
+  if (!rampCache[k]) {
+    const vals = steps === 1 ? [214, 255] : steps === 2 ? [120, 255] : steps === 4 ? [70, 140, 205, 255] : [96, 176, 255];
+    const data = new Uint8Array(vals.length * 4);
+    vals.forEach((v, i) => data.set([v, v, v, 255], i * 4));
+    const t = new THREE.DataTexture(data, vals.length, 1, THREE.RGBAFormat);
+    t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true;
+    rampCache[k] = t;
+  }
+  return rampCache[k];
+};
+export const Cel: React.FC<{ c: string; steps?: number; emissive?: string; ei?: number; opacity?: number; side?: THREE.Side; flat?: boolean }> = ({ c, steps = 3, emissive, ei = 0, opacity, side }) => (
+  <meshToonMaterial color={c} gradientMap={celRamp(steps)} emissive={emissive ?? "#000000"} emissiveIntensity={emissive ? ei : 0}
+    transparent={opacity != null && opacity < 1} opacity={opacity ?? 1} side={side} />
+);
+export const Glow: React.FC<{ c: string; opacity?: number }> = ({ c, opacity = 1 }) => <meshBasicMaterial color={c} toneMapped={false} transparent={opacity < 1} opacity={opacity} />;
+// a cel box / cylinder (cast + receive shadows)
+export const CBox: React.FC<{ s: V3; p?: V3; r?: V3; c: string; e?: string; ei?: number; fx?: boolean }> = ({ s, p = [0, 0, 0], r = [0, 0, 0], c, e, ei, fx }) => (
+  <mesh position={p} rotation={r} castShadow receiveShadow layers={fx ? LAYER_FX : 0}><boxGeometry args={s} /><Cel c={c} emissive={e} ei={ei} /></mesh>
+);
+export const CCyl: React.FC<{ r: number; r2?: number; h: number; p?: V3; rot?: V3; c: string; seg?: number; e?: string; ei?: number }> = ({ r, r2, h, p = [0, 0, 0], rot = [0, 0, 0], c, seg = 24, e, ei }) => (
+  <mesh position={p} rotation={rot} castShadow receiveShadow><cylinderGeometry args={[r2 ?? r, r, h, seg]} /><Cel c={c} emissive={e} ei={ei} /></mesh>
+);
+// soft dark blob under wheels / feet (not inked)
+export const Blob: React.FC<{ p: V3; w?: number; d?: number; o?: number }> = ({ p, w = 1, d = 1, o = 0.35 }) => (
+  <mesh position={[p[0], p[1] + 0.012, p[2]]} rotation={[-Math.PI / 2, 0, 0]} scale={[w, d, 1]} layers={LAYER_FX} renderOrder={1}>
+    <circleGeometry args={[0.5, 24]} /><meshBasicMaterial color="#1a1a2a" transparent opacity={o} depthWrite={false} />
+  </mesh>
+);
+
+// ======================================================================================
+// SKY, CLOUDS, HILLS, TREES
+// ======================================================================================
+export const SkyDome: React.FC<{ top?: string; horizon?: string; bottom?: string; r?: number }> = ({ top = "#2f7fe0", horizon = "#f6efe0", bottom = "#d7e6ee", r = 360 }) => {
+  const mat = useMemo(() => new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { top: { value: new THREE.Color(top) }, horizon: { value: new THREE.Color(horizon) }, bottom: { value: new THREE.Color(bottom) } },
+    vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader: `uniform vec3 top; uniform vec3 horizon; uniform vec3 bottom; varying vec3 vP;
+      void main(){ float y = vP.y; vec3 c = y > 0.0 ? mix(horizon, top, pow(clamp(y * 1.6, 0.0, 1.0), 0.75)) : mix(horizon, bottom, clamp(-y * 4.0, 0.0, 1.0)); gl_FragColor = vec4(c, 1.0); }`,
+  }), [top, horizon, bottom]);
+  return <mesh layers={LAYER_FX} material={mat} renderOrder={-10}><sphereGeometry args={[r, 32, 16]} /></mesh>;
+};
+// stylised volumetric cloud: a cluster of soft cel puffs (FX layer: no ink)
+export const Cloud: React.FC<{ p: V3; s?: number; seed?: number; tint?: string }> = ({ p, s = 1, seed = 1, tint = "#ffffff" }) => (
+  <group position={p} scale={s}>
+    {Array.from({ length: 7 }).map((_, i) => {
+      const a = hash(seed * 13 + i), b = hash(seed * 7 + i * 3);
+      return (
+        <mesh key={i} position={[(i - 3) * 1.1 + (a - 0.5), (1 - Math.abs(i - 3) / 3) * 0.9 + b * 0.3, (b - 0.5) * 1.2]} scale={1.1 + (1 - Math.abs(i - 3) / 3) * 0.8 + a * 0.3} layers={LAYER_FX}>
+          <sphereGeometry args={[1, 18, 14]} /><Cel c={tint} steps={1} />
+        </mesh>
+      );
+    })}
+  </group>
+);
+export const CloudField: React.FC<{ n?: number; y?: number; spread?: number; depth?: [number, number]; drift?: number; s?: number; seed?: number }> = ({ n = 10, y = 14, spread = 90, depth = [-40, -120], drift = 0.6, s = 2.2, seed = 3 }) => {
+  const t = useSec();
+  return <>{Array.from({ length: n }).map((_, i) => {
+    const x = ((hash(seed + i) - 0.5) * spread + t * drift + spread / 2) % spread - spread / 2;
+    return <Cloud key={i} p={[x, y + hash(seed + i * 2) * 8, depth[0] + (depth[1] - depth[0]) * hash(seed + i * 5)]} s={s * (0.7 + hash(i + seed) * 0.6)} seed={i + seed} />;
+  })}</>;
+};
+// rolling hills on the horizon (big flattened domes, cooler and lighter with distance)
+export const Hills: React.FC<{ z?: number; n?: number; colors?: string[]; y?: number }> = ({ z = -90, n = 9, colors = ["#7fae5c", "#8fb87a", "#9fc2a0"], y = 0 }) => (
+  <>{Array.from({ length: n }).map((_, i) => {
+    const w = 30 + hash(i) * 30, h = 8 + hash(i + 4) * 10;
+    return <mesh key={i} position={[(i - n / 2) * 26 + hash(i + 9) * 10, y - 2, z - hash(i + 2) * 40]} scale={[w, h, 18]} receiveShadow><sphereGeometry args={[1, 24, 12, 0, TAU, 0, Math.PI / 2]} /><Cel c={colors[i % colors.length]} /></mesh>;
+  })}</>
+);
+export const Tree: React.FC<{ p: V3; s?: number; kind?: "round" | "pine"; seed?: number }> = ({ p, s = 1, kind = "round", seed = 1 }) => {
+  const g = ["#4f8f3a", "#5fa046", "#3f7c34"][seed % 3];
+  return (
+    <group position={p} scale={s}>
+      <CCyl r={0.16} r2={0.12} h={1.6} p={[0, 0.8, 0]} c="#7a5236" />
+      {kind === "pine"
+        ? [0, 1, 2].map((i) => <mesh key={i} position={[0, 1.6 + i * 0.75, 0]} castShadow receiveShadow><coneGeometry args={[1.3 - i * 0.35, 1.5, 9]} /><Cel c={g} /></mesh>)
+        : [[0, 2.3, 0, 1.25], [-0.6, 1.9, 0.2, 0.85], [0.6, 2.0, -0.1, 0.9], [0.1, 3.0, 0.1, 0.8]].map(([x, y, z, r], i) => (
+          <mesh key={i} position={[x, y, z]} castShadow receiveShadow><icosahedronGeometry args={[r, 1]} /><Cel c={g} flat /></mesh>))}
+      <Blob p={[0, 0, 0]} w={2.2} d={2.2} o={0.25} />
+    </group>
+  );
+};
+
+// ======================================================================================
+// TOWN PIECES
+// ======================================================================================
+const gableGeo = (w: number, d: number, h: number, over = 0.3) => {
+  const s = new THREE.Shape();
+  s.moveTo(-w / 2 - over, 0); s.lineTo(0, h); s.lineTo(w / 2 + over, 0); s.lineTo(w / 2 + over, -0.12); s.lineTo(0, h - 0.16); s.lineTo(-w / 2 - over, -0.12); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: d + over * 2, bevelEnabled: false });
+  g.translate(0, 0, -(d + over * 2) / 2);
+  return g;
+};
+const gableFill = (w: number, d: number, h: number) => {
+  const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(0, h - 0.1); s.lineTo(w / 2, 0); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2); return g;
+};
+export const House2: React.FC<{ p: V3; rotY?: number; w?: number; d?: number; h?: number; floors?: number; wall?: string; roof?: string; shutter?: string; seed?: number }> = ({
+  p, rotY = 0, w = 7, d = 6, h = 3, floors = 2, wall = "#f1e2c6", roof = "#b9543a", shutter = "#3f7a5a", seed = 1,
+}) => {
+  const H = h * floors, rh = w * 0.42;
+  const roofG = useMemo(() => gableGeo(w, d, rh), [w, d, rh]);
+  const fillG = useMemo(() => gableFill(w, d, rh), [w, d, rh]);
+  const cols = Math.max(2, Math.round(w / 2.2));
+  return (
+    <group position={p} rotation={[0, rotY, 0]}>
+      <CBox s={[w, H, d]} p={[0, H / 2, 0]} c={wall} />
+      <CBox s={[w + 0.08, 0.5, d + 0.08]} p={[0, 0.25, 0]} c={mixc(wall, "#5a4a3a", 0.45)} />
+      <mesh geometry={fillG} position={[0, H, 0]} castShadow receiveShadow><Cel c={wall} /></mesh>
+      <mesh geometry={roofG} position={[0, H, 0]} castShadow receiveShadow><Cel c={roof} /></mesh>
+      <CBox s={[0.6, 1.6, 0.6]} p={[w * 0.25, H + rh * 0.7, -d * 0.15]} c={mixc(wall, "#7a5a4a", 0.4)} />
+      {Array.from({ length: floors }).flatMap((_, f) => Array.from({ length: cols }).map((__, c) => {
+        const x = -w / 2 + (w / cols) * (c + 0.5), y = f * h + h * 0.55;
+        const door = f === 0 && c === Math.floor(cols / 2) && seed % 2 === 0;
+        return door ? (
+          <group key={f + ":" + c} position={[x, 0, d / 2 + 0.02]}>
+            <CBox s={[1.2, 2.2, 0.08]} p={[0, 1.1, 0]} c="#6b3f2a" />
+            <CBox s={[1.4, 0.12, 0.2]} p={[0, 2.3, 0.05]} c="#f4efe2" />
+          </group>
+        ) : (
+          <group key={f + ":" + c} position={[x, y, d / 2 + 0.02]}>
+            <CBox s={[1.0, 1.2, 0.06]} c="#2f4b6e" />
+            <CBox s={[1.16, 0.12, 0.14]} p={[0, -0.62, 0.04]} c="#f4efe2" />
+            <CBox s={[0.06, 1.2, 0.08]} p={[0, 0, 0.02]} c="#f4efe2" />
+            {[-0.78, 0.78].map((sx) => <CBox key={sx} s={[0.5, 1.26, 0.06]} p={[sx, 0, 0.03]} c={shutter} />)}
+          </group>
+        );
+      }))}
+    </group>
+  );
+};
+export const StoneWall: React.FC<{ p: V3; len?: number; rotY?: number; h?: number }> = ({ p, len = 10, rotY = 0, h = 0.8 }) => (
+  <group position={p} rotation={[0, rotY, 0]}>
+    {Array.from({ length: Math.round(len / 0.55) }).flatMap((_, i) => [0, 1].map((r) => (
+      <CBox key={i + ":" + r} s={[0.5, h / 2 - 0.03, 0.45]} p={[-len / 2 + i * 0.55 + (r ? 0.27 : 0), h / 4 + (r * h) / 2, 0]} c={["#a59a8c", "#b8ad9c", "#968b7e"][(i + r) % 3]} />
+    )))}
+    <CBox s={[len + 0.1, 0.1, 0.55]} p={[0, h + 0.03, 0]} c="#c9bfae" />
+  </group>
+);
+export const LampPost: React.FC<{ p: V3 }> = ({ p }) => (
+  <group position={p}>
+    <CCyl r={0.07} h={4.2} p={[0, 2.1, 0]} c="#3a4250" />
+    <CBox s={[0.9, 0.08, 0.08]} p={[0.4, 4.15, 0]} c="#3a4250" />
+    <CBox s={[0.36, 0.18, 0.28]} p={[0.8, 4.05, 0]} c="#3a4250" />
+  </group>
+);
+// a road along X: asphalt, light shoulders, solid edge lines, dashed centre line, kerbs + sidewalks
+export const Road: React.FC<{ len?: number; w?: number; centre?: "dash" | "solid" | "none"; sidewalk?: boolean; z?: number }> = ({ len = 120, w = 7.5, centre = "dash", sidewalk = true, z = 0 }) => (
+  <group position={[0, 0, z]}>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]} receiveShadow><planeGeometry args={[len, w]} /><Cel c="#7d8088" /></mesh>
+    {[-1, 1].map((sd) => <mesh key={sd} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, sd * (w / 2 - 0.35)]} layers={LAYER_FX}><planeGeometry args={[len, 0.14]} /><meshBasicMaterial color="#f6f6f2" /></mesh>)}
+    {centre === "dash" ? Array.from({ length: Math.round(len / 6) }).map((_, i) => <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[-len / 2 + i * 6 + 1.5, 0.015, 0]} layers={LAYER_FX}><planeGeometry args={[3, 0.14]} /><meshBasicMaterial color="#f6f6f2" /></mesh>) : null}
+    {centre === "solid" ? <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]} layers={LAYER_FX}><planeGeometry args={[len, 0.14]} /><meshBasicMaterial color="#f2c230" /></mesh> : null}
+    {sidewalk ? [-1, 1].map((sd) => (
+      <group key={"s" + sd}>
+        <CBox s={[len, 0.18, 0.25]} p={[0, 0.09, sd * (w / 2 + 0.12)]} c="#c9c6bf" />
+        <CBox s={[len, 0.16, 2.6]} p={[0, 0.08, sd * (w / 2 + 1.55)]} c="#d8d2c6" />
+      </group>
+    )) : [-1, 1].map((sd) => <mesh key={"h" + sd} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, sd * (w / 2 + 1.0)]}><planeGeometry args={[len, 2]} /><Cel c="#a89a80" /></mesh>)}
+  </group>
+);
+export const Grass: React.FC<{ size?: number; c?: string; y?: number }> = ({ size = 400, c = "#7cb35a", y = 0 }) => (
+  <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y, 0]} receiveShadow><planeGeometry args={[size, size]} /><Cel c={c} /></mesh>
+);
+
+// ======================================================================================
+// ENVIRONMENTS
+// ======================================================================================
+// 1) road through a small town (or a race track with track:true)
+export const TownEnv: React.FC<{ track?: boolean; roadZ?: number; seed?: number }> = ({ track = false, roadZ = 0, seed = 2 }) => (
+  <group>
+    <SkyDome />
+    <CloudField n={9} y={18} />
+    <Grass />
+    <Hills />
+    <Road z={roadZ} centre={track ? "none" : "dash"} sidewalk={!track} w={track ? 11 : 7.5} />
+    {track ? <>
+      {/* red/white kerbs, tyre walls, pit wall + grandstand */}
+      {Array.from({ length: 40 }).map((_, i) => [-1, 1].map((sd) => <CBox key={i + ":" + sd} s={[1.5, 0.08, 0.6]} p={[-60 + i * 3 + (sd > 0 ? 1.5 : 0), 0.04, roadZ + sd * 5.9]} c={i % 2 ? "#d0322a" : "#f4f4f2"} />))}
+      {Array.from({ length: 30 }).map((_, i) => <CCyl key={"t" + i} r={0.35} h={0.9} p={[-45 + i * 3, 0.45, roadZ - 7.4]} c={["#2a2a30", "#3a3a44"][i % 2]} />)}
+      <CBox s={[90, 1.1, 0.4]} p={[0, 0.55, roadZ + 7.4]} c="#e6e8ec" />
+      <group position={[0, 0, roadZ - 16]}>
+        {[0, 1, 2, 3, 4].map((r) => <CBox key={r} s={[60, 0.7, 1.4]} p={[0, 0.35 + r * 0.7, -r * 1.4]} c={r % 2 ? "#d8dde4" : "#c9cfd8"} />)}
+        {Array.from({ length: 40 }).map((_, i) => <CBox key={"p" + i} s={[0.45, 0.6, 0.4]} p={[-28 + i * 1.4, 1.3 + (i % 5) * 0.7, -(i % 5) * 1.4]} c={["#d0322a", "#3f6fae", "#f2c230", "#4f8a3c", "#e6e6e6"][i % 5]} />)}
+        <CBox s={[62, 0.3, 9]} p={[0, 5.2, -3]} c="#3a4250" />
+      </group>
+    </> : <>
+      {Array.from({ length: 9 }).map((_, i) => (
+        <House2 key={i} p={[-48 + i * 12 + hash(i + seed) * 2, 0, roadZ - 11 - hash(i) * 2]} w={6 + hash(i + 1) * 3} d={6} floors={1 + (i % 2)} seed={i + seed}
+          wall={["#f1e2c6", "#e9d3b0", "#f3ead9", "#e8c9a6"][i % 4]} roof={["#b9543a", "#a8483a", "#c06a48"][i % 3]} shutter={["#3f7a5a", "#3f6fae", "#7a4a3a"][i % 3]} />
+      ))}
+      {Array.from({ length: 6 }).map((_, i) => <StoneWall key={"w" + i} p={[-40 + i * 16, 0.16, roadZ - 5.3]} len={9} h={0.7} />)}
+      {Array.from({ length: 10 }).map((_, i) => <Tree key={"tr" + i} p={[-50 + i * 11 + hash(i + 5) * 4, 0, roadZ - 8.5 - hash(i + 2) * 2]} s={0.9 + hash(i) * 0.5} kind={i % 3 === 0 ? "pine" : "round"} seed={i} />)}
+      {Array.from({ length: 7 }).map((_, i) => <LampPost key={"l" + i} p={[-36 + i * 12, 0.16, roadZ - 4.6]} />)}
+    </>}
+  </group>
+);
+// 2) canyon / mountain: stratified cliffs (terracotta / ochre), a river far below, a riveted steel truss bridge
+const strataGeo = (len: number, depth: number, h: number, seed: number) => {
+  const s = new THREE.Shape();
+  s.moveTo(-len / 2, 0);
+  const n = 24;
+  for (let i = 0; i <= n; i++) s.lineTo(-len / 2 + (len * i) / n, h * (0.75 + 0.25 * hash(seed + i)));
+  s.lineTo(len / 2, 0); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false });
+  g.translate(0, 0, -depth / 2);
+  return g;
+};
+export const CanyonEnv: React.FC<{ snow?: boolean; river?: boolean; bridge?: boolean; wallZ?: number }> = ({ snow = false, river = true, bridge = true, wallZ = -18 }) => {
+  const layers = useMemo(() => Array.from({ length: 7 }).map((_, i) => strataGeo(160, 6 - i * 0.5, 2.2, i * 31)), []);
+  const t = useSec();
+  const cols = ["#c8643c", "#d98c4e", "#e3b878", "#c26a40", "#d9a05b", "#b85a38", "#e0b070"];
+  return (
+    <group>
+      <SkyDome top="#4a8fe0" horizon="#ffe0b8" />
+      <CloudField n={7} y={30} />
+      {/* ledge with the road */}
+      <CBox s={[160, 1, 12]} p={[0, -0.5, 0]} c="#c28a5a" />
+      <Road w={6.5} sidewalk={false} z={1.5} />
+      {/* the cliff wall behind: stacked strata, each set back a little */}
+      {layers.map((g, i) => <mesh key={i} geometry={g} position={[0, i * 2.0, wallZ - i * 0.6]} castShadow receiveShadow><Cel c={snow && i >= 5 ? "#eef3f8" : cols[i]} flat /></mesh>)}
+      {/* far mesas */}
+      {Array.from({ length: 6 }).map((_, i) => (
+        <group key={"m" + i} position={[-70 + i * 28, 0, -70 - hash(i) * 30]}>
+          <CBox s={[18 + hash(i) * 10, 18 + hash(i + 3) * 12, 14]} p={[0, 9, 0]} c={["#d99a62", "#cc7d4e", "#e2b27a"][i % 3]} />
+          {snow ? <CBox s={[18 + hash(i) * 10 + 0.2, 2, 14.2]} p={[0, 18 + hash(i + 3) * 12 - 1, 0]} c="#f2f5fa" /> : null}
+        </group>
+      ))}
+      {/* the drop in front + river far below with foam */}
+      <CBox s={[160, 30, 1]} p={[0, -15.5, 6.2]} c="#a8603c" />
+      {river ? <>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -30, 30]} receiveShadow><planeGeometry args={[200, 48]} /><Cel c="#3f8fc4" /></mesh>
+        {Array.from({ length: 30 }).map((_, i) => <mesh key={"f" + i} rotation={[-Math.PI / 2, 0, 0]} position={[((hash(i) * 200 + t * 3) % 200) - 100, -29.9, 10 + hash(i + 7) * 40]} layers={LAYER_FX}><planeGeometry args={[2 + hash(i) * 3, 0.18]} /><meshBasicMaterial color="#f2f8ff" /></mesh>)}
+      </> : null}
+      {bridge ? <TrussBridge p={[-24, 0, 18]} len={26} /> : null}
+      {Array.from({ length: 12 }).map((_, i) => <Tree key={"b" + i} p={[-60 + i * 11, 0, -4 - hash(i) * 2]} s={0.5 + hash(i) * 0.3} kind={snow ? "pine" : "round"} seed={i} />)}
+    </group>
+  );
+};
+export const TrussBridge: React.FC<{ p: V3; len?: number; rotY?: number }> = ({ p, len = 24, rotY = Math.PI / 2 }) => {
+  const n = Math.round(len / 3);
+  return (
+    <group position={p} rotation={[0, rotY, 0]}>
+      <CBox s={[len, 0.4, 4]} p={[0, 0, 0]} c="#7d8088" />
+      {[-1, 1].map((sd) => (
+        <group key={sd} position={[0, 0, sd * 2]}>
+          <CBox s={[len, 0.25, 0.25]} p={[0, 3, 0]} c="#c0392b" />
+          <CBox s={[len, 0.25, 0.25]} p={[0, 0.3, 0]} c="#c0392b" />
+          {Array.from({ length: n + 1 }).map((_, i) => <CBox key={i} s={[0.2, 2.8, 0.2]} p={[-len / 2 + i * (len / n), 1.65, 0]} c="#c0392b" />)}
+          {Array.from({ length: n }).map((_, i) => <CBox key={"d" + i} s={[Math.hypot(len / n, 2.7), 0.18, 0.18]} p={[-len / 2 + (i + 0.5) * (len / n), 1.65, 0]} r={[0, 0, (i % 2 ? 1 : -1) * Math.atan2(2.7, len / n)]} c="#a83228" />)}
+          {Array.from({ length: n * 3 }).map((_, i) => <mesh key={"r" + i} position={[-len / 2 + (i / 3) * (len / n), 3.14, 0.14]}><sphereGeometry args={[0.05, 6, 4]} /><Cel c="#6a1a14" /></mesh>)}
+        </group>
+      ))}
+      {[-len / 2, len / 2].map((x) => <CBox key={x} s={[1.2, 30, 3]} p={[x, -15, 0]} c="#9a8a78" />)}
+    </group>
+  );
+};
+// 3) workshop interior: skirting, door, stairs + mezzanine, shelves with tins, pegboard with tools, benches, daylight
+export const WorkshopEnv: React.FC<{ back?: number }> = ({ back = -9 }) => (
+  <group>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[60, 40]} /><Cel c="#b9bcc2" /></mesh>
+    {[-4, 4].map((x) => <mesh key={x} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.005, 0]} layers={LAYER_FX}><planeGeometry args={[0.15, 30]} /><meshBasicMaterial color="#f2c230" /></mesh>)}
+    {/* back wall with skirting, windows + daylight shafts */}
+    <CBox s={[40, 9, 0.4]} p={[0, 4.5, back]} c="#e9e2d3" />
+    <CBox s={[40, 1.0, 0.5]} p={[0, 0.5, back + 0.05]} c="#6b7a8a" />
+    {[-10, -4, 2, 8].map((x) => (
+      <group key={x} position={[x, 5.2, back + 0.22]}>
+        <CBox s={[3.4, 3.0, 0.1]} c="#bfe2ff" e="#cfeaff" ei={0.6} />
+        <CBox s={[3.6, 0.15, 0.2]} p={[0, -1.55, 0.05]} c="#f4efe2" />
+        <CBox s={[0.12, 3.0, 0.14]} c="#f4efe2" />
+        <mesh position={[1.2, -3.0, 2.5]} rotation={[-0.75, 0, 0.15]} layers={LAYER_FX}><planeGeometry args={[3.2, 7]} /><meshBasicMaterial color="#fff6dc" transparent opacity={0.12} depthWrite={false} /></mesh>
+      </group>
+    ))}
+    {/* side wall with skirting + door */}
+    <CBox s={[0.4, 9, 30]} p={[-15, 4.5, back + 15]} c="#ece6d8" />
+    <CBox s={[0.5, 1.0, 30]} p={[-14.95, 0.5, back + 15]} c="#6b7a8a" />
+    <CBox s={[0.12, 3.2, 1.6]} p={[-14.75, 1.6, back + 4]} c="#3f6fae" />
+    {/* pegboard with hanging tools */}
+    <group position={[-7.5, 2.6, back + 0.25]}>
+      <CBox s={[5, 2.4, 0.06]} c="#c9a77a" />
+      {[[-1.8, "#c0392b"], [-1.0, "#3a4250"], [-0.2, "#3a4250"], [0.6, "#f2c230"], [1.4, "#3a4250"]].map(([x, c], i) => (
+        <group key={i} position={[x as number, 0.2, 0.08]}>
+          <CBox s={[0.12, 0.9 + (i % 2) * 0.3, 0.05]} c={c as string} />
+          <CBox s={[0.32, 0.16, 0.06]} p={[0, (0.9 + (i % 2) * 0.3) / 2, 0]} c={c as string} />
+        </group>
+      ))}
+    </group>
+    {/* shelves with tins */}
+    <group position={[9.5, 0, back + 0.8]}>
+      {[0.9, 1.9, 2.9].map((y) => <CBox key={y} s={[4, 0.08, 0.9]} p={[0, y, 0]} c="#8a5a3a" />)}
+      {[-1.95, 1.95].map((x) => <CBox key={x} s={[0.08, 3.2, 0.9]} p={[x, 1.6, 0]} c="#6a4a2e" />)}
+      {Array.from({ length: 15 }).map((_, i) => <CCyl key={i} r={0.18} h={0.4} p={[-1.6 + (i % 5) * 0.8, 1.14 + Math.floor(i / 5), 0]} c={["#d0322a", "#3f6fae", "#f2c230", "#4f8a3c", "#e6e6e6"][i % 5]} />)}
+    </group>
+    {/* stairs to a mezzanine on the right */}
+    <group position={[14, 0, back + 6]}>
+      {Array.from({ length: 10 }).map((_, i) => <CBox key={i} s={[2.2, 0.3, 0.6]} p={[0, 0.15 + i * 0.4, -i * 0.5]} c="#9aa2ae" />)}
+      <CBox s={[2.2, 0.3, 6]} p={[0, 4.2, -7.5]} c="#9aa2ae" />
+      <CBox s={[0.08, 1.0, 5.5]} p={[-1.1, 4.8, -7.5]} c="#c0392b" />
+    </group>
+    {/* work benches */}
+    {[[-8, back + 3.2], [6, back + 3.4]].map(([x, z], i) => (
+      <group key={i} position={[x, 0, z]}>
+        <CBox s={[4, 0.14, 1.4]} p={[0, 1.0, 0]} c="#8a5a3a" />
+        {[-1.8, 1.8].flatMap((lx) => [-0.6, 0.6].map((lz) => <CBox key={lx + ":" + lz} s={[0.12, 1.0, 0.12]} p={[lx, 0.5, lz]} c="#3a4250" />))}
+        <CBox s={[0.5, 0.3, 0.4]} p={[1.2, 1.25, 0]} c="#c0392b" />
+      </group>
+    ))}
+    {/* ceiling beams + hanging lamps */}
+    {[-8, 0, 8].map((x) => <CBox key={x} s={[0.4, 0.5, 30]} p={[x, 8.6, back + 15]} c="#5a6474" />)}
+    {[-6, 6].map((x) => <group key={"lamp" + x} position={[x, 7.2, back + 6]}><CCyl r={0.02} h={1.6} p={[0, 0.8, 0]} c="#2a2a30" /><mesh rotation={[Math.PI, 0, 0]}><coneGeometry args={[0.55, 0.45, 20, 1, true]} /><Cel c="#3f6fae" side={THREE.DoubleSide} /></mesh><mesh position={[0, -0.12, 0]}><sphereGeometry args={[0.16, 12, 8]} /><Glow c="#fff4d6" /></mesh><pointLight position={[0, -0.4, 0]} intensity={14} distance={12} decay={1.6} color="#fff0d8" /></group>)}
+  </group>
+);
+// 4) the sea: bright water with sparkle + foam, a far coast
+export const SeaEnv: React.FC<{ coast?: boolean }> = ({ coast = true }) => {
+  const t = useSec();
+  return (
+    <group>
+      <SkyDome top="#4f95e0" horizon="#fdf0dc" />
+      <CloudField n={9} y={16} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.25, 0]} receiveShadow><planeGeometry args={[600, 600]} /><Cel c="#2f86c4" /></mesh>
+      {Array.from({ length: 60 }).map((_, i) => <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[(hash(i) - 0.5) * 120 + Math.sin(t * 0.5 + i) * 0.6, -0.2, -4 - hash(i + 3) * 80]} layers={LAYER_FX}><planeGeometry args={[1.2 + hash(i + 9) * 2.5, 0.09]} /><meshBasicMaterial color={i % 3 ? "#e8f4ff" : "#9fd0f4"} /></mesh>)}
+      {coast ? <Hills z={-160} n={10} colors={["#8fb87a", "#a7c48e", "#9cb8a8"]} y={-0.25} /> : null}
+    </group>
+  );
+};
+// 5) open sky (for aircraft): sky dome, cloud decks below and above, patchwork fields far below
+export const SkyEnv: React.FC<{ groundY?: number }> = ({ groundY = -80 }) => (
+  <group>
+    <SkyDome top="#3f86da" horizon="#e9f2fb" bottom="#cfe0d0" />
+    <CloudField n={14} y={-12} spread={140} depth={[-10, -90]} drift={2.2} s={3} seed={5} />
+    <CloudField n={6} y={20} spread={140} depth={[-30, -120]} drift={1.2} s={2.6} seed={11} />
+    {Array.from({ length: 40 }).map((_, i) => (
+      <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[(i % 8 - 4) * 40, groundY, -Math.floor(i / 8) * 40 + 40]} layers={LAYER_FX}><planeGeometry args={[39, 39]} /><Cel c={["#8fb85e", "#c9b06a", "#7fa84e", "#b8c07a", "#9fbf6a"][i % 5]} /></mesh>
+    ))}
+  </group>
+);
+
+// ======================================================================================
+// VEHICLES
+// ======================================================================================
+type P2 = [number, number];
+const interp = (pts: P2[], x: number) => {
+  if (x <= pts[0][0]) return pts[0][1];
+  for (let k = 1; k < pts.length; k++) if (x <= pts[k][0]) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k]; return y0 + ((y1 - y0) * (x - x0)) / Math.max(1e-6, x1 - x0); }
+  return pts[pts.length - 1][1];
+};
+const smooth = (a: number[], passes = 3) => { let v = a.slice(); for (let p = 0; p < passes; p++) v = v.map((y, k) => (k === 0 || k === v.length - 1 ? y : 0.25 * v[k - 1] + 0.5 * y + 0.25 * v[k + 1])); return v; };
+const spow = (v: number, e: number) => Math.sign(v) * Math.pow(Math.abs(v), e);
+// loft a rounded section (superellipse, exponent n) along X. Stations: x, bottom, top, half-width at bottom / top.
+export const loftGeo = (st: { x: number; b: number; t: number; wb: number; wt: number }[], n: number, radial = 36, flatBottom = true) => {
+  const pos: number[] = [], idx: number[] = [];
+  st.forEach((S) => {
+    const yc = (S.t + S.b) / 2, hh = (S.t - S.b) / 2;
+    for (let j = 0; j <= radial; j++) {
+      const a = (j / radial) * TAU, c = Math.cos(a), sn = Math.sin(a);
+      const e = 2 / (sn < 0 && flatBottom ? n * 1.8 : n);
+      const y = yc + hh * spow(sn, e);
+      const k = (y - S.b) / Math.max(1e-6, S.t - S.b);
+      pos.push(S.x, y, (S.wb + (S.wt - S.wb) * k) * spow(c, 2 / n));
+    }
+  });
+  const R = radial + 1;
+  for (let i = 0; i < st.length - 1; i++) for (let j = 0; j < radial; j++) { const a = i * R + j, b = a + R; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  [0, st.length - 1].forEach((ii, e) => { const S = st[ii]; const c0 = pos.length / 3; pos.push(S.x, (S.t + S.b) / 2, 0); for (let j = 0; j < radial; j++) { const a = ii * R + j; e ? idx.push(c0, a, a + 1) : idx.push(c0, a + 1, a); } });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+};
+
+export type CarModel = "bmw" | "911" | "jetfire" | "corvair" | "saab" | "hatch";
+type CarSpec = {
+  L: number; W: number; Wg: number; r: number; tw: number; wb: number; bottom: number; n: number;
+  top: P2[]; gh: P2[]; bpillar?: number; roof?: string;
+  lamps: { y: number; z: number; r?: number; w?: number; h?: number }[]; tail: { y: number; z: number; w: number; h: number }[];
+  grille?: { y: number; w: number; h: number; kidney?: boolean }; chrome?: boolean; frog?: boolean; fenderFlare?: number;
+};
+export const CAR_SPECS: Record<CarModel, CarSpec> = {
+  bmw: { L: 4.23, W: 1.59, Wg: 1.36, r: 0.31, tw: 0.19, wb: 2.5, bottom: 0.26, n: 5, chrome: true,
+    top: [[-2.11, 0.32], [-2.13, 0.66], [-2.02, 0.8], [-1.15, 0.84], [-1.02, 0.86], [1.0, 0.86], [1.95, 0.8], [2.1, 0.74], [2.12, 0.32]],
+    gh: [[-1.1, 0.86], [-0.72, 1.4], [0.38, 1.41], [0.98, 0.86]], bpillar: -0.16,
+    lamps: [{ y: 0.6, z: 0.6, r: 0.085 }, { y: 0.6, z: 0.4, r: 0.07 }], tail: [{ y: 0.62, z: 0.55, w: 0.28, h: 0.12 }], grille: { y: 0.6, w: 0.32, h: 0.2, kidney: true } },
+  "911": { L: 4.29, W: 1.78, Wg: 1.3, r: 0.32, tw: 0.24, wb: 2.27, bottom: 0.24, n: 3.2, frog: true, fenderFlare: 0.07,
+    top: [[-2.13, 0.32], [-2.16, 0.68], [-2.05, 0.82], [-1.0, 0.9], [0.8, 0.86], [1.6, 0.76], [2.05, 0.6], [2.15, 0.46], [2.14, 0.3]],
+    gh: [[-1.95, 0.84], [-0.5, 1.3], [0.22, 1.31], [0.86, 0.86]], bpillar: -0.2,
+    lamps: [{ y: 0.8, z: 0.6, r: 0.1 }], tail: [{ y: 0.66, z: 0, w: 1.5, h: 0.1 }] },
+  jetfire: { L: 4.6, W: 1.8, Wg: 1.5, r: 0.33, tw: 0.2, wb: 2.84, bottom: 0.27, n: 6, chrome: true, roof: "#efece4",
+    top: [[-2.3, 0.32], [-2.33, 0.78], [-1.3, 0.81], [1.0, 0.81], [2.25, 0.78], [2.32, 0.7], [2.31, 0.32]],
+    gh: [[-1.28, 0.81], [-0.78, 1.31], [0.42, 1.32], [0.98, 0.81]],
+    lamps: [{ y: 0.6, z: 0.66, r: 0.075 }, { y: 0.6, z: 0.47, r: 0.075 }], tail: [{ y: 0.62, z: 0.6, w: 0.34, h: 0.1 }], grille: { y: 0.55, w: 1.0, h: 0.18 } },
+  corvair: { L: 4.5, W: 1.7, Wg: 1.42, r: 0.32, tw: 0.2, wb: 2.74, bottom: 0.26, n: 5, chrome: true,
+    top: [[-2.25, 0.32], [-2.27, 0.74], [-1.4, 0.8], [1.1, 0.8], [2.2, 0.72], [2.26, 0.62], [2.25, 0.32]],
+    gh: [[-1.4, 0.8], [-0.8, 1.29], [0.35, 1.3], [0.95, 0.8]],
+    lamps: [{ y: 0.58, z: 0.62, r: 0.085 }], tail: [{ y: 0.6, z: 0.55, w: 0.2, h: 0.14 }], grille: { y: 0.62, w: 1.4, h: 0.05 } },
+  saab: { L: 4.35, W: 1.68, Wg: 1.42, r: 0.31, tw: 0.2, wb: 2.47, bottom: 0.28, n: 3.6, chrome: false,
+    top: [[-2.15, 0.34], [-2.18, 0.76], [-1.75, 0.9], [0.9, 0.92], [1.8, 0.8], [2.15, 0.68], [2.16, 0.34]],
+    gh: [[-1.85, 0.9], [-0.9, 1.42], [0.25, 1.43], [0.92, 0.92]], bpillar: -0.25,
+    lamps: [{ y: 0.58, z: 0.52, w: 0.4, h: 0.16 }], tail: [{ y: 0.66, z: 0.55, w: 0.3, h: 0.16 }], grille: { y: 0.56, w: 0.5, h: 0.12 } },
+  hatch: { L: 4.28, W: 1.79, Wg: 1.5, r: 0.33, tw: 0.22, wb: 2.63, bottom: 0.32, n: 3.4, chrome: false,
+    top: [[-2.12, 0.38], [-2.15, 0.96], [-1.6, 1.0], [0.9, 0.93], [1.95, 0.8], [2.12, 0.64], [2.13, 0.36]],
+    gh: [[-2.05, 0.98], [-1.85, 1.43], [-0.1, 1.47], [0.96, 0.94]], bpillar: -0.55,
+    lamps: [{ y: 0.74, z: 0.58, w: 0.42, h: 0.12 }], tail: [{ y: 0.98, z: 0.56, w: 0.36, h: 0.12 }], grille: { y: 0.5, w: 0.9, h: 0.2 } },
+};
+// thick tyre with a rounded rubber profile + rim (spokes or hubcap)
+export const CarWheel: React.FC<{ r?: number; w?: number; spin?: number; spokes?: number; rim?: string; hubcap?: boolean }> = ({ r = 0.31, w = 0.2, spin = 0, spokes = 6, rim = "#d8dce4", hubcap = false }) => {
+  const tyre = useMemo(() => {
+    const pts: THREE.Vector2[] = [];
+    const ri = r * 0.66, n = 14;
+    pts.push(new THREE.Vector2(ri, -w / 2));
+    for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 + (i / n) * Math.PI; pts.push(new THREE.Vector2(r - w * 0.28 + Math.cos(a) * w * 0.28, Math.sin(a) * w / 2)); }
+    pts.push(new THREE.Vector2(ri, w / 2));
+    return new THREE.LatheGeometry(pts, 40);
+  }, [r, w]);
+  return (
+    <group rotation={[Math.PI / 2, 0, 0]}>
+      <group rotation={[0, spin, 0]}>
+        <mesh geometry={tyre} castShadow><Cel c="#2c2c34" /></mesh>
+        <mesh position={[0, w * 0.32, 0]}><cylinderGeometry args={[r * 0.66, r * 0.66, 0.04, 32]} /><Cel c="#4a4f5a" /></mesh>
+        {hubcap ? <mesh position={[0, w * 0.36, 0]} scale={[1, 0.25, 1]}><sphereGeometry args={[r * 0.55, 24, 10, 0, TAU, 0, Math.PI / 2]} /><Cel c={rim} /></mesh>
+          : Array.from({ length: spokes }).map((_, i) => (
+            <mesh key={i} position={[Math.cos((i / spokes) * TAU) * r * 0.34, w * 0.37, Math.sin((i / spokes) * TAU) * r * 0.34]} rotation={[0, -(i / spokes) * TAU, 0]}><boxGeometry args={[r * 0.6, 0.04, r * 0.11]} /><Cel c={rim} /></mesh>))}
+        <mesh position={[0, w * 0.4, 0]}><cylinderGeometry args={[r * 0.12, r * 0.14, 0.05, 16]} /><Cel c="#eef0f4" /></mesh>
+      </group>
+    </group>
+  );
+};
+const Tube: React.FC<{ a: V3; b: V3; r?: number; c: string }> = ({ a, b, r = 0.035, c }) => {
+  const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b), mid = va.clone().add(vb).multiplyScalar(0.5), d = vb.clone().sub(va);
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+  return <mesh position={mid.toArray() as V3} quaternion={q} castShadow><cylinderGeometry args={[r, r, d.length(), 10]} /><Cel c={c} /></mesh>;
+};
+const tone = (c: string) => { const l = new THREE.Color(c).getHSL({ h: 0, s: 0, l: 0 }).l; return l > 0.85 ? mixc(c, "#b0b6c0", 0.25) : c; };
+const carGeo = (S: CarSpec) => {
+  const N = 90, xR = S.top[0][0], xF = S.top[S.top.length - 1][0];
+  const xs = Array.from({ length: N + 1 }, (_, i) => xR + ((xF - xR) * i) / N);
+  const top = smooth(xs.map((x) => interp(S.top, x)), 4);
+  const R = S.r + 0.08;
+  const bot = smooth(xs.map((x) => { let y = S.bottom; for (const xw of [S.wb / 2, -S.wb / 2]) if (Math.abs(x - xw) < R) y = Math.max(y, S.r + Math.sqrt(R * R - (x - xw) ** 2) - 0.03); return y; }), 1);
+  const hwAt = (x: number) => { const u = Math.abs((2 * (x - xR)) / (xF - xR) - 1); const k = Math.max(0, (u - 0.8) / 0.2); return (S.W / 2) * Math.sqrt(Math.max(0.05, 1 - 0.6 * k * k)); };
+  const body = loftGeo(xs.map((x, i) => ({ x, b: Math.min(bot[i], top[i] - 0.06), t: top[i], wb: hwAt(x) * 0.97, wt: hwAt(x) * 0.92 })), S.n);
+  const g0 = S.gh[0][0], g3 = S.gh[3][0], M = 50;
+  const gx = Array.from({ length: M + 1 }, (_, i) => g0 + ((g3 - g0) * i) / M);
+  const roof = smooth(gx.map((x) => interp(S.gh, x)), 3);
+  const belt = gx.map((x) => interp(S.top, x) - 0.03);
+  const ghW = S.Wg / 2;
+  const glass = loftGeo(gx.map((x, i) => ({ x, b: belt[i], t: Math.max(belt[i] + 0.02, roof[i]), wb: Math.min(ghW, hwAt(x) * 0.9), wt: ghW * 0.74 })), 4, 32, false);
+  const r1 = S.gh[1][0] - 0.05, r2 = S.gh[2][0] + 0.12, K = 24;
+  const rx = Array.from({ length: K + 1 }, (_, i) => r1 + ((r2 - r1) * i) / K);
+  const roofCap = loftGeo(rx.map((x) => { const y = interp(S.gh, x); return { x, b: y - 0.05, t: y + 0.015, wb: ghW * 0.77, wt: ghW * 0.72 }; }), 4, 28, false);
+  // fender lips: half-ring around each arch, flush with the body side
+  const lip = new THREE.TorusGeometry(R + 0.01, 0.035, 8, 24, Math.PI);
+  return { body, glass, roofCap, lip, hwAt, xF, xR, R };
+};
+// a full car: lofted body, arches wrapping the tyres (tyres inside the body line), glass with interior, framed lamps,
+// grille, bumpers with relief, mirrors, door lines; `hood` / `trunk` 0..1 open them.
+export const Car: React.FC<{ pos?: V3; rotY?: number; color?: string; model?: CarModel; spin?: number; hood?: N; trunk?: N; roll?: number; children?: React.ReactNode }> = ({
+  pos = [0, 0, 0], rotY = 0, color = "#c0392b", model = "hatch", spin = 0, hood = 0, trunk = 0, roll = 0, children,
+}) => {
+  const t = useSec();
+  const S = CAR_SPECS[model];
+  const G = useMemo(() => carGeo(S), [model]);
+  const col = tone(color), roofCol = tone(S.roof ?? color);
+  const xF = G.xF + 0.03, xR = G.xR - 0.03, ghW = S.Wg / 2;
+  const belt = (x: number) => interp(S.top, x) - 0.03;
+  const trim = S.chrome ? "#e8ecf2" : "#2a2c34";
+  const hOpen = clamp(val(hood, t)), tOpen = clamp(val(trunk, t));
+  const pillar = (x0: number, x1: number, r: number) => [-1, 1].map((sd) => (
+    <Tube key={x0 + ":" + sd} a={[x0, belt(x0), sd * Math.min(ghW, G.hwAt(x0) * 0.9)]} b={[x1, interp(S.gh, x1), sd * ghW * 0.74]} r={r} c={roofCol} />
+  ));
+  const xs = S.gh[3][0], seatX = (S.gh[1][0] + S.gh[2][0]) / 2;
+  return (
+    <group position={pos} rotation={[0, rotY, roll]}>
+      <mesh geometry={G.body} castShadow receiveShadow><Cel c={col} /></mesh>
+      {/* glass: see-through with the interior visible */}
+      <mesh geometry={G.glass}><meshToonMaterial color="#5f8fbf" gradientMap={celRamp(2)} transparent opacity={0.68} depthWrite={false} /></mesh>
+      <mesh geometry={G.roofCap} castShadow><Cel c={roofCol} /></mesh>
+      {pillar(S.gh[3][0], S.gh[2][0], 0.04)}
+      {pillar(S.gh[0][0], S.gh[1][0], 0.06)}
+      {S.bpillar != null ? [-1, 1].map((sd) => <Tube key={"b" + sd} a={[S.bpillar!, belt(S.bpillar!), sd * Math.min(ghW, G.hwAt(S.bpillar!) * 0.9)]} b={[S.bpillar!, interp(S.gh, S.bpillar!), sd * ghW * 0.75]} r={0.035} c={roofCol} />) : null}
+      {/* interior: two front seats, rear bench, dashboard, steering wheel + column, gear lever */}
+      <group>
+        {[-0.32, 0.32].map((z) => <group key={z} position={[seatX + 0.15, 0, z]}>
+          <CBox s={[0.45, 0.12, 0.42]} p={[0, belt(seatX) - 0.12, 0]} c="#3a2e2a" />
+          <CBox s={[0.12, 0.5, 0.42]} p={[-0.22, belt(seatX) + 0.12, 0]} r={[0, 0, 0.18]} c="#3a2e2a" />
+        </group>)}
+        <CBox s={[0.4, 0.12, 1.0]} p={[seatX - 0.75, belt(seatX) - 0.12, 0]} c="#3a2e2a" />
+        <CBox s={[0.3, 0.18, ghW * 1.7]} p={[xs - 0.18, belt(xs) - 0.02, 0]} c="#2a2c34" />
+        <group position={[xs - 0.42, belt(xs) + 0.1, 0.33]} rotation={[0, 0, 1.1]}>
+          <mesh rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.16, 0.022, 8, 24]} /><Cel c="#1e1e24" /></mesh>
+          <CCyl r={0.02} h={0.35} p={[0, -0.17, 0]} c="#1e1e24" />
+        </group>
+        <CCyl r={0.015} h={0.22} p={[seatX + 0.45, belt(seatX) - 0.02, 0]} rot={[0, 0, -0.3]} c="#1e1e24" />
+      </group>
+      {/* arches: body-colour lips wrapping the top of each tyre (the tyre sits inside the body line) */}
+      {[S.wb / 2, -S.wb / 2].flatMap((x) => [-1, 1].map((sd) => (
+        <mesh key={"lip" + x + sd} geometry={G.lip} position={[x, S.r, sd * (G.hwAt(x) * 0.95 + (S.fenderFlare ?? 0))]} castShadow><Cel c={col} /></mesh>
+      )))}
+      {/* door lines + mirrors on stalks */}
+      {[-1, 1].flatMap((sd) => [S.gh[3][0] - 0.05, S.bpillar ?? (S.gh[0][0] + S.gh[3][0]) / 2].map((x) => (
+        <mesh key={"d" + sd + x} position={[x, (belt(x) + S.bottom + 0.22) / 2, sd * G.hwAt(x) * 0.975]}><boxGeometry args={[0.014, belt(x) - S.bottom - 0.25, 0.012]} /><Cel c="#202228" /></mesh>
+      )))}
+      {[-1, 1].map((sd) => <group key={"m" + sd} position={[S.gh[3][0] - 0.1, belt(S.gh[3][0]) + 0.08, sd * (G.hwAt(S.gh[3][0]) * 0.96)]}>
+        <CBox s={[0.04, 0.04, 0.14]} p={[0, 0, sd * 0.06]} c={trim} />
+        <mesh position={[0, 0.03, sd * 0.16]} scale={[0.07, 0.07, 0.1]}><sphereGeometry args={[1, 14, 10]} /><Cel c={col} /></mesh>
+      </group>)}
+      {/* bumpers with relief */}
+      {[xF, xR].map((x, i) => <group key={"bp" + i} position={[x + (i ? -0.02 : 0.02), 0.42, 0]}>
+        <mesh scale={[0.12, 0.12, S.W * 0.47]}><sphereGeometry args={[1, 16, 10]} /><Cel c={trim} /></mesh>
+        {S.chrome ? [-1, 1].map((sd) => <CBox key={sd} s={[0.1, 0.18, 0.08]} p={[i ? -0.02 : 0.02, 0.04, sd * S.W * 0.32]} c={trim} />) : null}
+      </group>)}
+      {/* lamps: framed round lamps (classics) or LED units, inner reflector + lens */}
+      {S.lamps.flatMap((l, i) => [-1, 1].map((sd) => (
+        <group key={"l" + i + sd} position={S.frog ? [xF - 0.42, interp(S.top, xF - 0.42) - 0.02, sd * l.z] : [xF + 0.005, l.y, sd * l.z]} rotation={S.frog ? [0, Math.PI / 2, -0.55] : [0, Math.PI / 2, 0]}>
+          {l.r ? <>
+            <mesh><torusGeometry args={[l.r, 0.02, 8, 24]} /><Cel c={trim === "#2a2c34" ? "#d8dce4" : trim} /></mesh>
+            <mesh position={[0, 0, -0.01]}><circleGeometry args={[l.r * 0.95, 24]} /><Glow c="#fff4d6" /></mesh>
+            <mesh position={[0, 0, 0.005]}><circleGeometry args={[l.r * 0.35, 16]} /><Glow c="#ffffff" /></mesh>
+          </> : <>
+            <mesh><planeGeometry args={[(l.w ?? 0.3) + 0.04, (l.h ?? 0.12) + 0.04]} /><Cel c="#1a1c22" /></mesh>
+            <mesh position={[0, 0, 0.004]}><planeGeometry args={[l.w ?? 0.3, l.h ?? 0.12]} /><Glow c="#eef6ff" /></mesh>
+          </>}
+        </group>
+      )))}
+      {S.tail.flatMap((l, i) => (l.z === 0 ? [0] : [-1, 1]).map((sd) => (
+        <group key={"t" + i + sd} position={[xR - 0.005, l.y, sd * l.z]} rotation={[0, -Math.PI / 2, 0]}>
+          <mesh><planeGeometry args={[l.w + 0.03, l.h + 0.03]} /><Cel c="#1a1c22" /></mesh>
+          <mesh position={[0, 0, 0.004]}><planeGeometry args={[l.w, l.h]} /><Glow c="#ff3a2a" /></mesh>
+        </group>
+      )))}
+      {/* grille: frame + horizontal slats */}
+      {S.grille ? (S.grille.kidney
+        ? [-1, 1].map((sd) => <group key={"k" + sd} position={[xF + 0.01, S.grille!.y, sd * 0.09]} rotation={[0, Math.PI / 2, 0]}>
+            <mesh><planeGeometry args={[0.15, S.grille!.h + 0.03]} /><Cel c={trim} /></mesh>
+            <mesh position={[0, 0, 0.004]}><planeGeometry args={[0.11, S.grille!.h]} /><Cel c="#121318" /></mesh>
+          </group>)
+        : <group position={[xF + 0.01, S.grille.y, 0]} rotation={[0, Math.PI / 2, 0]}>
+            <mesh><planeGeometry args={[S.grille.w + 0.05, S.grille.h + 0.05]} /><Cel c={trim} /></mesh>
+            <mesh position={[0, 0, 0.004]}><planeGeometry args={[S.grille.w, S.grille.h]} /><Cel c="#121318" /></mesh>
+            {Array.from({ length: Math.max(1, Math.round(S.grille.h / 0.05)) }).map((_, i) => <mesh key={i} position={[0, -S.grille!.h / 2 + 0.03 + i * 0.05, 0.008]}><planeGeometry args={[S.grille!.w, 0.012]} /><Cel c={trim} /></mesh>)}
+          </group>) : null}
+      {/* opening bonnet / boot lid (+ dark bay) */}
+      {hOpen > 0.01 ? <group position={[S.gh[3][0] + 0.05, belt(S.gh[3][0]) + 0.03, 0]} rotation={[0, 0, -hOpen * 1.0]}>
+        <CBox s={[xF - S.gh[3][0] - 0.1, 0.05, S.W * 0.86]} p={[(xF - S.gh[3][0]) / 2, 0, 0]} c={col} />
+      </group> : null}
+      {hOpen > 0.01 ? <CBox s={[xF - S.gh[3][0] - 0.25, 0.04, S.W * 0.8]} p={[(xF + S.gh[3][0]) / 2, belt((xF + S.gh[3][0]) / 2) + 0.035, 0]} c="#22252e" /> : null}
+      {tOpen > 0.01 ? <group position={[S.gh[0][0] - 0.05, belt(S.gh[0][0]) + 0.03, 0]} rotation={[0, 0, tOpen * 1.0]}>
+        <CBox s={[S.gh[0][0] - xR - 0.1, 0.05, S.W * 0.86]} p={[-(S.gh[0][0] - xR) / 2, 0, 0]} c={col} />
+      </group> : null}
+      {/* tyres sit fully inside the body line, under the arches */}
+      {[S.wb / 2, -S.wb / 2].flatMap((x) => [-1, 1].map((sd) => (
+        <group key={x + ":" + sd} position={[x, S.r, sd * (G.hwAt(x) * 0.95 - S.tw / 2 - 0.03)]} rotation={[0, sd < 0 ? Math.PI : 0, 0]}><CarWheel r={S.r} w={S.tw} spin={t * spin} hubcap={model === "jetfire" || model === "corvair"} /></group>
+      )))}
+      {[S.wb / 2, -S.wb / 2].flatMap((x) => [-1, 1].map((sd) => <Blob key={"bl" + x + sd} p={[x, 0, sd * (S.W / 2 - 0.2)]} w={0.8} d={0.4} o={0.45} />))}
+      <Blob p={[0, 0, 0]} w={S.L * 0.95} d={S.W * 0.9} o={0.25} />
+      {children}
+    </group>
+  );
+};
+
+// ---------- F1 (turbo era): monocoque, low nose, multi-plane wings, side pods, airbox, open cockpit, wide tyres + visible suspension ----------
+export const F1: React.FC<{ pos?: V3; rotY?: number; color?: string; accent?: string; spin?: number }> = ({ pos = [0, 0, 0], rotY = 0, color = "#f2c230", accent = "#1e1e24", spin = 20 }) => {
+  const t = useSec();
+  const mono = useMemo(() => {
+    const xs = Array.from({ length: 61 }, (_, i) => -1.75 + (4.1 * i) / 60);
+    const top = smooth(xs.map((x) => interp([[-1.75, 0.62], [-0.6, 0.78], [-0.45, 1.08], [-0.15, 1.1], [0.05, 0.74], [0.6, 0.62], [2.35, 0.3]], x)), 3);
+    return loftGeo(xs.map((x, i) => ({ x, b: 0.14, t: top[i], wb: x > 0.6 ? 0.36 - 0.24 * ((x - 0.6) / 1.75) : 0.38, wt: x > 0.6 ? 0.26 - 0.18 * ((x - 0.6) / 1.75) : x > -0.5 && x < 0.1 ? 0.15 : 0.3 })), 3.2);
+  }, []);
+  const pod = useMemo(() => {
+    const xs = Array.from({ length: 31 }, (_, i) => -1.4 + (1.95 * i) / 30);
+    return loftGeo(xs.map((x) => { const u = (x + 1.4) / 1.95; return { x, b: 0.14, t: 0.5 + 0.1 * Math.sin(u * Math.PI) - (u > 0.85 ? (u - 0.85) * 1.6 : 0), wb: 0.27, wt: 0.24 }; }), 4);
+  }, []);
+  const wheels: [number, number, number, number][] = [[1.6, 0.33, 0.3, 0.92], [-1.5, 0.4, 0.46, 0.86]];
+  return (
+    <group position={pos} rotation={[0, rotY, 0]}>
+      <mesh geometry={mono} castShadow receiveShadow><Cel c={color} /></mesh>
+      {[-1, 1].map((sd) => <mesh key={sd} geometry={pod} position={[0, 0, sd * 0.66]} castShadow receiveShadow><Cel c={color} /></mesh>)}
+      <CBox s={[2.6, 0.03, 0.1]} p={[0.9, 0.5, 0]} c={accent} />
+      {/* open cockpit: helmet + roll hoop + mirrors */}
+      <mesh position={[0.18, 0.93, 0]} castShadow><sphereGeometry args={[0.15, 20, 14]} /><Cel c="#f4f4f2" /></mesh>
+      <CBox s={[0.1, 0.06, 0.22]} p={[0.3, 0.95, 0]} c="#1e1e24" />
+      {[-1, 1].map((sd) => <group key={"mi" + sd}><CCyl r={0.012} h={0.18} p={[0.45, 0.82, sd * 0.32]} c="#1e1e24" /><CBox s={[0.04, 0.06, 0.12]} p={[0.45, 0.92, sd * 0.34]} c={color} /></group>)}
+      {/* front wing: 2 planes + end plates; rear wing: 3 planes on pylons + big end plates */}
+      {[0, 1].map((i) => <CBox key={"fw" + i} s={[0.32 - i * 0.08, 0.035, 1.9]} p={[2.2 - i * 0.2, 0.14 + i * 0.07, 0]} r={[0, 0, 0.08 + i * 0.12]} c={i ? accent : color} />)}
+      {[-0.96, 0.96].map((z) => <CBox key={"fe" + z} s={[0.5, 0.24, 0.03]} p={[2.1, 0.2, z]} c={accent} />)}
+      {[0, 1, 2].map((i) => <CBox key={"rw" + i} s={[0.36 - i * 0.06, 0.04, 1.15]} p={[-2.05 + i * 0.14, 1.08 + i * 0.08, 0]} r={[0, 0, -0.1 - i * 0.12]} c={i === 0 ? color : accent} />)}
+      {[-0.6, 0.6].map((z) => <CBox key={"re" + z} s={[0.65, 0.6, 0.03]} p={[-1.95, 1.0, z]} c={accent} />)}
+      {[-0.12, 0.12].map((z) => <CBox key={"py" + z} s={[0.06, 0.45, 0.04]} p={[-1.88, 0.8, z]} c="#2a2a30" />)}
+      {/* exposed turbo + exhaust */}
+      <mesh position={[-1.78, 0.6, 0.2]} castShadow><sphereGeometry args={[0.14, 14, 10]} /><Cel c="#c46a3a" emissive="#ff5a1e" ei={0.3} /></mesh>
+      <CCyl r={0.07} h={0.4} p={[-2.0, 0.5, 0.2]} rot={[0, 0, Math.PI / 2]} c="#5a4a3a" />
+      {/* suspension wishbones (upper + lower) to each wheel hub + tyres */}
+      {wheels.flatMap(([x, r, w, z]) => [-1, 1].flatMap((sd) => [
+        <Tube key={"wu" + x + sd} a={[x - 0.25, 0.48, sd * 0.3]} b={[x, r + 0.1, sd * (z - w / 2 - 0.02)]} r={0.022} c="#2a2a30" />,
+        <Tube key={"wl" + x + sd} a={[x + 0.25, 0.22, sd * 0.3]} b={[x, r - 0.1, sd * (z - w / 2 - 0.02)]} r={0.022} c="#2a2a30" />,
+        <group key={"w" + x + sd} position={[x, r, sd * z]} rotation={[0, sd < 0 ? Math.PI : 0, 0]}><CarWheel r={r} w={w} spin={t * spin} spokes={6} rim="#d8dce4" /></group>,
+        <Blob key={"b" + x + sd} p={[x, 0, sd * z]} w={0.9} d={0.5} o={0.5} />,
+      ]))}
+      <Blob p={[0, 0, 0]} w={4.4} d={1.8} o={0.25} />
+    </group>
+  );
+};
+
+// ---------- aircraft: lathe fuselage, wings with an airfoil section, taper + dihedral, tail, framed canopy, props, gear ----------
+// wing from root to tip along +Z: chord tapers, leading edge sweeps back, tip rises with dihedral
+export const wingGeo = (span: number, root: number, tip: number, sweep = 0.2, dihedral = 0.06, thick = 0.12, segs = 12) => {
+  const af = (u: number) => { const yt = 5 * thick * (0.2969 * Math.sqrt(u) - 0.126 * u - 0.3516 * u * u + 0.2843 * u ** 3 - 0.1015 * u ** 4); return yt; };
+  const M = 16, pos: number[] = [], idx: number[] = [];
+  for (let i = 0; i <= segs; i++) {
+    const s = i / segs, c = root + (tip - root) * s, xLE = -sweep * s * span, y = Math.tan(dihedral) * s * span, z = s * span;
+    for (let j = 0; j <= M * 2; j++) {
+      const top = j <= M, u = top ? 1 - j / M : (j - M) / M, yt = af(Math.max(1e-4, u)) * c;
+      pos.push(xLE - u * c + c * 0.25, y + (top ? yt : -yt), z);
+    }
+  }
+  const R = M * 2 + 1;
+  for (let i = 0; i < segs; i++) for (let j = 0; j < M * 2; j++) { const a = i * R + j, b = a + R; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+};
+const latheX = (prof: P2[], seg = 40) => { const g = new THREE.LatheGeometry(prof.map(([x, r]) => new THREE.Vector2(Math.max(0.001, r), x)), seg); g.rotateZ(-Math.PI / 2); return g; };
+const Propeller: React.FC<{ r: number; n?: number; spin: number; hub?: string }> = ({ r, n = 3, spin, hub = "#d8dce4" }) => (
+  <group rotation={[spin, 0, 0]}>
+    <mesh rotation={[0, 0, -Math.PI / 2]} castShadow><coneGeometry args={[r * 0.16, r * 0.4, 18]} /><Cel c={hub} /></mesh>
+    {Array.from({ length: n }).map((_, i) => <group key={i} rotation={[(i / n) * TAU, 0, 0]}><mesh position={[0, r * 0.5, 0]} rotation={[0.35, 0, 0]} castShadow><boxGeometry args={[0.05, r * 0.95, r * 0.16]} /><Cel c="#2a2a30" /></mesh></group>)}
+    {/* motion disc (FX) */}
+    <mesh rotation={[0, Math.PI / 2, 0]} layers={LAYER_FX}><circleGeometry args={[r, 32]} /><meshBasicMaterial color="#ffffff" transparent opacity={0.12} depthWrite={false} /></mesh>
+  </group>
+);
+const Gear: React.FC<{ p: V3; h?: number; r?: number }> = ({ p, h = 0.9, r = 0.28 }) => (
+  <group position={p}>
+    <CCyl r={0.04} h={h} p={[0, -h / 2, 0]} c="#3a4250" />
+    <group position={[0, -h, 0]} rotation={[0, Math.PI / 2, 0]}><CarWheel r={r} w={0.16} hubcap /></group>
+  </group>
+);
+export const Aircraft: React.FC<{ pos?: V3; rot?: V3; s?: number; kind?: "bomber" | "fighter" | "biplane"; color?: string; accent?: string; gear?: boolean; turbo?: N }> = ({
+  pos = [0, 0, 0], rot = [0, 0, 0], s = 1, kind = "bomber", color = "#b9c0c8", accent = "#2f4e8a", gear = false, turbo = 0,
+}) => {
+  const t = useSec();
+  const g = clamp(val(turbo, t));
+  const spin = t * 50;
+  const G = useMemo(() => {
+    if (kind === "bomber") return {
+      fus: latheX([[-4.6, 0.04], [-4.2, 0.2], [-3.0, 0.44], [-1.0, 0.64], [1.0, 0.68], [3.0, 0.62], [3.9, 0.48], [4.3, 0.26], [4.42, 0.04]]),
+      wing: wingGeo(6.0, 2.3, 1.0, 0.45, 0.07, 0.15), tail: wingGeo(2.1, 1.1, 0.5, 0.3, 0.02, 0.1), fin: wingGeo(2.3, 2.2, 0.8, 1.1, 0, 0.1),
+      wingY: -0.12, wingX: 0.6, tailX: -3.7, finX: -3.5,
+    };
+    if (kind === "fighter") return {
+      fus: latheX([[-2.6, 0.05], [-2.2, 0.22], [-1.0, 0.52], [0.4, 0.68], [1.6, 0.7], [2.3, 0.64], [2.45, 0.42], [2.52, 0.05]]),
+      wing: wingGeo(3.0, 1.5, 0.7, 0.15, 0.09, 0.14), tail: wingGeo(1.05, 0.7, 0.35, 0.15, 0.02, 0.1), fin: wingGeo(1.2, 1.0, 0.45, 0.5, 0, 0.1),
+      wingY: -0.38, wingX: 0.55, tailX: -2.05, finX: -1.95,
+    };
+    return { fus: latheX([[-2.2, 0.07], [-1.4, 0.28], [0.2, 0.44], [1.6, 0.48], [2.0, 0.42], [2.12, 0.06]], 8),
+      wing: wingGeo(3.8, 1.1, 1.1, 0, 0.02, 0.12), tail: wingGeo(1.2, 0.6, 0.4, 0.1, 0, 0.1), fin: wingGeo(1.0, 0.7, 0.35, 0.3, 0, 0.1),
+      wingY: 0.55, wingX: 0.75, tailX: -1.65, finX: -1.75 };
+  }, [kind]);
+  const Wings: React.FC<{ y: number; x: number }> = ({ y, x }) => <>
+    <mesh geometry={G.wing} position={[x, y, 0]} castShadow receiveShadow><Cel c={color} /></mesh>
+    <mesh geometry={G.wing} position={[x, y, 0]} scale={[1, 1, -1]} castShadow receiveShadow><Cel c={color} side={THREE.DoubleSide} /></mesh>
+  </>;
+  return (
+    <group position={pos} rotation={rot} scale={s}>
+      <mesh geometry={G.fus} castShadow receiveShadow><Cel c={color} /></mesh>
+      <Wings y={G.wingY} x={G.wingX} />
+      {kind === "biplane" ? <Wings y={-0.42} x={0.75} /> : null}
+      <mesh geometry={G.tail} position={[G.tailX, 0.15, 0]} castShadow><Cel c={color} /></mesh>
+      <mesh geometry={G.tail} position={[G.tailX, 0.15, 0]} scale={[1, 1, -1]} castShadow><Cel c={color} side={THREE.DoubleSide} /></mesh>
+      <mesh geometry={G.fin} position={[G.finX, 0.2, 0]} rotation={[-Math.PI / 2, 0, 0]} castShadow><Cel c={color} side={THREE.DoubleSide} /></mesh>
+      {/* national-style roundels avoided: a simple accent band */}
+      <mesh position={[G.tailX + 0.9, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[kind === "bomber" ? 0.5 : 0.42, kind === "bomber" ? 0.5 : 0.42, 0.18, 24, 1, true]} /><Cel c={accent} side={THREE.DoubleSide} /></mesh>
+      {kind === "bomber" ? <>
+        <mesh position={[4.1, 0.08, 0]} scale={[0.5, 0.44, 0.44]}><sphereGeometry args={[1, 20, 14]} /><meshToonMaterial color="#bfe0f6" gradientMap={celRamp(2)} transparent opacity={0.55} /></mesh>
+        <mesh position={[2.85, 0.56, 0]} scale={[0.62, 0.26, 0.44]}><sphereGeometry args={[1, 18, 12]} /><meshToonMaterial color="#9fc8e8" gradientMap={celRamp(2)} transparent opacity={0.6} /></mesh>
+        {[-0.3, 0, 0.3].map((z) => <mesh key={z} position={[2.85, 0.6, z]} rotation={[0, 0, 0]}><torusGeometry args={[0.26, 0.015, 6, 20, Math.PI]} /><Cel c="#2a2a30" /></mesh>)}
+        <mesh position={[1.8, 0.68, 0]} scale={0.3}><sphereGeometry args={[1, 16, 12]} /><meshToonMaterial color="#9fc8e8" gradientMap={celRamp(2)} transparent opacity={0.6} /></mesh>
+        {[-3.4, -1.75, 1.75, 3.4].map((z) => (
+          <group key={z} position={[1.2 - Math.abs(z) * 0.08, -0.12 + Math.abs(z) * 0.07 * 0.12, z]}>
+            <mesh rotation={[0, 0, -Math.PI / 2]} castShadow><cylinderGeometry args={[0.34, 0.42, 1.7, 24]} /><Cel c={color} /></mesh>
+            <mesh position={[0.86, 0, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.37, 0.06, 10, 28]} /><Cel c="#3a3f4a" /></mesh>
+            <group position={[0.98, 0, 0]}><Propeller r={1.1} spin={spin + z} /></group>
+            <mesh position={[-0.5, -0.4, 0]} scale={0.17} layers={LAYER_FX}><sphereGeometry args={[1, 12, 10]} /><meshBasicMaterial color="#ff5a1e" toneMapped={false} transparent opacity={0.15 + 0.85 * g} /></mesh>
+          </group>
+        ))}
+      </> : null}
+      {kind === "fighter" ? <>
+        <mesh position={[0.5, 0.62, 0]} scale={[0.75, 0.32, 0.3]}><sphereGeometry args={[1, 20, 14]} /><meshToonMaterial color="#bfe0f6" gradientMap={celRamp(2)} transparent opacity={0.6} /></mesh>
+        {[0.25, 0.75].map((x) => <mesh key={x} position={[x, 0.62, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.3, 0.015, 6, 20, Math.PI]} /><Cel c="#2a2a30" /></mesh>)}
+        <mesh position={[2.42, -0.08, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.55, 0.09, 10, 30]} /><Cel c="#3a3f4a" /></mesh>
+        <group position={[2.58, 0, 0]}><Propeller r={1.3} n={4} spin={spin} /></group>
+        <mesh position={[-1.4, -0.3, 0]} scale={0.24} layers={LAYER_FX}><sphereGeometry args={[1, 12, 10]} /><meshBasicMaterial color="#ff5a1e" toneMapped={false} transparent opacity={0.15 + 0.85 * g} /></mesh>
+        {[-0.18, 0.18].map((z) => <mesh key={z} position={[0.5, -0.3, z]} rotation={[0, 0, Math.PI / 2]} layers={LAYER_FX}><cylinderGeometry args={[0.07, 0.07, 3.8, 8]} /><meshBasicMaterial color={z < 0 ? "#7fc8ff" : "#ff8a3a"} toneMapped={false} transparent opacity={0.85 * g} /></mesh>)}
+      </> : null}
+      {kind === "biplane" ? <>
+        {[-2.6, -1.2, 1.2, 2.6].flatMap((z) => [0.35, 1.0].map((x) => <CCyl key={z + ":" + x} r={0.025} h={0.97} p={[x, 0.07, z]} c="#5a4a3a" />))}
+        <CBox s={[0.3, 0.5, 0.6]} p={[1.9, 0.05, 0]} c="#3a3f4a" />
+        <group position={[2.18, 0, 0]}><Propeller r={1.0} n={2} spin={spin} hub="#8a6a4a" /></group>
+        <mesh position={[0.6, 0.0, 0.32]} scale={0.18} layers={LAYER_FX}><sphereGeometry args={[1, 12, 10]} /><meshBasicMaterial color="#ff5a1e" toneMapped={false} transparent opacity={0.15 + 0.85 * g} /></mesh>
+      </> : null}
+      {gear ? (kind === "bomber"
+        ? <>{[-1.75, 1.75].map((z) => <Gear key={z} p={[0.9, -0.3, z]} h={1.0} r={0.4} />)}<Gear p={[-3.9, -0.1, 0]} h={0.4} r={0.18} /></>
+        : <>{[-0.9, 0.9].map((z) => <Gear key={z} p={[0.9, -0.4, z]} h={0.8} r={0.3} />)}<Gear p={[-2.2, -0.1, 0]} h={0.3} r={0.12} /></>) : null}
+    </group>
+  );
+};
+
+// ---------- ship: hull with a sharp bow, antifouling / topsides, deck + railings, stepped superstructure, portholes, funnels, smoke, wake ----------
+export const Ship: React.FC<{ pos?: V3; s?: number; smoke?: N; speed?: number; hull?: string; funnel?: string }> = ({ pos = [0, 0, 0], s = 1, smoke = 1, speed = 1, hull = "#1f2a3a", funnel = "#e0a83a" }) => {
+  const t = useSec();
+  const k = clamp(val(smoke, t));
+  const L = 13, B = 2.6;
+  const half = (x: number) => { const u = (x + L / 2) / L; return (B / 2) * (u > 0.75 ? Math.sqrt(Math.max(0, 1 - ((u - 0.75) / 0.25) ** 2)) : u < 0.08 ? 0.75 + 0.25 * Math.sqrt(u / 0.08) : 1); };
+  const hullG = useMemo(() => loftGeo(Array.from({ length: 61 }, (_, i) => { const x = -L / 2 + (L * i) / 60; const w = Math.max(0.02, half(x)); return { x, b: -0.6, t: 1.3 + (x > L * 0.25 ? (x - L * 0.25) * 0.08 : 0), wb: w * 0.75, wt: w }; }), 3.0), []);
+  const redG = useMemo(() => loftGeo(Array.from({ length: 61 }, (_, i) => { const x = -L / 2 + (L * i) / 60; const w = Math.max(0.02, half(x)); return { x, b: -0.62, t: 0.15, wb: w * 0.76 + 0.01, wt: w * 0.86 + 0.015 }; }), 3.0), []);
+  const deckG = useMemo(() => { const sh = new THREE.Shape(); const n = 40; for (let i = 0; i <= n; i++) { const x = -L / 2 + (L * i) / n; i ? sh.lineTo(x, half(x) * 0.96) : sh.moveTo(x, half(x) * 0.96); } for (let i = n; i >= 0; i--) { const x = -L / 2 + (L * i) / n; sh.lineTo(x, -half(x) * 0.96); } const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); return g; }, []);
+  const bob = Math.sin(t * 1.2) * 0.05;
+  return (
+    <group position={[pos[0], pos[1] + bob, pos[2]]} rotation={[0, 0, Math.sin(t * 0.8) * 0.01]} scale={s}>
+      <mesh geometry={hullG} castShadow receiveShadow><Cel c={hull} /></mesh>
+      <mesh geometry={redG}><Cel c="#b8392f" /></mesh>
+      <mesh geometry={deckG} position={[0, 1.3, 0]} receiveShadow><Cel c="#b8956a" /></mesh>
+      {/* railings along the deck edge */}
+      {Array.from({ length: 26 }).flatMap((_, i) => { const x = -L / 2 + 0.4 + i * ((L - 0.8) / 25); return [-1, 1].map((sd) => <CCyl key={i + ":" + sd} r={0.02} h={0.5} p={[x, 1.55, sd * half(x) * 0.94]} c="#f4f2ea" />); })}
+      {[-1, 1].map((sd) => <mesh key={"rail" + sd} position={[0, 1.8, sd * (B / 2) * 0.94]}><boxGeometry args={[L * 0.94, 0.03, 0.03]} /><Cel c="#f4f2ea" /></mesh>)}
+      {/* stepped superstructure with windows */}
+      {[[8.0, 0.9, 1.75, 2.1], [6.2, 0.8, 2.6, 1.85], [3.8, 0.7, 3.35, 1.55]].map(([w, h, y, d], i) => (
+        <group key={i}>
+          <CBox s={[w, h, d]} p={[-0.8, y, 0]} c="#f4f2ea" />
+          {Array.from({ length: Math.round(w * 2.2) }).flatMap((_, j) => [-1, 1].map((sd) => <mesh key={j + ":" + sd} position={[-0.8 - w / 2 + 0.3 + j * 0.45, y + 0.06, sd * (d / 2 + 0.005)]}><planeGeometry args={[0.2, 0.2]} /><Cel c="#2f4b6e" side={THREE.DoubleSide} /></mesh>))}
+        </group>
+      ))}
+      {/* portholes on the hull */}
+      {Array.from({ length: 18 }).flatMap((_, j) => { const x = -5.4 + j * 0.6; return [-1, 1].map((sd) => <mesh key={"p" + j + sd} position={[x, 0.75, sd * (half(x) + 0.01)]} rotation={[0, sd > 0 ? 0 : Math.PI, 0]}><circleGeometry args={[0.07, 12]} /><Cel c="#e6ecf4" /></mesh>); })}
+      {/* lifeboats */}
+      {[-3.6, -1.2, 1.2].map((x) => [-1, 1].map((sd) => <mesh key={"lb" + x + sd} position={[x, 3.05, sd * 0.95]} scale={[0.5, 0.14, 0.16]}><sphereGeometry args={[1, 14, 8]} /><Cel c="#f4f2ea" /></mesh>))}
+      {/* funnels with bands + smoke */}
+      {[-1.8, 0.8].map((x) => (
+        <group key={x}>
+          <CCyl r={0.46} r2={0.42} h={2.2} p={[x, 4.4, 0]} c={funnel} />
+          <CCyl r={0.465} h={0.42} p={[x, 5.3, 0]} c="#1f1f26" />
+          <CCyl r={0.465} h={0.12} p={[x, 4.6, 0]} c="#f4f2ea" />
+          {Array.from({ length: 6 }).map((_, i) => { const u = (t * 0.4 + i / 6) % 1; return k > 0.02 ? <mesh key={i} position={[x - u * 2.6, 5.7 + u * 1.9, 0]} scale={(0.35 + u * 0.95) * k} layers={LAYER_FX}><sphereGeometry args={[1, 12, 10]} /><Cel c="#e6e8ee" steps={1} opacity={0.75 * (1 - u)} /></mesh> : null; })}
+        </group>
+      ))}
+      {[-5.0, 4.6].map((x) => <CCyl key={x} r={0.05} h={4.6} p={[x, 3.6, 0]} c="#6a5a4a" />)}
+      {/* bow wave + wake (FX) */}
+      {speed > 0 ? <>
+        {[-1, 1].map((sd) => <mesh key={"bw" + sd} position={[L / 2 - 0.6, -0.2, sd * 0.9]} rotation={[-Math.PI / 2, 0, sd * 0.5]} layers={LAYER_FX}><planeGeometry args={[2.2, 0.35]} /><meshBasicMaterial color="#f4faff" transparent opacity={0.85} /></mesh>)}
+        {Array.from({ length: 10 }).map((_, i) => { const u = (t * 0.3 * speed + i / 10) % 1; return [-1, 1].map((sd) => <mesh key={"wk" + i + sd} position={[-L / 2 - u * 18, -0.2, sd * (B / 2 + u * 4)]} rotation={[-Math.PI / 2, 0, sd * 0.2]} layers={LAYER_FX}><planeGeometry args={[1.8, 0.22]} /><meshBasicMaterial color="#f4faff" transparent opacity={0.8 * (1 - u)} /></mesh>); })}
+      </> : null}
+    </group>
+  );
+};

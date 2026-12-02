@@ -20,6 +20,7 @@ import { Ep16LongES, Ep16LongEN, Ep16ShotES, Ep16ShotEN, Ep16VShotES, Ep16ShortE
 import { Ep8 as RetDemo, Ep8Shot as RetDemoShot, totalFrames as retDemoFrames } from "./retdemo/Episode";
 import { ThumbnailSheet, ThumbCard } from "./thumbnails/ThumbnailSheet";
 import { CastSheet } from "./engine/CastSheet";
+import { KitTest } from "./engine/KitTest";
 import { CtaPreview } from "./engine/CtaPreview";
 import { PilotStillES, PilotStillEN } from "./pilot1/Pilot";
 import { Pilot1CoverES, Pilot1CoverEN } from "./pilot1/Covers";
@@ -122,6 +123,7 @@ export const Root: React.FC = () => (
     ))}
 
     {/* Hoja de modelo de personajes meme-fusión (comparar con ref/personajes_meme.jpg) */}
+    <Composition id="KitTest" component={KitTest} width={1920} height={1080} fps={30} durationInFrames={60} defaultProps={{ view: 1 }} />
     <Composition id="CastSheet" component={CastSheet} width={2688} height={1100} fps={30} durationInFrames={30} defaultProps={{ sheet: "cast" as const }} />
 
     {/* CTA "Comenta «PALABRA»" → respuesta automática por DM (comprobar antes de usarlo en un episodio) */}

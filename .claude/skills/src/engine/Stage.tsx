@@ -33,6 +33,9 @@ export type Look = {
   contrast?: number;
   grain?: number;
   grade?: number;
+  // cel / comic look for the 3D world (opt-in, default off = every old episode unchanged):
+  worldInk?: number;       // 0..1 strength of the black contour on world geometry (normal + depth edges)
+  worldInkWidth?: number;  // line width in output pixels (default 1.6)
 };
 
 export const LAYER_CHAR = 1;
@@ -53,9 +56,38 @@ void main() {
 const inkFrag = `
 uniform sampler2D tMain;
 uniform sampler2D tChar;
+uniform sampler2D tWN;
+uniform sampler2D tWD;
 uniform float px;
 uniform float strength;
+uniform float worldInk;
+uniform float wpx;
+uniform float far;
 varying vec2 vUv;
+
+float wdepth(vec2 uv) {
+  float z = texture2D(tWD, uv).x;
+  return pow(2.0, z * log2(far + 1.0)) - 1.0;
+}
+// world contour: creases (normal change) + silhouettes (relative depth jump); fades with distance
+float worldEdge(vec2 uv) {
+  vec4 c0 = texture2D(tWN, uv);
+  vec3 n0 = c0.xyz * 2.0 - 1.0;
+  float d0 = wdepth(uv);
+  float e = 0.0;
+  vec2 o[8];
+  o[0] = vec2(wpx, 0.0); o[1] = vec2(-wpx, 0.0); o[2] = vec2(0.0, wpx); o[3] = vec2(0.0, -wpx);
+  o[4] = vec2(wpx, wpx) * 0.72; o[5] = vec2(-wpx, wpx) * 0.72; o[6] = vec2(wpx, -wpx) * 0.72; o[7] = vec2(-wpx, -wpx) * 0.72;
+  for (int i = 0; i < 8; i++) {
+    vec4 c = texture2D(tWN, uv + o[i]);
+    vec3 n = c.xyz * 2.0 - 1.0;
+    float d = wdepth(uv + o[i]);
+    float cov = max(c0.a, c.a);
+    e = max(e, smoothstep(0.18, 0.5, 1.0 - dot(n0, n)) * cov);
+    e = max(e, smoothstep(0.02, 0.07, abs(d - d0) / max(min(d, d0), 0.2)) * cov);
+  }
+  return e * (1.0 - smoothstep(70.0, 200.0, min(d0, 400.0)));
+}
 
 float silhouette(vec2 uv) {
   return texture2D(tChar, uv).a;
@@ -76,6 +108,7 @@ void main() {
   edge = max(edge, abs(silhouette(vUv + (x - y) * 0.72) - a));
   edge = max(edge, abs(silhouette(vUv - (x + y) * 0.72) - a));
   float ink = smoothstep(0.15, 0.48, edge) * strength;
+  if (worldInk > 0.0) ink = max(ink, worldEdge(vUv) * worldInk * (1.0 - step(0.5, a)));
   vec3 inkc = vec3(0.06, 0.04, 0.07);
   gl_FragColor = vec4(mix(base.rgb, inkc, ink), base.a);
 }
@@ -250,8 +283,13 @@ function Post({
       uniforms: {
         tMain: { value: null },
         tChar: { value: null },
+        tWN: { value: null },
+        tWD: { value: null },
         px: { value: 0.002 },
         strength: { value: 1 },
+        worldInk: { value: 0 },
+        wpx: { value: 0.002 },
+        far: { value: 400 },
       },
     });
     const blurMat = new THREE.ShaderMaterial({
@@ -323,6 +361,11 @@ function Post({
       type: THREE.UnsignedByteType,
     });
     const ink = new THREE.WebGLRenderTarget(2, 2, hdrOpts);
+    // world normals + depth (only for look.worldInk)
+    const wn = new THREE.WebGLRenderTarget(2, 2, { ...hdrOpts, type: THREE.UnsignedByteType, depthBuffer: true });
+    wn.depthTexture = new THREE.DepthTexture(2, 2);
+    wn.depthTexture.type = THREE.UnsignedIntType;
+    const normalMat = new THREE.MeshNormalMaterial();
     const smallA = new THREE.WebGLRenderTarget(2, 2, hdrOpts);
     const smallB = new THREE.WebGLRenderTarget(2, 2, hdrOpts);
     const glow = new THREE.WebGLRenderTarget(2, 2, hdrOpts);
@@ -338,6 +381,8 @@ function Post({
       main,
       char,
       ink,
+      wn,
+      normalMat,
       smallA,
       smallB,
       glow,
@@ -354,6 +399,8 @@ function Post({
       pass.main.dispose();
       pass.char.dispose();
       pass.ink.dispose();
+      pass.wn.dispose();
+      pass.normalMat.dispose();
       pass.smallA.dispose();
       pass.smallB.dispose();
       pass.glow.dispose();
@@ -368,6 +415,7 @@ function Post({
       pass.main.setSize(w, h);
       pass.char.setSize(w, h);
       pass.ink.setSize(w, h);
+      pass.wn.setSize(w, h);
       const sw = Math.max(2, Math.floor(w / 3));
       const sh = Math.max(2, Math.floor(h / 3));
       pass.smallA.setSize(sw, sh);
@@ -420,6 +468,26 @@ function Post({
     scene.fog = fog;
     gl.setClearColor(oldColor, oldAlpha);
 
+    const wInk = look.worldInk ?? 0;
+    if (wInk > 0) {
+      // world geometry only (default layer + marked props): no characters, no FX (sky, clouds, particles, glows)
+      const bg2 = scene.background, fog2 = scene.fog, ov = scene.overrideMaterial;
+      scene.background = null; scene.fog = null; scene.overrideMaterial = pass.normalMat;
+      gl.setClearColor(0x000000, 0);
+      camera.layers.set(0);
+      camera.layers.enable(LAYER_INK);
+      gl.setRenderTarget(pass.wn);
+      gl.clear(true, true, true);
+      gl.render(scene, camera);
+      camera.layers.enableAll();
+      scene.background = bg2; scene.fog = fog2; scene.overrideMaterial = ov;
+      gl.setClearColor(oldColor, oldAlpha);
+    }
+    pass.inkMat.uniforms.worldInk.value = wInk;
+    pass.inkMat.uniforms.wpx.value = ((look.worldInkWidth ?? 1.6) * SS) / w;
+    pass.inkMat.uniforms.far.value = (camera as THREE.PerspectiveCamera).far;
+    pass.inkMat.uniforms.tWN.value = pass.wn.texture;
+    pass.inkMat.uniforms.tWD.value = pass.wn.depthTexture;
     pass.quad.material = pass.inkMat;
     pass.inkMat.uniforms.tMain.value = pass.main.texture;
     pass.inkMat.uniforms.tChar.value = pass.char.texture;

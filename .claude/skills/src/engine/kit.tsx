@@ -604,3 +604,5 @@ export const PendantLamp: React.FC<{ pos: V3; color?: string; intensity?: number
     </mesh>
   </group>
 );
+// kit v2: cel-shaded comic world, environments and vehicles (opt-in, see kit2.tsx)
+export * from "./kit2";
