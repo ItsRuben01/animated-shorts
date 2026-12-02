@@ -90,7 +90,7 @@ for s in job["shots"]:
     script_words = s["text"].split()
     for t in range(1, job["takes"] + 1):
         key = f"{s['id']:02d}_{t}"
-        path = f"{TAKES_DIR}/shot_{key[:2]}_t{t}.wav"
+        path = f"{TAKES_DIR}/shot_{s['id']:02d}_t{t}.wav"
         if not os.path.exists(path) or (key in align and key not in redo):
             continue
         wav = to_24k_mono(path)
