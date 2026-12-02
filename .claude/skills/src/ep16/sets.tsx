@@ -8,8 +8,10 @@ import type { V3 } from "../engine/Stage";
 import { LAYER_FX, LAYER_INK } from "../engine/Stage";
 import { useT } from "../ep6/sets";
 import { ramp, ease } from "./world";
-export { Turbo, Engine, Truck, Liner, Plane, OldCar, F1Car, Hatch, SheetEngine, LibertyV12, CarWheel, TurboWheel, Studio, StudioEnv } from "./models";
-import { StudioEnv as Env, Studio as StudioSet } from "./models";
+export { Turbo, Engine, Truck, SheetEngine, LibertyV12, CarWheel, TurboWheel, StudioEnv } from "./models";
+import { StudioEnv as Env } from "./models";
+import { WorkshopEnv, TownEnv, CanyonEnv, SeaEnv, SkyEnv, Car, F1, Aircraft, Ship, CAR_SPECS, Cel, CBox } from "../engine/kit2";
+import type { CarModel } from "../engine/kit2";
 
 export { useT };
 export type N = number | ((t: number) => number);
@@ -45,20 +47,10 @@ export const Plaque: React.FC<{ text: string | string[]; pos: V3; w?: number; h?
   );
 };
 
-// ---------- the workshop hangar (chapter hub) ----------
-// the "workshop" is now a dark realistic studio: lacquered floor, soft halo, rim lights (+ an optional dim tool wall)
-export const Hangar: React.FC<{ z?: number; bench?: boolean; warm?: boolean }> = ({ bench = true, warm = false }) => (
-  <group>
-    <StudioSet glow={warm ? "rgba(255,150,80,0.45)" : "rgba(120,160,255,0.5)"} key2={warm ? "#ffb070" : "#ffd2a8"} />
-    {bench ? (
-      <group position={[-8.5, 0, -6]}>
-        <mesh position={[0, 2.2, -0.4]}><boxGeometry args={[5, 3.4, 0.1]} /><meshPhysicalMaterial color="#141822" roughness={0.6} metalness={0.4} /></mesh>
-        {[-1.6, -0.8, 0, 0.8, 1.6].map((x, i) => <mesh key={x} position={[x, 2.2 + (i % 2) * 0.3, -0.3]}><boxGeometry args={[0.1, 0.9 + i * 0.12, 0.05]} /><meshPhysicalMaterial color="#9aa2ae" roughness={0.2} metalness={1} /></mesh>)}
-        <mesh position={[0, 1.0, 0.4]}><boxGeometry args={[5, 0.12, 1.4]} /><meshPhysicalMaterial color="#1c1f28" roughness={0.3} metalness={0.6} /></mesh>
-      </group>
-    ) : null}
-  </group>
-);
+// ---------- the workshop (chapter hub + turbo hero): kit v2 daylight workshop ----------
+// (the room HDR stays on so the metal of the turbo / engine keeps its reflections)
+export const Studio: React.FC = () => <group><Env intensity={0.55} /><WorkshopEnv back={-12} /></group>;
+export const Hangar: React.FC<{ z?: number; bench?: boolean; warm?: boolean }> = () => <Studio />;
 
 // a stream of small spheres along a path p(u) (u 0..1), flowing at `speed`
 export const Stream: React.FC<{ path: (u: number) => V3; n?: number; color?: string; size?: number; speed?: number; on?: N; glow?: boolean }> = ({
@@ -167,64 +159,74 @@ export const Patent: React.FC<{ pos?: V3; rot?: V3; s?: number }> = ({ pos = [0,
   );
 };
 
-// ---------- mountain (Pikes Peak) + a 1918 truck carrying an aircraft engine ----------
-// Pikes Peak as a dark diorama: rock floor, snow-capped peaks fading into the dark, rocks and snow patches
-export const Mountain: React.FC = () => (
-  <group>
-    <StudioSet floor="rock" glow="rgba(170,190,255,0.45)" glowZ={-60} glowSize={140} reach={3} />
-    {[[-18, -30, 26, 30], [10, -40, 34, 36], [36, -26, 18, 22], [-40, -20, 16, 18]].map(([x, z, h, r], i) => (
-      <group key={i} position={[x, 0, z]}>
-        <mesh position={[0, h / 2, 0]} castShadow receiveShadow><coneGeometry args={[r, h, 9]} /><meshPhysicalMaterial color="#3a3442" roughness={0.9} flatShading /></mesh>
-        <mesh position={[0, h * 0.8, 0]}><coneGeometry args={[r * 0.4, h * 0.4, 9]} /><meshPhysicalMaterial color="#e8eef8" roughness={0.6} flatShading /></mesh>
-      </group>
-    ))}
-    {Array.from({ length: 18 }).map((_, i) => (
-      <mesh key={i} position={[(hash(i) - 0.5) * 30, 0.3, -2 - hash(i + 4) * 12]} scale={[0.6 + hash(i + 1), 0.4 + hash(i + 2) * 0.5, 0.6]} castShadow><dodecahedronGeometry args={[1, 0]} /><meshPhysicalMaterial color="#4a4450" roughness={0.85} flatShading /></mesh>
-    ))}
-    {Array.from({ length: 10 }).map((_, i) => (
-      <mesh key={"s" + i} position={[(hash(i + 20) - 0.5) * 26, 0.02, -1 - hash(i + 30) * 10]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.8 + hash(i) * 1.2, 12]} /><meshPhysicalMaterial color="#dfe6f2" roughness={0.5} /></mesh>
-    ))}
-  </group>
-);
-// ---------- a 1920s passenger liner (two funnels) on the open sea ----------
-// a dark, glassy night sea with slow swell lines and a cool halo on the horizon
-export const Sea: React.FC = () => {
+// ---------- Pikes Peak: the canyon road with snow on the high strata ----------
+export const Mountain: React.FC = () => <group><Env intensity={0.45} /><CanyonEnv snow bridge={false} /></group>;
+// ---------- the 1926 liner on the open sea ----------
+export const Sea: React.FC = () => <group><Env intensity={0.45} /><SeaEnv /></group>;
+// ---------- the WWII sky ----------
+export const Clouds: React.FC<{ y?: number; n?: number; drift?: number }> = () => <group><Env intensity={0.45} /><SkyEnv /></group>;
+// ---------- today's street (track = the circuit version for the F1 pit) ----------
+export const Street: React.FC<{ track?: boolean }> = ({ track = false }) => <group><Env intensity={0.45} /><TownEnv track={track} /></group>;
+
+// ======================= vehicles: thin wrappers around the kit v2 models =======================
+// cars: kit v2 Car + the story extras (2002 turbo spoiler with the mirrored word, side stripes, the "boost" tank, rear badge)
+export const OldCar: React.FC<{ pos?: V3; rotY?: number; color?: string; spoiler?: boolean; s?: number; jolt?: N; tank?: boolean; model?: CarModel; badge?: string; spin?: number }> = ({
+  pos = [0, 0, 0], rotY = 0, color = "#e8e4da", spoiler = false, s = 1, jolt = 0, tank = false, model = "bmw", badge, spin = 0,
+}) => {
   const t = useT();
+  const j = num(jolt, t);
+  const S = CAR_SPECS[model];
+  const xF = S.L / 2, xR = -S.L / 2;
   return (
-    <group>
-      <StudioSet floor="water" floorY={-0.25} glow="rgba(110,170,255,0.5)" glowZ={-55} glowSize={140} reach={3} />
-      {Array.from({ length: 26 }).map((_, i) => (
-        <mesh key={i} position={[(hash(i) - 0.5) * 40 + Math.sin(t * 0.6 + i) * 0.4, -0.2, -2 - hash(i + 3) * 24]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[1.6 + hash(i + 9) * 1.4, 0.05]} /><meshBasicMaterial color="#7fa8d8" transparent opacity={0.5} />
-        </mesh>
-      ))}
+    <group position={pos} rotation={[0, rotY, 0]} scale={s}>
+      <Car model={model} color={color} roll={-0.05 * j} spin={spin}>
+        {spoiler ? (
+          <group position={[xF - 0.02, 0.22, 0]} rotation={[0, Math.PI / 2, 0]}>
+            <CBox s={[S.W * 0.9, 0.14, 0.16]} c="#1e1e24" />
+            <Plaque text="turbo" pos={[0, 0, 0.09]} w={1.0} h={0.12} bg="#1e1e24" fg="#f2c14e" mirror />
+          </group>
+        ) : null}
+        {spoiler ? [0, 1, 2].flatMap((i) => [-1, 1].map((sd) => <mesh key={"s" + i + sd} position={[0.05, 0.56 - i * 0.045, sd * (S.W / 2) * 0.995]}><boxGeometry args={[S.L * 0.62, 0.032, 0.012]} /><Cel c={["#f2c14e", "#e0702a", "#c0392b"][i]} /></mesh>)) : null}
+        {tank ? <group position={[1.3, 0.95, 0.45]}><Cyl r={0.16} h={0.36} color="#7fc8ff" rough={0.15} /><mesh scale={0.22} layers={LAYER_FX}><sphereGeometry args={[1, 12, 10]} /><meshBasicMaterial color="#7fc8ff" transparent opacity={0.35} toneMapped={false} /></mesh></group> : null}
+        {badge ? <Plaque text={badge} pos={[xR - 0.03, 0.74, 0]} rotY={-Math.PI / 2} w={0.5} h={0.17} bg="#d8dce4" fg="#1e1e24" /> : null}
+      </Car>
     </group>
   );
 };
-// ---------- sky: clouds + generic WWII-style aircraft ----------
-// the sky: night-blue studio, no floor, soft lit cloud banks drifting below the aircraft
-export const Clouds: React.FC<{ y?: number; n?: number; drift?: number }> = ({ y = -6, n = 22, drift = 2 }) => {
+export const Hatch: React.FC<{ pos?: V3; rotY?: number; color?: string; badge?: string; s?: number }> = (p) => <OldCar {...p} model="hatch" color={p.color ?? "#3f6fae"} />;
+
+// 1977 turbo F1: kit v2 F1 + the "yellow teapot" smoke
+export const F1Car: React.FC<{ pos?: V3; rotY?: number; color?: string; smoke?: N; s?: number }> = ({ pos = [0, 0, 0], rotY = 0, color = "#f2c230", smoke = 0, s = 1 }) => {
   const t = useT();
+  const k = clamp(num(smoke, t));
   return (
-    <group>
-      <StudioSet floor="none" glow="rgba(150,180,255,0.55)" glowZ={-70} glowSize={160} reach={3} />
-      {Array.from({ length: n }).map((_, i) => (
-        <group key={i} position={[((hash(i) - 0.5) * 80 + t * drift + 40) % 80 - 40, y + hash(i + 2) * 3, -6 - hash(i + 5) * 40]}>
-          {[0, 1, 2, 3].map((j) => <mesh key={j} position={[j * 1.5 - 2.2, (j % 2) * 0.5, (j % 3) * 0.4]} scale={[2.2, 1.1 + (j % 2) * 0.4, 1.6]}><sphereGeometry args={[1, 16, 12]} /><meshPhysicalMaterial color="#b8c6e4" roughness={0.95} transparent opacity={0.92} /></mesh>)}
-        </group>
-      ))}
+    <group position={pos} rotation={[0, rotY, 0]} scale={s}>
+      <F1 color={color} />
+      {k > 0.02 ? Array.from({ length: 14 }).map((_, i) => {
+        const u = (t * 0.7 + i / 14) % 1;
+        return <mesh key={i} position={[-2.4 - u * 3.6, 0.7 + u * 2.0, (hash(i) - 0.5) * 0.9]} scale={(0.3 + u * 1.3) * k} layers={LAYER_FX}><sphereGeometry args={[1, 14, 10]} /><Cel c={u < 0.3 ? "#9a9ca6" : "#e6e8ee"} steps={1} opacity={0.85 * (1 - u)} /></mesh>;
+      }) : null}
     </group>
   );
 };
-// ---------- street of today ----------
-// "the street" as a car-reveal studio: polished dark asphalt, faint lane lines, light strips reflected in the paint
-export const Street: React.FC = () => (
-  <group>
-    <StudioSet floor="asphalt" glow="rgba(140,170,255,0.5)" glowZ={-14} glowSize={48} reach={1.4} />
-    {Array.from({ length: 12 }).map((_, i) => <mesh key={i} position={[-30 + i * 5.5, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[2, 0.16]} /><meshPhysicalMaterial color="#c9ccd4" roughness={0.4} /></mesh>)}
-    {[-6, 0, 6].map((x) => <mesh key={"l" + x} position={[x, 9, -2]} rotation={[Math.PI / 2, 0, 0]} layers={LAYER_FX}><planeGeometry args={[4, 0.3]} /><meshBasicMaterial color="#ffffff" toneMapped={false} /></mesh>)}
-  </group>
-);
+
+// WWII aircraft: kit v2 Aircraft (turbo glow built in) + the x-ray ducts of the fighter (air in blue, exhaust in orange)
+export const Plane: React.FC<{ pos?: V3; rot?: V3; s?: number; kind?: "bomber" | "fighter" | "biplane"; color?: string; turbo?: N; xray?: boolean }> = ({
+  pos = [0, 0, 0], rot = [0, 0, 0], s = 1, kind = "bomber", color, turbo = 0, xray = false,
+}) => {
+  const t = useT();
+  const g = clamp(num(turbo, t));
+  const col = color ?? (kind === "fighter" ? "#7d8a62" : kind === "biplane" ? "#c9b48a" : "#b9c0c8");
+  return (
+    <group position={pos} rotation={rot} scale={s}>
+      <Aircraft kind={kind} color={col} accent={kind === "fighter" ? "#c0392b" : "#2f4e8a"} turbo={turbo} />
+      {xray ? [-0.18, 0.18].map((z) => <mesh key={z} position={[0.5, -0.3, z]} rotation={[0, 0, Math.PI / 2]} layers={LAYER_FX}><cylinderGeometry args={[0.07, 0.07, 3.8, 8]} /><meshBasicMaterial color={z < 0 ? AIR : GAS} toneMapped={false} transparent opacity={0.3 + 0.7 * g} /></mesh>) : null}
+    </group>
+  );
+};
+
+// the 1926 liner: kit v2 Ship
+export const Liner: React.FC<{ pos?: V3; s?: number; smoke?: N }> = ({ pos = [0, 0, 0], s = 1, smoke = 1 }) => <Ship pos={pos} s={s} smoke={smoke} />;
 
 // ---------- the shaft in its bearing, floating on an oil film (close-up) ----------
 export const Bearing: React.FC<{ pos?: V3; s?: number; heat?: N; oil?: N; burnt?: N }> = ({ pos = [0, 2, 0], s = 1, heat = 0.4, oil = 1, burnt = 0 }) => {

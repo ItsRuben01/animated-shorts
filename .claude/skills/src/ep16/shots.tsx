@@ -11,6 +11,7 @@ import { Counter, ProgressCards } from "../engine/Hud";
 import type { Lang } from "../engine/Hud";
 import { CommentCTA } from "../engine/CommentCTA";
 import { Box } from "../engine/kit";
+import { Cel } from "../engine/kit2";
 import { guide, buchi, moss, pilot, driver } from "./cast";
 import {
   Balance, Bearing, Clouds, Engine, F1Car, Gauge, Hangar, Hatch, LagBars, Liner, Mountain, OldCar, Patent, Plane, Plaque,
@@ -48,7 +49,7 @@ const Hero: React.FC<{ dur: number; c?: ReturnType<typeof cam>; look?: Look; hea
   <Stage look={look} dur={dur} cam={c ?? push([0, 3.2, 9.5], [0, 2.6, 0], 0.12)}>
     <Studio />
     {/* low glossy plinth */}
-    <mesh position={[0, 0.3, 0]} receiveShadow castShadow><cylinderGeometry args={[2.6, 2.8, 0.6, 64]} /><meshPhysicalMaterial color="#141824" roughness={0.2} metalness={0.7} clearcoat={1} /></mesh>
+    <mesh position={[0, 0.3, 0]} receiveShadow castShadow><cylinderGeometry args={[2.6, 2.8, 0.6, 64]} /><Cel c="#3a4250" /></mesh>
     <Turbo pos={HERO_POS} s={1.3} heat={heat} open={open} spin={spin} flow={flow} air={air} explode={explode} cad={cad} />
     {guy ? <Guy pos={[-4.4, 0, 1.6]} pose={{ armR: "point", look: 0.7, ...guy }} /> : null}
     {children}
@@ -98,7 +99,7 @@ const Garage: React.FC<{ dur: number; c?: ReturnType<typeof cam>; children?: Rea
 );
 const Pit: React.FC<{ dur: number; c?: ReturnType<typeof cam>; smoke?: number | ((t: number) => number); children?: React.ReactNode }> = ({ dur, c, smoke = 0, children }) => (
   <Stage look={pitLook} dur={dur} cam={c ?? orbit([4, 2.2, 9], [0, 0.8, 0], -1.6)}>
-    <Street />
+    <Street track />
     <F1Car pos={[0, 0, 0]} rotY={0.2} smoke={smoke} />
     {children}
   </Stage>
