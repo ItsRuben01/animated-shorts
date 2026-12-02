@@ -58,7 +58,6 @@ export const KitTest: React.FC<{ view?: number }> = ({ view = 1 }) => {
       <TownEnv />
       <Car model="bmw" color="#c3c8d0" pos={[-2.6, 0, 1.6]} rotY={0.25} />
       <Car model="hatch" color="#c0392b" pos={[3.2, 0, -1.8]} rotY={0.25} />
-      <Car model="jetfire" color="#6e2228" pos={[9, 0, 1.6]} rotY={0.25} />
       <Toon spec={MEME_CAST.mechanic} pos={[0.6, 0.16, 4.6]} h={2.4} pose={{ armR: "wave", look: -0.3 }} />
     </Stage>
   );

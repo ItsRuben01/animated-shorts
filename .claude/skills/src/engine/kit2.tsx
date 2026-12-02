@@ -334,13 +334,20 @@ export const CanyonEnv: React.FC<{ snow?: boolean; river?: boolean; bridge?: boo
       {/* boulders + shrubs on the ledge */}
       {Array.from({ length: 16 }).map((_, i) => <mesh key={"bo" + i} position={[-70 + i * 9 + hash(i) * 4, 0.25, -4.5 - hash(i + 3) * 3]} scale={[0.6 + hash(i) * 0.9, 0.4 + hash(i + 1) * 0.6, 0.6 + hash(i + 2) * 0.6]} castShadow receiveShadow><dodecahedronGeometry args={[1, 0]} /><Cel c={["#b5734a", "#c98a5a", "#a8673e"][i % 3]} /></mesh>)}
       {Array.from({ length: 20 }).map((_, i) => <mesh key={"sh" + i} position={[-75 + i * 7.5 + hash(i + 8) * 3, 0.35, -3.2 - hash(i + 5) * 4]} scale={0.35 + hash(i) * 0.3} castShadow><icosahedronGeometry args={[1, 0]} /><Cel c={snow ? "#5f8a5a" : "#7a9a4a"} /></mesh>)}
-      {/* far mesas */}
-      {Array.from({ length: 6 }).map((_, i) => (
-        <group key={"m" + i} position={[-70 + i * 28, 0, -70 - hash(i) * 30]}>
-          {Array.from({ length: 5 }).map((_, k) => { const w = (18 + hash(i) * 10) * (1 - k * 0.07), hh = (18 + hash(i + 3) * 12) / 5; return (
-            <CBox key={k} s={[w + hash(i * 7 + k) * 2, hh, 14 - k * 0.8]} p={[(hash(i + k) - 0.5) * 1.5, hh * (k + 0.5), 0]} c={snow && k === 4 ? "#f2f5fa" : ["#d99a62", "#cc7d4e", "#e2b27a", "#c26a40", "#e0b070"][(i + k) % 5]} />); })}
-        </group>
-      ))}
+      {/* far mesas / buttes: stacked irregular frustums (sloped walls) in strata colours */}
+      {Array.from({ length: 6 }).map((_, i) => {
+        const W = 9 + hash(i) * 6, H = 14 + hash(i + 3) * 12;
+        return (
+          <group key={"m" + i} position={[-70 + i * 28, 0, -70 - hash(i) * 30]} rotation={[0, hash(i + 9) * 3, 0]} scale={[1.6, 1, 1]}>
+            {Array.from({ length: 5 }).map((_, k) => {
+              const r0 = W * (1.25 - k * 0.12), r1 = W * (1.25 - (k + 1) * 0.12) * (k === 4 ? 0.96 : 1), h = H / 5;
+              return <mesh key={k} position={[(hash(i + k) - 0.5) * 0.8, h * (k + 0.5), 0]} castShadow receiveShadow>
+                <cylinderGeometry args={[r1, r0, h, 7, 1]} /><Cel c={snow && k === 4 ? "#f2f5fa" : ["#d99a62", "#cc7d4e", "#e2b27a", "#c26a40", "#e0b070"][(i + k) % 5]} />
+              </mesh>;
+            })}
+          </group>
+        );
+      })}
       {/* the drop in front + river far below with foam */}
       <CBox s={[160, 30, 1]} p={[0, -15.5, 6.2]} c="#a8603c" />
       {river ? <>
@@ -395,15 +402,26 @@ export const WorkshopEnv: React.FC<{ back?: number }> = ({ back = -9 }) => (
     <CBox s={[0.4, 9, 30]} p={[-15, 4.5, back + 15]} c="#ece6d8" />
     <CBox s={[0.5, 1.0, 30]} p={[-14.95, 0.5, back + 15]} c="#6b7a8a" />
     <CBox s={[0.12, 3.2, 1.6]} p={[-14.75, 1.6, back + 4]} c="#3f6fae" />
-    {/* pegboard with hanging tools */}
+    {/* pegboard with tool silhouettes painted behind real tools */}
     <group position={[-7.5, 2.6, back + 0.25]}>
       <CBox s={[5, 2.4, 0.06]} c="#c9a77a" />
-      {[[-1.8, "#c0392b"], [-1.0, "#3a4250"], [-0.2, "#3a4250"], [0.6, "#f2c230"], [1.4, "#3a4250"]].map(([x, c], i) => (
-        <group key={i} position={[x as number, 0.2, 0.08]}>
-          <CBox s={[0.12, 0.9 + (i % 2) * 0.3, 0.05]} c={c as string} />
-          <CBox s={[0.32, 0.16, 0.06]} p={[0, (0.9 + (i % 2) * 0.3) / 2, 0]} c={c as string} />
-        </group>
-      ))}
+      {/* open-end spanners (C head = half torus) */}
+      {[[-1.9, 0.9], [-1.5, 0.7]].map(([x, L], i) => <group key={"sp" + i} position={[x, 0, 0.07]}>
+        <CBox s={[0.1, L, 0.03]} c="#9aa2ae" />
+        {[1, -1].map((e) => <mesh key={e} position={[0, (e * L) / 2 + e * 0.05, 0]} rotation={[0, 0, e > 0 ? 0 : Math.PI]}><torusGeometry args={[0.09, 0.035, 6, 14, Math.PI * 1.3]} /><Cel c="#9aa2ae" /></mesh>)}
+      </group>)}
+      {/* hammer */}
+      <group position={[-0.7, -0.05, 0.07]}><CBox s={[0.08, 0.9, 0.04]} c="#8a5a3a" /><CBox s={[0.42, 0.13, 0.08]} p={[0, 0.48, 0]} c="#3a3f4a" /></group>
+      {/* screwdrivers */}
+      {[[0.1, "#c0392b"], [0.5, "#f2c230"], [0.9, "#2f6fbf"]].map(([x, c], i) => <group key={"sd" + i} position={[x as number, 0, 0.07]}>
+        <mesh position={[0, 0.25, 0]}><capsuleGeometry args={[0.07, 0.25, 4, 10]} /><Cel c={c as string} /></mesh>
+        <CCyl r={0.018} h={0.5} p={[0, -0.18, 0]} c="#cfd3da" />
+      </group>)}
+      {/* pliers */}
+      <group position={[1.6, 0, 0.07]}>
+        {[-1, 1].map((sd) => <CBox key={sd} s={[0.06, 0.75, 0.03]} p={[sd * 0.07, -0.15, 0]} r={[0, 0, sd * 0.12]} c="#c0392b" />)}
+        <CBox s={[0.16, 0.25, 0.04]} p={[0, 0.32, 0]} c="#9aa2ae" />
+      </group>
     </group>
     {/* shelves with tins */}
     <group position={[9.5, 0, back + 0.8]}>
@@ -432,10 +450,20 @@ export const WorkshopEnv: React.FC<{ back?: number }> = ({ back = -9 }) => (
       {Array.from({ length: 6 }).map((_, i) => <CBox key={i} s={[4.6, 0.12, 0.2]} p={[0, 4.75 + i * 0.13, 0]} c="#9aa2ae" />)}
       {[-2.3, 2.3].map((x) => <CBox key={x} s={[0.25, 5.4, 0.3]} p={[x, 2.7, 0]} c="#6b7a8a" />)}
     </group>
-    {/* two-post car lift */}
+    {/* two-post car lift: posts, solid top beam, swing arms with rubber pads */}
     <group position={[0, 0, back + 5.5]}>
-      {[-2.2, 2.2].map((x) => <group key={x}><CBox s={[0.4, 4.2, 0.4]} p={[x, 2.1, 0]} c="#2f6fbf" /><CBox s={[0.7, 0.2, 0.7]} p={[x, 0.1, 0]} c="#2a2f3a" /><CBox s={[1.6, 0.12, 0.18]} p={[x * 0.75, 1.6, 0.3]} c="#f2c230" /></group>)}
-      <CBox s={[4.8, 0.25, 0.3]} p={[0, 4.15, 0]} c="#2f6fbf" />
+      {[-2.2, 2.2].map((x) => <group key={x}>
+        <CBox s={[0.42, 4.3, 0.42]} p={[x, 2.15, 0]} c="#2f6fbf" />
+        <CBox s={[0.8, 0.18, 0.8]} p={[x, 0.09, 0]} c="#2a2f3a" />
+        <CBox s={[0.3, 0.5, 0.5]} p={[x * 0.9, 0.55, 0]} c="#3a4250" />
+        {[-1, 1].map((sd) => <group key={sd} position={[x * 0.9, 0.42, 0]} rotation={[0, sd * (x > 0 ? 0.5 : -0.5) + (x > 0 ? Math.PI : 0), 0]}>
+          <CBox s={[1.5, 0.1, 0.16]} p={[0.75, 0, 0]} c="#f2c230" />
+          <CBox s={[0.8, 0.1, 0.12]} p={[1.3, 0.02, 0]} c="#e0b020" />
+          <CCyl r={0.12} h={0.1} p={[1.65, 0.1, 0]} c="#1e1e24" />
+        </group>)}
+      </group>)}
+      <CBox s={[4.9, 0.42, 0.46]} p={[0, 4.2, 0]} c="#2f6fbf" />
+      <CBox s={[4.2, 0.08, 0.1]} p={[0, 3.9, 0.2]} c="#1e1e24" />
     </group>
     {/* red tool cabinet, tyre stack, oil drums, compressor + hose reel, wall clock, posters */}
     <group position={[-3.2, 0, back + 1.0]}>
@@ -580,7 +608,7 @@ const carGeo = (S: CarSpec) => {
   const top = smooth(xs.map((x) => interp(S.top, x)), 4);
   const R = S.r + 0.08;
   const bot = smooth(xs.map((x) => { let y = S.bottom; for (const xw of [S.wb / 2, -S.wb / 2]) if (Math.abs(x - xw) < R) y = Math.max(y, S.r + Math.sqrt(R * R - (x - xw) ** 2) - 0.03); return y; }), 1);
-  const hwAt = (x: number) => { const u = Math.abs((2 * (x - xR)) / (xF - xR) - 1); const k = Math.max(0, (u - 0.86) / 0.14); return (S.W / 2) * Math.sqrt(Math.max(0.42, 1 - 0.58 * k * k)); };
+  const hwAt = (x: number) => { const u = Math.abs((2 * (x - xR)) / (xF - xR) - 1); const k = Math.max(0, (u - 0.86) / 0.14); return (S.W / 2) * Math.sqrt(Math.max(0.56, 1 - 0.44 * k * k)); };
   const body = loftGeo(xs.map((x, i) => ({ x, b: Math.min(bot[i], top[i] - 0.06), t: top[i], wb: hwAt(x) * 0.97, wt: hwAt(x) * 0.92 })), S.n);
   const g0 = S.gh[0][0], g3 = S.gh[3][0], M = 50;
   const gx = Array.from({ length: M + 1 }, (_, i) => g0 + ((g3 - g0) * i) / M);
@@ -588,12 +616,26 @@ const carGeo = (S: CarSpec) => {
   const belt = gx.map((x) => interp(S.top, x) - 0.03);
   const ghW = S.Wg / 2;
   const glass = loftGeo(gx.map((x, i) => ({ x, b: belt[i], t: Math.max(belt[i] + 0.02, roof[i]), wb: Math.min(ghW, hwAt(x) * 0.9), wt: ghW * 0.74 })), 4, 32, false);
-  const r1 = S.gh[1][0] - 0.05, r2 = S.gh[2][0] + 0.12, K = 24;
+  const r1 = S.gh[1][0] + 0.02, r2 = S.gh[2][0] - 0.02, K = 24;
   const rx = Array.from({ length: K + 1 }, (_, i) => r1 + ((r2 - r1) * i) / K);
-  const roofCap = loftGeo(rx.map((x) => { const y = interp(S.gh, x); return { x, b: y - 0.05, t: y + 0.015, wb: ghW * 0.77, wt: ghW * 0.72 }; }), 4, 28, false);
+  const roofCap = loftGeo(rx.map((x) => { const y = interp(S.gh, x); return { x, b: y - 0.045, t: y + 0.012, wb: ghW * 0.765, wt: ghW * 0.735 }; }), 4, 28, false);
   // fender lips: half-ring around each arch, flush with the body side
   const lip = new THREE.TorusGeometry(R + 0.005, 0.024, 8, 24, Math.PI);
-  return { body, glass, roofCap, lip, hwAt, xF, xR, R };
+  // dark inner wheel-house liner (upper half-cylinder) so each arch has real depth
+  const liner = new THREE.CylinderGeometry(R - 0.01, R - 0.01, 0.42, 24, 1, true, Math.PI / 2, Math.PI);
+  liner.rotateX(Math.PI / 2);
+  // where is the body surface? top / bottom at x, and the half-width of the section at height y
+  const topAt = (x: number) => interp(S.top, x);
+  const botAt = (x: number) => { let y = S.bottom; for (const xw of [S.wb / 2, -S.wb / 2]) if (Math.abs(x - xw) < R) y = Math.max(y, S.r + Math.sqrt(R * R - (x - xw) ** 2) - 0.03); return Math.min(y, topAt(x) - 0.06); };
+  const zAt = (x: number, y: number) => {
+    const b = botAt(x), t = topAt(x), hw = hwAt(x), yc = (t + b) / 2, hh = (t - b) / 2;
+    if (y <= b || y >= t) return 0;
+    const v = (y - yc) / hh, nn = v < 0 ? S.n * 1.8 : S.n;
+    const sinA = Math.pow(Math.abs(v), nn / 2), cosA = Math.sqrt(Math.max(0, 1 - sinA * sinA));
+    const k = (y - b) / (t - b);
+    return (hw * 0.97 + (hw * 0.92 - hw * 0.97) * k) * Math.pow(cosA, 2 / S.n);
+  };
+  return { body, glass, roofCap, lip, liner, hwAt, topAt, botAt, zAt, xF, xR, R };
 };
 // a full car: lofted body, arches wrapping the tyres (tyres inside the body line), glass with interior, framed lamps,
 // grille, bumpers with relief, mirrors, door lines; `hood` / `trunk` 0..1 open them.
@@ -618,7 +660,7 @@ export const Car: React.FC<{ pos?: V3; rotY?: number; color?: string; model?: Ca
       {/* glass: see-through with the interior visible */}
       <mesh geometry={G.glass}><meshToonMaterial color="#3e6690" gradientMap={celRamp(2)} transparent opacity={0.82} depthWrite={false} /></mesh>
       <mesh geometry={G.roofCap} castShadow><Cel c={roofCol} /></mesh>
-      {pillar(S.gh[3][0], S.gh[2][0], 0.04)}
+      {pillar(S.gh[3][0], S.gh[2][0], 0.046)}
       {pillar(S.gh[0][0], S.gh[1][0], model === "911" || model === "hatch" ? 0.045 : 0.055)}
       {S.bpillar != null ? [-1, 1].map((sd) => <Tube key={"b" + sd} a={[S.bpillar!, belt(S.bpillar!), sd * Math.min(ghW, G.hwAt(S.bpillar!) * 0.9)]} b={[S.bpillar!, interp(S.gh, S.bpillar!), sd * ghW * 0.75]} r={0.035} c={roofCol} />) : null}
       {/* interior: two front seats, rear bench, dashboard, steering wheel + column, gear lever */}
@@ -639,31 +681,41 @@ export const Car: React.FC<{ pos?: V3; rotY?: number; color?: string; model?: Ca
       {[S.wb / 2, -S.wb / 2].flatMap((x) => [-1, 1].map((sd) => (
         <mesh key={"lip" + x + sd} geometry={G.lip} position={[x, S.r, sd * (G.hwAt(x) * 0.95 + (S.fenderFlare ?? 0))]} castShadow><Cel c={col} /></mesh>
       )))}
+      {[S.wb / 2, -S.wb / 2].flatMap((x) => [-1, 1].map((sd) => (
+        <mesh key={"lin" + x + sd} geometry={G.liner} position={[x, S.r, sd * (G.hwAt(x) * 0.95 - 0.2)]}><Cel c="#121318" side={THREE.DoubleSide} /></mesh>
+      )))}
       {/* belt-line rubber strip along the bottom of the windows */}
       {[-1, 1].map((sd) => <mesh key={"belt" + sd} position={[(S.gh[0][0] + S.gh[3][0]) / 2, belt((S.gh[0][0] + S.gh[3][0]) / 2) + 0.012, sd * Math.min(ghW, G.hwAt(0) * 0.9) * 0.995]}><boxGeometry args={[S.gh[3][0] - S.gh[0][0], 0.035, 0.03]} /><Cel c={S.chrome ? "#e8ecf2" : "#16181e"} /></mesh>)}
       {/* door handles */}
       {[-1, 1].flatMap((sd) => [S.gh[3][0] - 0.35, (S.bpillar ?? 0) - 0.35].map((x) => <mesh key={"h" + sd + x} position={[x, belt(x) - 0.12, sd * G.hwAt(x) * 0.985]}><boxGeometry args={[0.16, 0.035, 0.03]} /><Cel c={S.chrome ? "#e8ecf2" : "#2a2c34"} /></mesh>))}
       {/* blank number plates front + rear (no text) */}
-      {[[xF - 0.03, 1], [xR + 0.03, -1]].map(([x, d]) => <group key={"pl" + d} position={[x as number, 0.42, 0]} rotation={[0, (d as number) > 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
-        <mesh position={[0, 0, 0.065]}><planeGeometry args={[0.52, 0.12]} /><Cel c="#1a1c22" /></mesh>
-        <mesh position={[0, 0, 0.07]}><planeGeometry args={[0.48, 0.09]} /><Cel c="#f2f2ee" /></mesh>
+      {[[G.xF, 1], [G.xR, -1]].map(([x, d]) => <group key={"pl" + d} position={[(x as number) + (d as number) * 0.006, G.botAt(x as number) + 0.27, 0]} rotation={[0, (d as number) > 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
+        <mesh><planeGeometry args={[0.5, 0.12]} /><Cel c="#1a1c22" /></mesh>
+        <mesh position={[0, 0, 0.003]}><planeGeometry args={[0.46, 0.09]} /><Cel c="#f2f2ee" /></mesh>
       </group>)}
       {/* door lines + mirrors on stalks */}
       {[-1, 1].flatMap((sd) => [S.gh[3][0] - 0.05, S.bpillar ?? (S.gh[0][0] + S.gh[3][0]) / 2].map((x) => (
         <mesh key={"d" + sd + x} position={[x, (belt(x) + S.bottom + 0.22) / 2, sd * G.hwAt(x) * 0.975]}><boxGeometry args={[0.014, belt(x) - S.bottom - 0.25, 0.012]} /><Cel c="#202228" /></mesh>
       )))}
-      {[-1, 1].map((sd) => <group key={"m" + sd} position={[S.gh[3][0] - 0.1, belt(S.gh[3][0]) + 0.08, sd * (G.hwAt(S.gh[3][0]) * 0.96)]}>
-        <CBox s={[0.04, 0.04, 0.14]} p={[0, 0, sd * 0.06]} c={trim} />
-        <mesh position={[0, 0.03, sd * 0.16]} scale={[0.07, 0.07, 0.1]}><sphereGeometry args={[1, 14, 10]} /><Cel c={col} /></mesh>
-      </group>)}
+      {[-1, 1].map((sd) => { const mx = S.gh[3][0] - 0.1, my = belt(mx) - 0.02, mz = G.zAt(mx, my); return <group key={"m" + sd} position={[mx, my, sd * mz]}>
+        <CBox s={[0.12, 0.05, 0.03]} p={[0, 0, -sd * 0.005]} c={trim} />
+        <CBox s={[0.04, 0.035, 0.1]} p={[0, 0.03, sd * 0.05]} c={trim} />
+        <mesh position={[0, 0.06, sd * 0.14]} scale={[0.07, 0.065, 0.1]}><sphereGeometry args={[1, 14, 10]} /><Cel c={col} /></mesh>
+      </group>; })}
       {/* bumpers with relief */}
-      {[xF, xR].map((x, i) => <group key={"bp" + i} position={[x + (i ? -0.02 : 0.02), 0.42, 0]}>
-        {S.chrome ? <mesh scale={[0.08, 0.075, G.hwAt(i ? xR + 0.2 : xF - 0.2) * 0.98]}><sphereGeometry args={[1, 16, 10]} /><Cel c={trim} /></mesh> : null}
-        {S.chrome ? [-1, 1].map((sd) => <CBox key={sd} s={[0.1, 0.18, 0.08]} p={[i ? -0.02 : 0.02, 0.04, sd * G.hwAt(i ? xR + 0.2 : xF - 0.2) * 0.6]} c={trim} />) : null}
-      </group>)}
+      {[G.xF, G.xR].map((x, i) => { const by = G.botAt(x) + 0.11, half = Math.max(0.2, G.zAt(x, by) - 0.02); return <group key={"bp" + i} position={[x + (i ? 0.02 : -0.02), by, 0]}>
+        <mesh rotation={[Math.PI / 2, 0, 0]} castShadow><capsuleGeometry args={[0.085, half * 2 - 0.17, 6, 14]} /><Cel c={S.chrome ? trim : mixc(col, "#2a2c34", 0.45)} /></mesh>
+        {S.chrome ? [-1, 1].map((sd) => <CBox key={sd} s={[0.12, 0.2, 0.07]} p={[i ? -0.03 : 0.03, 0.05, sd * half * 0.55]} c={trim} />) : null}
+      </group>; })}
       {/* lamps: framed round lamps (classics) or LED units, inner reflector + lens */}
-      {S.lamps.flatMap((l, i) => [-1, 1].map((sd) => (
-        <group key={"l" + i + sd} position={S.frog ? [xF - 0.42, interp(S.top, xF - 0.42) - 0.02, sd * l.z] : [xF + 0.005, l.y, sd * l.z]} rotation={S.frog ? [0, Math.PI / 2, -0.55] : [0, Math.PI / 2, 0]}>
+      {S.lamps.flatMap((l, i) => [-1, 1].map((sd) => {
+        const lr = l.r ?? Math.max(l.w ?? 0.3, l.h ?? 0.12) / 2;
+        const maxZ = Math.max(...S.lamps.map((q) => q.z));
+        // frog lamps sit sunk into the wing tops; face lamps are scaled in so they stay inside the nose outline
+        const fx = G.xF - 0.42, fy = G.topAt(fx) - 0.035;
+        const kz = S.frog ? Math.min(1, (G.zAt(fx, fy - 0.05) * 0.8) / maxZ) : Math.min(1, (G.zAt(G.xF, l.y) - lr - 0.04) / maxZ);
+        return (
+        <group key={"l" + i + sd} position={S.frog ? [fx, fy, sd * l.z * kz] : [G.xF + 0.004, l.y, sd * l.z * kz]} rotation={S.frog ? [0, Math.PI / 2, -0.55] : [0, Math.PI / 2, 0]}>
           {l.r ? <>
             <mesh><torusGeometry args={[l.r, 0.02, 8, 24]} /><Cel c={trim === "#2a2c34" ? "#d8dce4" : trim} /></mesh>
             <mesh position={[0, 0, -0.01]}><circleGeometry args={[l.r * 0.95, 24]} /><Glow c="#fff4d6" /></mesh>
@@ -672,21 +724,22 @@ export const Car: React.FC<{ pos?: V3; rotY?: number; color?: string; model?: Ca
             <mesh><planeGeometry args={[(l.w ?? 0.3) + 0.04, (l.h ?? 0.12) + 0.04]} /><Cel c="#1a1c22" /></mesh>
             <mesh position={[0, 0, 0.004]}><planeGeometry args={[l.w ?? 0.3, l.h ?? 0.12]} /><Glow c="#eef6ff" /></mesh>
           </>}
-        </group>
-      )))}
-      {S.tail.flatMap((l, i) => (l.z === 0 ? [0] : [-1, 1]).map((sd) => (
-        <group key={"t" + i + sd} position={[xR - 0.005, l.y, sd * l.z]} rotation={[0, -Math.PI / 2, 0]}>
-          <mesh><planeGeometry args={[l.w + 0.03, l.h + 0.03]} /><Cel c="#1a1c22" /></mesh>
-          <mesh position={[0, 0, 0.004]}><planeGeometry args={[l.w, l.h]} /><Glow c="#ff3a2a" /></mesh>
-        </group>
-      )))}
+        </group>); }))}
+      {S.tail.flatMap((l, i) => (l.z === 0 ? [0] : [-1, 1]).map((sd) => {
+        const room = G.zAt(G.xR, l.y) - 0.04;
+        const w = l.z === 0 ? Math.min(l.w, room * 2) : Math.min(l.w, room * 0.7), z = l.z === 0 ? 0 : Math.min(l.z, room - w / 2);
+        return (
+        <group key={"t" + i + sd} position={[G.xR - 0.004, l.y, sd * z]} rotation={[0, -Math.PI / 2, 0]}>
+          <mesh><planeGeometry args={[w + 0.03, l.h + 0.03]} /><Cel c="#1a1c22" /></mesh>
+          <mesh position={[0, 0, 0.004]}><planeGeometry args={[w, l.h]} /><Glow c="#ff3a2a" /></mesh>
+        </group>); }))}
       {/* grille: frame + horizontal slats */}
       {S.grille ? (S.grille.kidney
-        ? [-1, 1].map((sd) => <group key={"k" + sd} position={[xF + 0.01, S.grille!.y, sd * 0.09]} rotation={[0, Math.PI / 2, 0]}>
+        ? [-1, 1].map((sd) => <group key={"k" + sd} position={[G.xF + 0.004, S.grille!.y, sd * 0.09]} rotation={[0, Math.PI / 2, 0]}>
             <mesh><planeGeometry args={[0.15, S.grille!.h + 0.03]} /><Cel c={trim} /></mesh>
             <mesh position={[0, 0, 0.004]}><planeGeometry args={[0.11, S.grille!.h]} /><Cel c="#121318" /></mesh>
           </group>)
-        : <group position={[xF + 0.01, S.grille.y, 0]} rotation={[0, Math.PI / 2, 0]}>
+        : <group position={[G.xF + 0.004, S.grille.y, 0]} rotation={[0, Math.PI / 2, 0]} scale={[Math.min(1, (G.zAt(G.xF, S.grille.y) * 2 - 0.1) / (S.grille.w + 0.05)), 1, 1]}>
             <mesh><planeGeometry args={[S.grille.w + 0.05, S.grille.h + 0.05]} /><Cel c={trim} /></mesh>
             <mesh position={[0, 0, 0.004]}><planeGeometry args={[S.grille.w, S.grille.h]} /><Cel c="#121318" /></mesh>
             {Array.from({ length: Math.max(1, Math.round(S.grille.h / 0.05)) }).map((_, i) => <mesh key={i} position={[0, -S.grille!.h / 2 + 0.03 + i * 0.05, 0.008]}><planeGeometry args={[S.grille!.w, 0.012]} /><Cel c={trim} /></mesh>)}
@@ -740,8 +793,13 @@ export const F1: React.FC<{ pos?: V3; rotY?: number; color?: string; accent?: st
       <CBox s={[0.1, 0.06, 0.22]} p={[0.3, 0.95, 0]} c="#1e1e24" />
       {[-1, 1].map((sd) => <group key={"mi" + sd}><CCyl r={0.012} h={0.18} p={[0.45, 0.82, sd * 0.32]} c="#1e1e24" /><CBox s={[0.04, 0.06, 0.12]} p={[0.45, 0.92, sd * 0.34]} c={color} /></group>)}
       {/* front wing: 2 planes + end plates; rear wing: 3 planes on pylons + big end plates */}
-      {[0, 1].map((i) => <CBox key={"fw" + i} s={[0.32 - i * 0.08, 0.035, 1.9]} p={[2.2 - i * 0.2, 0.14 + i * 0.07, 0]} r={[0, 0, 0.08 + i * 0.12]} c={i ? accent : color} />)}
-      {[-0.96, 0.96].map((z) => <CBox key={"fe" + z} s={[0.5, 0.24, 0.03]} p={[2.1, 0.2, z]} c={accent} />)}
+      {[0, 1, 2].map((i) => <CBox key={"fw" + i} s={[0.42 - i * 0.1, 0.04, 2.1]} p={[2.25 - i * 0.22, 0.13 + i * 0.075, 0]} r={[0, 0, 0.06 + i * 0.14]} c={i === 1 ? accent : color} />)}
+      {[-1.06, 1.06].map((z) => <CBox key={"fe" + z} s={[0.72, 0.34, 0.035]} p={[2.08, 0.23, z]} c={accent} />)}
+      {[-0.2, 0.2].map((z) => <CBox key={"fp" + z} s={[0.06, 0.16, 0.035]} p={[2.15, 0.22, z]} c="#2a2a30" />)}
+      {/* roll hoop behind the driver + steering wheel */}
+      {[-1, 1].map((sd) => <CCyl key={"rh" + sd} r={0.03} h={0.42} p={[-0.18, 1.02, sd * 0.13]} rot={[sd * 0.25, 0, 0]} c="#2a2a30" />)}
+      <mesh position={[-0.18, 1.22, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.1, 0.03, 8, 16, Math.PI]} /><Cel c="#2a2a30" /></mesh>
+      <mesh position={[0.42, 0.86, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.09, 0.018, 8, 18]} /><Cel c="#1e1e24" /></mesh>
       {[0, 1, 2].map((i) => <CBox key={"rw" + i} s={[0.36 - i * 0.06, 0.04, 1.15]} p={[-2.05 + i * 0.14, 1.08 + i * 0.08, 0]} r={[0, 0, -0.1 - i * 0.12]} c={i === 0 ? color : accent} />)}
       {[-0.6, 0.6].map((z) => <CBox key={"re" + z} s={[0.65, 0.6, 0.03]} p={[-1.95, 1.0, z]} c={accent} />)}
       {[-0.12, 0.12].map((z) => <CBox key={"py" + z} s={[0.06, 0.45, 0.04]} p={[-1.88, 0.8, z]} c="#2a2a30" />)}
@@ -780,13 +838,18 @@ export const wingGeo = (span: number, root: number, tip: number, sweep = 0.2, di
 const latheX = (prof: P2[], seg = 40) => { const g = new THREE.LatheGeometry(prof.map(([x, r]) => new THREE.Vector2(Math.max(0.001, r), x)), seg); g.rotateZ(-Math.PI / 2); return g; };
 const Propeller: React.FC<{ r: number; n?: number; spin: number; hub?: string }> = ({ r, n = 3, spin, hub = "#d8dce4" }) => (
   <group rotation={[spin, 0, 0]}>
-    <mesh rotation={[0, 0, -Math.PI / 2]} castShadow><coneGeometry args={[r * 0.16, r * 0.4, 18]} /><Cel c={hub} /></mesh>
-    {Array.from({ length: n }).map((_, i) => <group key={i} rotation={[(i / n) * TAU, 0, 0]}>
-      <mesh position={[0, r * 0.46, 0]} rotation={[0.35, 0, 0]} scale={[0.035, r * 0.88, r * 0.11]} castShadow><cylinderGeometry args={[0.6, 1, 1, 8]} /><Cel c="#4a4e58" /></mesh>
-      <mesh position={[0, r * 0.93, 0]} rotation={[0.35, 0, 0]} scale={[0.036, r * 0.08, r * 0.07]}><boxGeometry args={[1, 1, 1]} /><Cel c="#f2c230" /></mesh>
-    </group>)}
-    {/* motion disc (FX) */}
-    <mesh rotation={[0, Math.PI / 2, 0]} layers={LAYER_FX}><circleGeometry args={[r, 32]} /><meshBasicMaterial color="#ffffff" transparent opacity={0.12} depthWrite={false} /></mesh>
+    <mesh rotation={[0, 0, -Math.PI / 2]} position={[r * 0.08, 0, 0]} castShadow><coneGeometry args={[r * 0.15, r * 0.42, 24]} /><Cel c={hub} /></mesh>
+    <mesh rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[r * 0.15, r * 0.15, r * 0.12, 24]} /><Cel c={hub} /></mesh>
+    {Array.from({ length: n }).map((_, i) => (
+      // the blade runs along +Y from the hub; its only rotation is the pitch about that same axis (no bend at the tip)
+      <group key={i} rotation={[(i / n) * TAU, 0, 0]}>
+        <group position={[0, r * 0.12, 0]} rotation={[0, 0.55, 0]}>
+          <mesh position={[0, r * 0.44, 0]} scale={[0.028, r * 0.46, r * 0.085]} castShadow><sphereGeometry args={[1, 16, 12]} /><Cel c="#3f434c" /></mesh>
+          <mesh position={[0, r * 0.82, 0]} scale={[0.0285, r * 0.08, r * 0.05]}><sphereGeometry args={[1, 12, 8]} /><Cel c="#f2c230" /></mesh>
+        </group>
+      </group>
+    ))}
+    <mesh rotation={[0, Math.PI / 2, 0]} layers={LAYER_FX}><circleGeometry args={[r * 0.98, 40]} /><meshBasicMaterial color="#ffffff" transparent opacity={0.1} depthWrite={false} /></mesh>
   </group>
 );
 const Gear: React.FC<{ p: V3; h?: number; r?: number }> = ({ p, h = 0.9, r = 0.28 }) => (
@@ -803,7 +866,8 @@ export const Aircraft: React.FC<{ pos?: V3; rot?: V3; s?: number; kind?: "bomber
   const spin = t * 50;
   const G = useMemo(() => {
     if (kind === "bomber") return {
-      fus: latheX([[-4.6, 0.04], [-4.2, 0.2], [-3.0, 0.44], [-1.0, 0.64], [1.0, 0.68], [3.0, 0.62], [3.9, 0.48], [4.3, 0.26], [4.42, 0.04]]),
+      fus: latheX([[-4.6, 0.04], [-4.2, 0.2], [-3.0, 0.44], [-1.0, 0.64], [1.0, 0.68], [3.0, 0.62], [3.7, 0.53]]),
+      nose: latheX([[3.69, 0.535], [3.9, 0.48], [4.1, 0.4], [4.28, 0.27], [4.38, 0.14], [4.42, 0.02]]),
       wing: wingGeo(6.0, 2.4, 1.0, 0.45, 0.07, 0.2), tail: wingGeo(2.1, 1.1, 0.5, 0.3, 0.02, 0.12), fin: wingGeo(2.3, 2.2, 0.8, 1.1, 0, 0.12),
       wingY: -0.12, wingX: 0.6, tailX: -3.7, finX: -3.5,
     };
@@ -831,10 +895,9 @@ export const Aircraft: React.FC<{ pos?: V3; rot?: V3; s?: number; kind?: "bomber
       {/* national-style roundels avoided: a simple accent band */}
       <mesh position={[G.tailX + 0.9, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[kind === "bomber" ? 0.5 : 0.42, kind === "bomber" ? 0.5 : 0.42, 0.18, 24, 1, true]} /><Cel c={accent} side={THREE.DoubleSide} /></mesh>
       {kind === "bomber" ? <>
-        <mesh position={[4.1, 0.08, 0]} scale={[0.5, 0.44, 0.44]}><sphereGeometry args={[1, 20, 14]} /><meshToonMaterial color="#bfe0f6" gradientMap={celRamp(2)} transparent opacity={0.55} /></mesh>
-        {[0, 1, 2, 3].map((k) => <mesh key={"nf" + k} position={[4.1, 0.08, 0]} rotation={[(k * Math.PI) / 4, 0, 0]} scale={[0.5, 0.44, 0.44]}><torusGeometry args={[1.0, 0.025, 6, 28, Math.PI]} /><Cel c="#2a2a30" /></mesh>)}
-        <mesh position={[2.85, 0.56, 0]} scale={[0.62, 0.26, 0.44]}><sphereGeometry args={[1, 18, 12]} /><meshToonMaterial color="#9fc8e8" gradientMap={celRamp(2)} transparent opacity={0.6} /></mesh>
-        {[-0.3, 0, 0.3].map((z) => <mesh key={z} position={[2.85, 0.6, z]} rotation={[0, 0, 0]}><torusGeometry args={[0.26, 0.015, 6, 20, Math.PI]} /><Cel c="#2a2a30" /></mesh>)}
+        {"nose" in G && G.nose ? <mesh geometry={G.nose}><meshToonMaterial color="#a9d4f2" gradientMap={celRamp(2)} transparent opacity={0.72} /></mesh> : null}
+        {/* cockpit: a low blister sunk into the fuselage so it follows its curve */}
+        <mesh position={[2.85, 0.42, 0]} scale={[0.7, 0.3, 0.42]}><sphereGeometry args={[1, 28, 18]} /><meshToonMaterial color="#8fbfe6" gradientMap={celRamp(2)} transparent opacity={0.8} /></mesh>
         <mesh position={[1.8, 0.68, 0]} scale={0.3}><sphereGeometry args={[1, 16, 12]} /><meshToonMaterial color="#9fc8e8" gradientMap={celRamp(2)} transparent opacity={0.6} /></mesh>
         <mesh position={[0.2, -0.64, 0]} scale={0.3}><sphereGeometry args={[1, 16, 12]} /><Cel c="#3a4250" /></mesh>
         {[-0.12, 0.12].map((z) => <CCyl key={z} r={0.025} h={0.6} p={[0.45, -0.66, z]} rot={[0, 0, Math.PI / 2]} c="#1e1e24" />)}
@@ -903,9 +966,19 @@ export const Ship: React.FC<{ pos?: V3; s?: number; smoke?: N; speed?: number; h
       {[-3.6, -1.2, 1.2].flatMap((x) => [-1, 1].flatMap((sd) => [-0.35, 0.35].map((dx) => <CBox key={"dv" + x + sd + dx} s={[0.05, 0.5, 0.05]} p={[x + dx, 3.25, sd * 1.0]} c="#f4f2ea" />)))}
       {/* deck crane forward + anchor */}
       <group position={[4.2, 1.3, 0]}><CCyl r={0.08} h={1.2} p={[0, 0.6, 0]} c="#c0392b" /><CBox s={[1.4, 0.07, 0.07]} p={[0.5, 1.25, 0]} r={[0, 0, 0.35]} c="#c0392b" /><CCyl r={0.01} h={0.8} p={[1.1, 1.05, 0]} c="#1e1e24" /></group>
-      {[-1, 1].map((sd) => <group key={"an" + sd} position={[5.6, 0.95, sd * (half(5.6) + 0.02)]}><CBox s={[0.06, 0.35, 0.03]} c="#2a2a30" /><CBox s={[0.28, 0.06, 0.03]} p={[0, -0.16, 0]} c="#2a2a30" /></group>)}
-      {/* lifeboats */}
-      {[-3.6, -1.2, 1.2].map((x) => [-1, 1].map((sd) => <mesh key={"lb" + x + sd} position={[x, 3.05, sd * 0.95]} scale={[0.5, 0.14, 0.16]}><sphereGeometry args={[1, 14, 8]} /><Cel c="#f4f2ea" /></mesh>))}
+      {[-1, 1].map((sd) => { const ax = 5.3, w = half(ax); return <group key={"an" + sd} position={[ax, 0.95, sd * (w * 0.93 + 0.02)]} rotation={[0, sd > 0 ? 0 : Math.PI, 0]}>
+        <mesh position={[0, 0.2, 0]}><circleGeometry args={[0.08, 14]} /><Cel c="#111216" /></mesh>
+        <CBox s={[0.06, 0.38, 0.04]} p={[0, -0.02, 0.01]} c="#2a2a30" />
+        <mesh position={[0, -0.2, 0.01]} rotation={[0, 0, Math.PI]}><torusGeometry args={[0.15, 0.03, 6, 14, Math.PI]} /><Cel c="#2a2a30" /></mesh>
+        <CBox s={[0.22, 0.04, 0.04]} p={[0, 0.14, 0.01]} c="#2a2a30" />
+      </group>; })}
+      {/* lifeboats hanging from davits along both sides of the boat deck */}
+      {[-3.8, -2.2, -0.6, 1.0].flatMap((x) => [-1, 1].map((sd) => <group key={"lb" + x + sd} position={[x, 3.15, sd * 1.06]}>
+        <mesh scale={[0.6, 0.17, 0.2]} castShadow><sphereGeometry args={[1, 16, 10]} /><Cel c="#f4f2ea" /></mesh>
+        <mesh position={[0, 0.06, 0]} scale={[0.56, 0.03, 0.17]}><sphereGeometry args={[1, 16, 8]} /><Cel c="#c0392b" /></mesh>
+        {[-0.45, 0.45].map((dx) => <group key={dx}><CBox s={[0.04, 0.45, 0.04]} p={[dx, 0.25, -sd * 0.08]} c="#f4f2ea" /><CBox s={[0.04, 0.04, 0.18]} p={[dx, 0.46, 0]} c="#f4f2ea" /></group>)}
+      </group>))}
+
       {/* funnels with bands + smoke */}
       {[-1.8, 0.8].map((x) => (
         <group key={x}>
@@ -916,10 +989,14 @@ export const Ship: React.FC<{ pos?: V3; s?: number; smoke?: N; speed?: number; h
         </group>
       ))}
       {[-5.0, 4.6].map((x) => <CCyl key={x} r={0.05} h={4.6} p={[x, 3.6, 0]} c="#6a5a4a" />)}
-      {/* bow wave + wake (FX) */}
+      {/* white foam: a V from the bow along the hull + a widening wake behind the stern (FX) */}
       {speed > 0 ? <>
-        {[-1, 1].map((sd) => <mesh key={"bw" + sd} position={[L / 2 - 0.6, -0.2, sd * 0.9]} rotation={[-Math.PI / 2, 0, sd * 0.5]} layers={LAYER_FX}><planeGeometry args={[2.2, 0.35]} /><meshBasicMaterial color="#f4faff" transparent opacity={0.85} /></mesh>)}
-        {Array.from({ length: 10 }).map((_, i) => { const u = (t * 0.3 * speed + i / 10) % 1; return [-1, 1].map((sd) => <mesh key={"wk" + i + sd} position={[-L / 2 - u * 18, -0.2, sd * (B / 2 + u * 4)]} rotation={[-Math.PI / 2, 0, sd * 0.2]} layers={LAYER_FX}><planeGeometry args={[1.8, 0.22]} /><meshBasicMaterial color="#f4faff" transparent opacity={0.8 * (1 - u)} /></mesh>); })}
+        {Array.from({ length: 14 }).flatMap((_, i) => [-1, 1].map((sd) => {
+          const u = i / 13, x = L / 2 - 0.3 - u * 7, z = sd * (half(L / 2 - 0.3 - u * 7) + 0.15 + u * 2.4);
+          return <mesh key={"v" + i + sd} position={[x, -0.2, z]} rotation={[-Math.PI / 2, 0, -sd * 0.33]} layers={LAYER_FX}><planeGeometry args={[0.9, 0.22 - u * 0.1]} /><meshBasicMaterial color="#f4faff" transparent opacity={0.95 - u * 0.6} /></mesh>;
+        }))}
+        {Array.from({ length: 16 }).map((_, i) => { const u = (t * 0.35 * speed + i / 16) % 1; return <mesh key={"wk" + i} position={[-L / 2 - u * 16, -0.2, (hash(i) - 0.5) * (1.2 + u * 5)]} rotation={[-Math.PI / 2, 0, (hash(i + 4) - 0.5) * 0.6]} layers={LAYER_FX}><planeGeometry args={[1.6 + u * 1.5, 0.35 + u * 0.4]} /><meshBasicMaterial color="#f4faff" transparent opacity={0.85 * (1 - u)} /></mesh>; })}
+        {[-1, 1].map((sd) => Array.from({ length: 10 }).map((_, i) => { const u = i / 9; return <mesh key={"wv" + sd + i} position={[-L / 2 - u * 18, -0.2, sd * (B / 2 + u * 6)]} rotation={[-Math.PI / 2, 0, sd * 0.32]} layers={LAYER_FX}><planeGeometry args={[2.0, 0.16]} /><meshBasicMaterial color="#e8f4ff" transparent opacity={0.8 * (1 - u)} /></mesh>; }))}
       </> : null}
     </group>
   );
