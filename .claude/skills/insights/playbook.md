@@ -67,6 +67,9 @@
 | Pepinillos (ep7) | 84 s | 1.480 / **24 %** | 721 / 56 % / 0,4 % | **no subido** | top gancho, retención floja |
 | Salchichas | 83 s | 1.410 / **22 %** | 649 / 59 % / 1,0 % | **no subido** | top gancho, la mejor curva media |
 
+## Ideas pedidas por la audiencia
+- 2026-12-02 · YouTube (@JohnFrederickSánchez, Short de las ruedas de avión): "por qué los loros pueden imitar a las personas". Ojo: es biología, no fábrica; habría que buscarle un enfoque de "cómo funciona" (la siringe como "altavoz" del pájaro).
+
 ## Acciones pendientes (necesitan tu OK)
 - YouTube: subir Pepinillo y Salchichas como Shorts recortados a ≤60 s.
 - YouTube: *Un micro-poro puede matar una batería sólida* se subió como vídeo largo. Si se reutiliza, que sea como Short de ≤60 s.
