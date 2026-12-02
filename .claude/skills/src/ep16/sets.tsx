@@ -232,16 +232,30 @@ export const Liner: React.FC<{ pos?: V3; s?: number; smoke?: N }> = ({ pos = [0,
 export const Bearing: React.FC<{ pos?: V3; s?: number; heat?: N; oil?: N; burnt?: N }> = ({ pos = [0, 2, 0], s = 1, heat = 0.4, oil = 1, burnt = 0 }) => {
   const t = useT();
   const h = clamp(num(heat, t)), o = clamp(num(oil, t)), b = clamp(num(burnt, t));
-  // axis = X; the housing is cut in half (back half only) so the camera at +Z sees shaft + oil film
+  // comic cut-away: axis = X, the housing is cut in half (back half only, red section faces on the cut) so the camera
+  // at +Z sees the shaft spinning on an amber oil film. Burnt oil turns the film dark brown and the shaft glows.
+  const oilC = mix("#f2a21a", "#3a2414", b);
+  const half = (r: number, len: number) => <cylinderGeometry args={[r, r, len, 48, 1, true, Math.PI / 2, Math.PI]} />;
   return (
     <group position={pos} scale={s}>
-      <mesh rotation={[0, 0, Math.PI / 2]} receiveShadow><cylinderGeometry args={[1.3, 1.3, 2.6, 40, 1, true, Math.PI / 2, Math.PI]} /><meshPhysicalMaterial color={STEEL} roughness={0.4} side={THREE.DoubleSide} /></mesh>
-      <mesh rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[1.55, 1.55, 2.6, 40, 1, true, Math.PI / 2, Math.PI]} /><meshPhysicalMaterial color={CAST} roughness={0.6} side={THREE.DoubleSide} /></mesh>
-      <mesh rotation={[t * 30, 0, Math.PI / 2]} castShadow layers={LAYER_INK}><cylinderGeometry args={[0.85, 0.85, 4.2, 28]} /><meshPhysicalMaterial color="#e6e9ee" roughness={0.15} clearcoat={1} emissive={HOT} emissiveIntensity={h * 0.7} /></mesh>
-      {/* the oil film: a thin glowing amber sleeve between shaft and housing (darkens when it cooks) */}
-      <mesh rotation={[0, 0, Math.PI / 2]} layers={LAYER_FX}><cylinderGeometry args={[1.08, 1.08, 2.5, 40, 1, true]} /><meshBasicMaterial color={mix("#f2b23a", "#2a1a10", b)} transparent opacity={0.55 * o} side={THREE.DoubleSide} toneMapped={false} /></mesh>
-      {Array.from({ length: 10 }).map((_, i) => { const a = t * 3 + i * 0.63; return (
-        <mesh key={i} position={[-1.1 + (i % 5) * 0.55, Math.sin(a) * 0.98, Math.cos(a) * 0.98]} scale={0.06} layers={LAYER_FX}><sphereGeometry args={[1, 8, 6]} /><meshBasicMaterial color={mix("#ffd36a", "#3a2a1e", b)} toneMapped={false} transparent opacity={o} /></mesh>); })}
+      {/* stand */}
+      <CBox s={[0.5, pos[1] - 1.5, 0.9]} p={[0, -(pos[1] - 1.5) / 2 - 1.5, -0.3]} c="#3a4250" />
+      <CBox s={[2.2, 0.16, 1.6]} p={[0, -pos[1] + 0.08, -0.3]} c="#3a4250" />
+      {/* housing: outer cast shell + inner bearing sleeve + red section faces */}
+      <mesh rotation={[0, 0, Math.PI / 2]} castShadow>{half(1.55, 2.6)}<Cel c="#6b7280" side={THREE.DoubleSide} /></mesh>
+      <mesh rotation={[0, 0, Math.PI / 2]}>{half(1.3, 2.62)}<Cel c="#c8a46a" side={THREE.DoubleSide} /></mesh>
+      {[-1, 1].map((sd) => <CBox key={sd} s={[2.62, 0.25, 0.02]} p={[0, sd * 1.425, 0.001]} c="#d0453a" />)}
+      {[-1.31, 1.31].map((x) => <mesh key={x} position={[x, 0, 0]} rotation={[0, Math.PI / 2, 0]}><ringGeometry args={[1.3, 1.55, 48, 1, -Math.PI / 2, Math.PI]} /><Cel c="#d0453a" side={THREE.DoubleSide} /></mesh>)}
+      {/* the oil film (back half, so the shaft stays visible) */}
+      <mesh rotation={[0, 0, Math.PI / 2]} layers={LAYER_FX}>{half(1.08, 2.5)}<meshBasicMaterial color={oilC} transparent opacity={0.85 * o} side={THREE.DoubleSide} toneMapped={false} /></mesh>
+      {/* shaft: bright steel with dark marks so the spin reads; glows when the oil is gone */}
+      <group rotation={[t * 30, 0, 0]}>
+        <mesh rotation={[0, 0, Math.PI / 2]} castShadow layers={LAYER_INK}><cylinderGeometry args={[0.85, 0.85, 4.2, 40]} /><Cel c="#dfe3ea" emissive={HOT} ei={Math.max(0, h - 0.6) * 1.2 + b * 0.5} /></mesh>
+        {[0, 1, 2].map((k2) => <mesh key={k2} rotation={[(k2 / 3) * Math.PI * 2, 0, 0]} position={[0, 0, 0]}><boxGeometry args={[4.22, 0.12, 1.72]} /><Cel c="#9aa2ae" /></mesh>)}
+      </group>
+      {/* oil droplets carried round by the shaft */}
+      {Array.from({ length: 14 }).map((_, i) => { const a = t * 3 + i * 0.45; return (
+        <mesh key={i} position={[-1.1 + (i % 5) * 0.55, Math.sin(a) * 0.98, -Math.abs(Math.cos(a)) * 0.98]} scale={0.07} layers={LAYER_FX}><sphereGeometry args={[1, 8, 6]} /><meshBasicMaterial color={mix("#ffd36a", "#3a2a1e", b)} toneMapped={false} transparent opacity={o} /></mesh>); })}
     </group>
   );
 };

@@ -11,7 +11,7 @@ import { Counter, ProgressCards } from "../engine/Hud";
 import type { Lang } from "../engine/Hud";
 import { CommentCTA } from "../engine/CommentCTA";
 import { Box } from "../engine/kit";
-import { Cel } from "../engine/kit2";
+import { Cel, CanyonEnv } from "../engine/kit2";
 import { guide, buchi, moss, pilot, driver } from "./cast";
 import {
   Balance, Bearing, Clouds, Engine, F1Car, Gauge, Hangar, Hatch, LagBars, Liner, Mountain, OldCar, Patent, Plane, Plaque,
@@ -321,9 +321,11 @@ export const SHOTS: Record<number, React.FC<P>> = {
   80: ({ dur }) => {
     const t = useT();
     const k = ramp(t, 0.3, S(dur));
-    return <Garage dur={dur} c={cam([0, 7, 10], [0, 0, 0], 40, [1, 7, 9], [1, 0, 0])}>
-      <OldCar model="911" pos={[-3 + 6 * k, 0, Math.sin(k * 3) * 2]} rotY={-0.6 + 1.2 * k + (k > 0.6 ? 0.9 * (k - 0.6) : 0)} color="#d0a03a" />
-    </Garage>;
+    // the 911 Turbo snapping sideways on a mountain bend (boost arrives late, all at once)
+    return <Stage look={mountainLook} dur={dur} cam={cam([-1, 3.2, 9.5], [-0.5, 0.6, 1.5], 40, [1.5, 3.0, 9.0], [1.5, 0.6, 1.5])}>
+      <CanyonEnv bridge={false} />
+      <OldCar model="911" pos={[-3.5 + 6 * k, 0, 1.5 + Math.sin(k * 3) * 0.9]} rotY={-0.3 + 0.6 * k + (k > 0.6 ? 1.1 * (k - 0.6) : 0)} color="#d0a03a" spin={k > 0.6 ? 30 : 14} />
+    </Stage>;
   },
   81: ({ dur }) => <Garage dur={dur} c={push([3, 2.2, 7], [0, 1.2, 0], 0.12)}><OldCar model="911" pos={[0, 0, 0]} rotY={0.4} color="#2a2a30" /><Guy spec={driver} pos={[-2.8, 0, 1.4]} pose={{ face: "scream" }} /></Garage>,
   82: ({ dur }) => <Hero dur={dur} c={push([0, 3.2, 8.4], [0, 2.6, 0], 0.12)} heat={0.6} guy={{ face: "smirk", armR: "show", prop: "wrench" }} />,
