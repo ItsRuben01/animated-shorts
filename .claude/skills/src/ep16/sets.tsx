@@ -10,7 +10,7 @@ import { useT } from "../ep6/sets";
 import { ramp, ease } from "./world";
 export { Turbo, Engine, Truck, SheetEngine, LibertyV12, CarWheel, TurboWheel, StudioEnv } from "./models";
 import { StudioEnv as Env } from "./models";
-import { WorkshopEnv, TownEnv, CanyonEnv, SeaEnv, SkyEnv, Car, F1, Aircraft, Ship, CAR_SPECS, Cel, CBox } from "../engine/kit2";
+import { WorkshopEnv, TownEnv, CanyonEnv, SeaEnv, SkyEnv, Car, F1, Aircraft, Ship, CAR_SPECS, Cel, CBox, wrapBumperGeo } from "../engine/kit2";
 import type { CarModel } from "../engine/kit2";
 
 export { useT };
@@ -330,15 +330,18 @@ export const OldCar: React.FC<{ pos?: V3; rotY?: number; color?: string; spoiler
     <group position={pos} rotation={[0, rotY, 0]} scale={s}>
       <Car model={model} color={color} roll={-0.05 * j} spin={spin}>
         {spoiler ? (
-          <group position={[xF - 0.02, 0.22, 0]} rotation={[0, Math.PI / 2, 0]}>
-            {/* front air dam with a deep intake: satin frame, honeycomb mesh set back in a black duct, 3 horizontal louvres */}
-            <CBox s={[S.W * 0.9, 0.14, 0.16]} c="#1e1e24" k="paint" rough={0.5} />
+          <>
+          {/* front air dam: wraps round the nose corners under the bumper (same U section), satin black */}
+          <mesh geometry={wrapBumperGeo(S.W * 0.47, 0.45, 0.2, 0.13)} position={[xF + 0.05, 0.2, 0]} castShadow receiveShadow><meshStandardMaterial color="#1c1d22" roughness={0.55} metalness={0.1} /></mesh>
+          <group position={[xF - 0.03, 0.2, 0]} rotation={[0, Math.PI / 2, 0]}>
+            {/* deep intake: honeycomb mesh set back in a black duct, 3 horizontal louvres */}
             <mesh position={[0, -0.005, 0.07]}><boxGeometry args={[S.W * 0.62, 0.09, 0.04]} /><meshStandardMaterial color="#050506" roughness={0.9} userData={{ surf: "none" }} /></mesh>
             <mesh position={[0, -0.005, 0.087]}><planeGeometry args={[S.W * 0.6, 0.08]} /><meshStandardMaterial map={honeycombTex()} roughness={0.55} metalness={0.4} userData={{ surf: "none" }} /></mesh>
             {[-0.025, 0, 0.025].map((y) => <mesh key={y} position={[0, y - 0.005, 0.095]}><boxGeometry args={[S.W * 0.6, 0.007, 0.018]} /><meshPhysicalMaterial color="#2a2d33" roughness={0.35} metalness={0.8} /></mesh>)}
             {[[0, 0.048, S.W * 0.64, 0.01], [0, -0.058, S.W * 0.64, 0.01]].map(([x, y, w, h], i) => <mesh key={"fr" + i} position={[x, y, 0.092]}><boxGeometry args={[w, h, 0.02]} /><meshPhysicalMaterial color="#9aa1aa" roughness={0.3} metalness={1} /></mesh>)}
             {[-1, 1].map((sd) => <mesh key={"fs" + sd} position={[sd * S.W * 0.315, -0.005, 0.092]}><boxGeometry args={[0.01, 0.105, 0.02]} /><meshPhysicalMaterial color="#9aa1aa" roughness={0.3} metalness={1} /></mesh>)}
           </group>
+          </>
         ) : null}
         {/* side stripes: only on the doors, strictly between the front and rear wheel arches (never over arches or tyres) */}
         {spoiler ? [0, 1, 2].flatMap((i) => [-1, 1].map((sd) => { const gap = S.r + 0.16, len = Math.max(0.4, S.wb - 2 * gap); return <mesh key={"s" + i + sd} position={[0, 0.56 - i * 0.045, sd * (S.W / 2) * 0.995]}><boxGeometry args={[len, 0.032, 0.012]} /><Cel c={["#f2c14e", "#e0702a", "#c0392b"][i]} k="gloss" /></mesh>; })) : null}

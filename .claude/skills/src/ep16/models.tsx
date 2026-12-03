@@ -252,21 +252,29 @@ const voluteEnd = (R: number, rMin: number, rMax: number, exit: number, dir: 1 |
   const last = at(n), d = last.clone().sub(at(n - 1)).normalize();
   return { p: last.add(d.clone().multiplyScalar(exit)), d };
 };
-// bolted pipe flange (square-ish 4-bolt plate, chamfered) whose face points along d
+// bolted round pipe flange (6 bolts on a PCD, chamfered rim, raised spigot) whose face points along d
 const PipeFlange: React.FC<{ p: THREE.Vector3; d: THREE.Vector3; r: number; cast?: boolean; col?: string }> = ({ p, d, r, cast = false, col = "#b9bfc7" }) => {
   const q = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d), [d.x, d.y, d.z]);
   return (
     <group position={p} quaternion={q}>
-      <mesh castShadow rotation={[0, Math.PI / 4, 0]}><cylinderGeometry args={[r * 1.32, r * 1.32, 0.07, 4, 1]} /><meshPhysicalMaterial color={col} roughness={cast ? 0.8 : 0.3} metalness={cast ? 0.85 : 0.95} userData={{ surf: cast ? "cast" : "metal" }} /></mesh>
-      <mesh position={[0, 0.04, 0]}><torusGeometry args={[r * 0.98, 0.025, 8, 32]} /><meshPhysicalMaterial color={col} roughness={0.3} metalness={0.9} /></mesh>
-      {[0, 1, 2, 3].map((i) => { const a = (i / 4) * TAU; return (
-        <group key={i} position={[Math.cos(a) * r * 1.12, 0.05, Math.sin(a) * r * 1.12]}>
-          <mesh><cylinderGeometry args={[0.045, 0.045, 0.05, 6]} /><meshPhysicalMaterial color="#9aa1aa" roughness={0.35} metalness={0.95} /></mesh>
-          <mesh position={[0, -0.02, 0]}><cylinderGeometry args={[0.065, 0.065, 0.012, 16]} /><meshPhysicalMaterial color="#b4bac2" roughness={0.3} metalness={0.95} /></mesh>
+      <mesh castShadow><cylinderGeometry args={[r * 1.2, r * 1.24, 0.06, 40, 1]} /><meshPhysicalMaterial color={col} roughness={cast ? 0.8 : 0.3} metalness={cast ? 0.85 : 0.95} userData={{ surf: cast ? "cast" : "metal" }} /></mesh>
+      <mesh position={[0, 0.035, 0]}><torusGeometry args={[r * 0.96, 0.02, 8, 40]} /><meshPhysicalMaterial color={col} roughness={0.3} metalness={0.9} /></mesh>
+      {[0, 1, 2, 3, 4, 5].map((i) => { const a = (i / 6) * TAU + 0.26; return (
+        <group key={i} position={[Math.cos(a) * r * 1.1, 0.045, Math.sin(a) * r * 1.1]}>
+          <mesh><cylinderGeometry args={[0.032, 0.032, 0.04, 6]} /><meshPhysicalMaterial color="#9aa1aa" roughness={0.35} metalness={0.95} /></mesh>
+          <mesh position={[0, -0.014, 0]}><cylinderGeometry args={[0.046, 0.046, 0.01, 16]} /><meshPhysicalMaterial color="#b4bac2" roughness={0.3} metalness={0.95} /></mesh>
         </group>); })}
     </group>
   );
 };
+// a straight rod between two points (actuator rods, linkages)
+const Rod: React.FC<{ a: V3; b: V3; r: number; c: string }> = ({ a, b, r, c }) => {
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A);
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+  return <mesh position={A.clone().add(B).multiplyScalar(0.5)} quaternion={q}><cylinderGeometry args={[r, r, d.length(), 10]} /><Metal c={c} rough={0.18} /></mesh>;
+};
+const EXIT_T = 1.0, EXIT_C = 1.1;
+const TURB_END = voluteEnd(0.98, 0.18, 0.38, EXIT_T, -1);
 // housing back plate: turned lathe profile (chamfered rim, a raised machined land, a recessed ring) instead of a flat disc
 const plateGeo = (() => {
   let g: THREE.BufferGeometry | null = null;
@@ -280,10 +288,18 @@ const plateGeo = (() => {
   };
 })();
 // exhaust gas as streamlines: in through the turbine scroll (spiralling inwards) then out of the exducer along -X
-const GAS_PATHS: ((u: number) => V3)[] = Array.from({ length: 5 }, (_, j) => (u: number): V3 => {
+const GAS_PATHS: ((u: number) => V3)[] = Array.from({ length: 5 }, (_, j) => (U: number): V3 => {
   const off = (j - 2) * 0.07;
+  // first: down the straight inlet pipe (from its flange) into the start of the scroll
+  if (U < 0.16) {
+    const k = U / 0.16, a0 = -(0.2 + TAU * 0.9) + j * 0.05, r0 = 1.12 + off;
+    const s0: V3 = [-1.05 + TURB_END.p.x + off * 0.5, TURB_END.p.y + Math.cos(a0) * off, TURB_END.p.z + Math.sin(a0) * off];
+    const s1: V3 = [-0.95 + off * 0.5, r0 * Math.cos(a0), r0 * Math.sin(a0)];
+    return [s0[0] + (s1[0] - s0[0]) * k, s0[1] + (s1[1] - s0[1]) * k, s0[2] + (s1[2] - s0[2]) * k];
+  }
+  const u = (U - 0.16) / 0.84;
   if (u < 0.68) { const k = u / 0.68; const a2 = -(0.2 + (1 - k) * TAU * 0.9) + j * 0.05; const rr = 1.12 + off - 0.55 * k; return [-0.95 + off * 0.5, rr * Math.cos(a2), rr * Math.sin(a2)]; }
-  const k = (u - 0.68) / 0.32, a2 = -0.2 + j * 0.05 + k * 2.2, rr = (0.57 + off) * (1 - 0.6 * k) + 0.12;
+  const k = (u - 0.68) / 0.32, a2 = -0.2 + j * 0.05 + k * 0.5, rr = (0.57 + off) * (1 - 0.35 * k) + 0.05 * k;
   return [-0.95 - k * 2.6, rr * Math.cos(a2), rr * Math.sin(a2)];
 });
 // compressor air as streamlines (turbo space): 7 helical lines converge from the inlet into the wheel eye, and 2 lines
@@ -307,10 +323,10 @@ export const Turbo: React.FC<{ pos?: V3; s?: number; rotY?: number; spin?: N; he
   const ang = t * w;
   const e = clamp(num(explode, t)), cd = clamp(num(cad, t));
   const castCol = mix(mix("#5f5d63", "#5a4038", h), "#8c5a3a", cd * 0.5);
-  const compVol = useMemo(() => voluteGeo(0.98, 0.16, 0.36, 0.9, 1), []);
-  const turbVol = useMemo(() => voluteGeo(0.98, 0.18, 0.38, 0.7, -1), []);
-  const turbEnd = useMemo(() => voluteEnd(0.98, 0.18, 0.38, 0.7, -1), []);
-  const compEnd = useMemo(() => voluteEnd(0.98, 0.16, 0.36, 0.9, 1), []);
+  const compVol = useMemo(() => voluteGeo(0.98, 0.16, 0.36, EXIT_C, 1), []);
+  const turbVol = useMemo(() => voluteGeo(0.98, 0.18, 0.38, EXIT_T, -1), []);
+  const turbEnd = TURB_END;
+  const compEnd = useMemo(() => voluteEnd(0.98, 0.16, 0.36, EXIT_C, 1), []);
   const cover = 1 - o;
   // cut-away: when the inlet is open, the half of the compressor scroll that faces the inlet is cut off (clip plane), so the air is
   // seen running INSIDE the scroll channel instead of through its walls
@@ -344,21 +360,20 @@ export const Turbo: React.FC<{ pos?: V3; s?: number; rotY?: number; spin?: N; he
             <BoltRing r={0.68} n={6} x={-0.76} face={-1} size={0.045} />
           </group>
         ) : null}
-        {/* wastegate actuator on a bracket */}
-        <group position={[0.2, 0.95, 0.75]}>
-          {/* actuator can (crimped rim, vacuum nipple), bracket, threaded rod with lock nuts, lever arm on the flapper spindle */}
-          <mesh rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[0.2, 0.2, 0.16, 32]} /><Metal c="#c9a24a" rough={0.3} /></mesh>
-          <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.2, 0.018, 8, 32]} /><Metal c="#a8852e" rough={0.35} /></mesh>
-          <mesh position={[0, 0, 0.1]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.025, 0.03, 0.08, 12]} /><Metal c="#d8dce4" rough={0.2} /></mesh>
-          <mesh position={[0.02, -0.18, -0.02]}><boxGeometry args={[0.32, 0.03, 0.14]} /><Metal c="#7a828e" rough={0.4} /></mesh>
-          <group position={[-0.06, -0.12, 0]} rotation={[0, 0, 0.6]}>
-            <mesh position={[0, -0.32, 0]}><cylinderGeometry args={[0.018, 0.018, 0.64, 10]} /><Metal c="#e2e6ec" rough={0.18} /></mesh>
-            {[-0.5, -0.56].map((y) => <mesh key={y} position={[0, y, 0]}><cylinderGeometry args={[0.035, 0.035, 0.03, 6]} /><Metal c="#c9ced6" rough={0.25} /></mesh>)}
-          </group>
-          <group position={[-0.48, -0.66, 0]}>
-            <mesh rotation={[0, 0, -0.4]} position={[0.06, 0.04, 0]}><boxGeometry args={[0.2, 0.05, 0.03]} /><Metal c="#9aa1aa" rough={0.3} /></mesh>
-            <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.045, 0.045, 0.12, 16]} /><Metal c="#7a828e" rough={0.35} /></mesh>
-          </group>
+        {/* wastegate actuator: can on a bracket bolted to the CHRA side, clear of the scroll; rod down to the lever on
+            the flapper spindle, which comes out of the turbine housing wall */}
+        <group position={[0.66, 1.42, 1.0]}>
+          <mesh rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[0.18, 0.18, 0.15, 32]} /><Metal c="#c9a24a" rough={0.3} /></mesh>
+          <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.18, 0.016, 8, 32]} /><Metal c="#a8852e" rough={0.35} /></mesh>
+          <mesh position={[0, 0, 0.09]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.022, 0.026, 0.07, 12]} /><Metal c="#d8dce4" rough={0.2} /></mesh>
+          {/* L bracket down to the centre housing */}
+          <mesh position={[0.0, -0.2, -0.02]}><boxGeometry args={[0.26, 0.026, 0.12]} /><Metal c="#7a828e" rough={0.4} /></mesh>
+        </group>
+        <Rod a={[0.6, 1.28, 0.98]} b={[0.16, 1.02, 0.86]} r={0.016} c="#e2e6ec" />
+        {[0.42, 0.37].map((x) => <mesh key={x} position={[x, 1.155 + (x - 0.42) * 0.6, 0.925]} rotation={[0, 0, 1.03]}><cylinderGeometry args={[0.032, 0.032, 0.026, 6]} /><Metal c="#c9ced6" rough={0.25} /></mesh>)}
+        <group position={[0.12, 1.0, 0.85]}>
+          <mesh rotation={[0, 0, -0.5]} position={[0.03, 0.02, 0]}><boxGeometry args={[0.14, 0.04, 0.026]} /><Metal c="#9aa1aa" rough={0.3} /></mesh>
+          <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.04, 0.04, 0.1, 16]} /><Metal c="#7a828e" rough={0.35} /></mesh>
         </group>
         </group>
         {h > 0.05 ? <pointLight position={[-1.5, 0, 0.8]} intensity={5 * h} distance={6} decay={1.8} color="#ff8a4a" /> : null}

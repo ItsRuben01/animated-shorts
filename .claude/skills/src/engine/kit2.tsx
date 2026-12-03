@@ -969,6 +969,46 @@ export const CAR_SPECS: Record<CarModel, CarSpec> = {
     gh: [[-2.05, 0.98], [-1.85, 1.43], [-0.1, 1.47], [0.96, 0.94]], bpillar: -0.55,
     lamps: [{ y: 0.74, z: 0.58, w: 0.42, h: 0.12 }], tail: [{ y: 0.8, z: 0.58, w: 0.34, h: 0.15 }], grille: { y: 0.5, w: 0.9, h: 0.2 } },
 };
+// ---- car trim helpers (cached) ----
+const trimCache: Record<string, THREE.BufferGeometry> = {};
+// wrap-around bumper: a rounded "U" in plan (outer face at x = 0, returns running back along both flanks), extruded
+// vertically and bevelled, so in profile it hugs the body corner instead of sticking out as a separate bar
+export const wrapBumperGeo = (half: number, depth: number, r: number, h: number) => {
+  const k = ["wb", half.toFixed(3), depth, r, h].join(":");
+  if (trimCache[k]) return trimCache[k];
+  const sh = new THREE.Shape();
+  sh.moveTo(-depth, -half); sh.lineTo(-r, -half); sh.quadraticCurveTo(0, -half, 0, -half + r);
+  sh.lineTo(0, half - r); sh.quadraticCurveTo(0, half, -r, half); sh.lineTo(-depth, half); sh.lineTo(-depth, -half);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: true, bevelThickness: Math.min(0.025, h * 0.25), bevelSize: Math.min(0.02, h * 0.2), bevelSegments: 3, curveSegments: 14 });
+  g.rotateX(-Math.PI / 2); g.translate(0, -h / 2, 0); g.computeVertexNormals();
+  return (trimCache[k] = g);
+};
+// a trapezoid (bottom width wb, top width wt, height h) with softly rounded corners: rear / front glass that follows
+// the tumblehome of the roof instead of a flat rectangle poking out of the silhouette
+const trapGeo = (wb: number, wt: number, h: number, r: number) => {
+  const k = ["tg", wb.toFixed(3), wt.toFixed(3), h.toFixed(3), r].join(":");
+  if (trimCache[k]) return trimCache[k];
+  const P = [[-wb / 2, -h / 2], [wb / 2, -h / 2], [wt / 2, h / 2], [-wt / 2, h / 2]].map(([x, y]) => new THREE.Vector2(x, y));
+  const sh = new THREE.Shape();
+  P.forEach((p, i) => {
+    const a = P[(i + 3) % 4], b = P[(i + 1) % 4];
+    const pa = p.clone().add(a.clone().sub(p).setLength(r)), pb = p.clone().add(b.clone().sub(p).setLength(r));
+    if (i === 0) sh.moveTo(pa.x, pa.y); else sh.lineTo(pa.x, pa.y);
+    sh.quadraticCurveTo(p.x, p.y, pb.x, pb.y);
+  });
+  sh.closePath();
+  return (trimCache[k] = new THREE.ShapeGeometry(sh, 8));
+};
+// kidney / grille opening: rounded rectangle outline (chrome lip) as an extruded ring
+const ringRectGeo = (w: number, h: number, r: number, t: number, d: number) => {
+  const k = ["rr", w, h, r, t, d].join(":");
+  if (trimCache[k]) return trimCache[k];
+  const rr = (W: number, H: number, R: number) => { const s2 = new THREE.Shape(); s2.moveTo(-W / 2 + R, -H / 2); s2.lineTo(W / 2 - R, -H / 2); s2.quadraticCurveTo(W / 2, -H / 2, W / 2, -H / 2 + R); s2.lineTo(W / 2, H / 2 - R); s2.quadraticCurveTo(W / 2, H / 2, W / 2 - R, H / 2); s2.lineTo(-W / 2 + R, H / 2); s2.quadraticCurveTo(-W / 2, H / 2, -W / 2, H / 2 - R); s2.lineTo(-W / 2, -H / 2 + R); s2.quadraticCurveTo(-W / 2, -H / 2, -W / 2 + R, -H / 2); return s2; };
+  const o = rr(w, h, r); const hole = rr(w - 2 * t, h - 2 * t, Math.max(0.004, r - t)); o.holes.push(new THREE.Path(hole.getPoints(12)));
+  const g = new THREE.ExtrudeGeometry(o, { depth: d, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.003, bevelSegments: 2, curveSegments: 10 });
+  g.computeVertexNormals();
+  return (trimCache[k] = g);
+};
 // the side profiles above are closed outlines (rear-bottom → roof line → front-bottom); the loft only needs the top line
 Object.values(CAR_SPECS).forEach((sp) => { sp.top = sp.top.slice(1, -1); });
 // thick tyre with a rounded rubber profile + rim (spokes or hubcap)
@@ -1198,30 +1238,45 @@ export const Car: React.FC<{ pos?: V3; rotY?: number; color?: string; model?: Ca
       {/* door handles */}
       {[-1, 1].flatMap((sd) => [S.gh[3][0] - 0.35, (S.bpillar ?? 0) - 0.35].map((x) => <mesh key={"h" + sd + x} position={[x, belt(x) - 0.12, sd * G.hwAt(x) * 0.985]}><boxGeometry args={[0.16, 0.035, 0.03]} /><Cel c={S.chrome ? "#e8ecf2" : "#2a2c34"} /></mesh>))}
       {/* European number plates front + rear, centred in the plate recess */}
-      {[[G.xF, 1], [G.xR, -1]].map(([x, d]) => <group key={"pl" + d} position={[(x as number) + (d as number) * 0.012, G.botAt(x as number) + 0.27, 0]} rotation={[0, (d as number) > 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
+      {[[G.xF, 1], [G.xR, -1]].map(([x, d]) => <group key={"pl" + d} position={(d as number) > 0 ? [(x as number) + (S.chrome ? 0.12 : 0.13), G.botAt(x as number) + (S.chrome ? 0.12 : 0.13), 0] : [(x as number) - 0.012, G.botAt(x as number) + 0.27, 0]} rotation={[0, (d as number) > 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
         <NumberPlate text={plateText} />
       </group>)}
       {/* door lines + mirrors on stalks */}
       {[-1, 1].flatMap((sd) => [S.gh[3][0] - 0.05, S.bpillar ?? (S.gh[0][0] + S.gh[3][0]) / 2].map((x) => (
         <mesh key={"d" + sd + x} position={[x, (belt(x) + S.bottom + 0.22) / 2, sd * G.hwAt(x) * 0.975]}><boxGeometry args={[0.014, belt(x) - S.bottom - 0.25, 0.012]} /><Cel c="#202228" /></mesh>
       )))}
-      {[-1, 1].map((sd) => { const mx = S.gh[3][0] - 0.1, my = belt(mx) - 0.02, mz = G.zAt(mx, my); return <group key={"m" + sd} position={[mx, my, sd * mz]}>
-        <CBox s={[0.12, 0.05, 0.03]} p={[0, 0, -sd * 0.005]} c={trim} />
-        <CBox s={[0.04, 0.035, 0.1]} p={[0, 0.03, sd * 0.05]} c={trim} />
-        <mesh position={[0, 0.06, sd * 0.14]} scale={[0.07, 0.065, 0.1]}><sphereGeometry args={[1, 14, 10]} /><Cel c={col} /></mesh>
+      {/* door mirrors: slim stalk from the window corner, aerodynamic housing in body colour, real mirror glass facing back */}
+      {[-1, 1].map((sd) => { const mx = S.gh[3][0] - 0.12, my = belt(mx) + 0.02, mz = G.zAt(mx, my - 0.04); return <group key={"m" + sd} position={[mx, my, sd * mz]}>
+        <mesh position={[0, 0, sd * 0.03]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.012, 0.016, 0.07, 10]} /><Cel c={S.chrome ? trim : "#1e1f24"} /></mesh>
+        <group position={[-0.01, 0.035, sd * 0.1]}>
+          <mesh scale={[0.045, 0.048, 0.085]} castShadow><sphereGeometry args={[1, 18, 12, 0, Math.PI]} /><Cel c={S.chrome ? trim : col} /></mesh>
+          <mesh position={[-0.002, 0, 0]} rotation={[0, -Math.PI / 2, 0]} scale={[0.085, 0.055, 1]}><circleGeometry args={[1, 24]} /><meshStandardMaterial color="#1e1f24" roughness={0.6} side={THREE.DoubleSide} /></mesh>
+          <mesh position={[-0.004, 0, 0]} rotation={[0, -Math.PI / 2, 0]} scale={[0.076, 0.047, 1]}><circleGeometry args={[1, 24]} /><meshPhysicalMaterial color="#cfd8e2" roughness={0.03} metalness={1} envMapIntensity={2.2} userData={{ surf: "none" }} /></mesh>
+        </group>
       </group>; })}
-      {/* bumpers with relief */}
-      {[G.xF, G.xR].map((x, i) => { const by = G.botAt(x) + 0.11, half = Math.max(0.2, G.zAt(x, by) - 0.02); return <group key={"bp" + i} position={[x + (i ? 0.02 : -0.02), by, 0]}>
-        {S.chrome
-          ? <mesh rotation={[Math.PI / 2, 0, 0]} castShadow><capsuleGeometry args={[0.085, half * 2 - 0.17, 6, 14]} /><Cel c={trim} /></mesh>
-          : <>
-            <CBox s={[0.2, 0.2, half * 2]} c={col} />
-            <mesh position={[i ? -0.101 : 0.101, 0.05, 0]} rotation={[0, i ? -Math.PI / 2 : Math.PI / 2, 0]}><planeGeometry args={[half * 1.6, 0.022]} /><meshPhysicalMaterial color="#eef1f5" roughness={0.06} metalness={1} /></mesh>
-            <CBox s={[0.16, 0.08, half * 1.7]} p={[i ? -0.02 : 0.02, -0.12, 0]} c="#1a1c22" k="rubber" />
-            {i ? [-1, 1].map((sd) => <mesh key={sd} position={[-0.102, -0.03, sd * half * 0.78]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[0.12, 0.03]} /><meshPhysicalMaterial color="#b01a14" roughness={0.2} clearcoat={1} /></mesh>) : null}
-          </>}
-        {S.chrome ? [-1, 1].map((sd) => <CBox key={sd} s={[0.12, 0.2, 0.07]} p={[i ? -0.03 : 0.03, 0.05, sd * half * 0.55]} c={trim} />) : null}
-      </group>; })}
+      {/* wrap-around bumpers: a rounded U in plan whose returns run back along the flanks just proud of the body, so in
+          profile they read as part of the car (no bar sticking out). Plastic era: body-colour cover + black rubber lip +
+          thin chrome strip. Chrome era: slim polished blade with a rubber insert and small over-riders. */}
+      {[G.xF, G.xR].map((x, i) => {
+        const dir = i ? -1 : 1, by = G.botAt(x) + (S.chrome ? 0.12 : 0.11);
+        const half = Math.max(0.3, G.zAt(x - dir * 0.32, by) + 0.014);
+        const face = x + dir * (S.chrome ? 0.05 : 0.06);
+        const hh = S.chrome ? 0.075 : 0.2, depth = 0.4, rad = Math.min(0.2, half * 0.35);
+        return <group key={"bp" + i} position={[face, by, 0]} rotation={[0, i ? Math.PI : 0, 0]}>
+          <mesh geometry={wrapBumperGeo(half, depth, rad, hh)} castShadow receiveShadow>{S.chrome ? <meshPhysicalMaterial color="#eef1f5" roughness={0.08} metalness={1} envMapIntensity={1.6} /> : <Cel c={col} />}</mesh>
+          {S.chrome
+            ? <>
+              {/* black rubber insert along the blade */}
+              <mesh geometry={wrapBumperGeo(half + 0.004, depth - 0.02, rad, 0.018)} position={[0.004, 0, 0]}><meshStandardMaterial color="#141519" roughness={0.85} /></mesh>
+              {[-1, 1].map((sd) => <mesh key={sd} position={[0.02, -0.01, sd * half * 0.55]} castShadow><capsuleGeometry args={[0.03, 0.09, 6, 12]} /><meshPhysicalMaterial color="#eef1f5" roughness={0.08} metalness={1} /></mesh>)}
+            </>
+            : <>
+              <mesh geometry={wrapBumperGeo(half + 0.006, depth - 0.04, rad, 0.07)} position={[0.01, -0.12, 0]} castShadow><meshStandardMaterial color="#1a1c22" roughness={0.8} userData={{ surf: "rubber" }} /></mesh>
+              <mesh geometry={wrapBumperGeo(half + 0.003, depth - 0.06, rad, 0.016)} position={[0.004, 0.05, 0]}><meshPhysicalMaterial color="#eef1f5" roughness={0.06} metalness={1} /></mesh>
+              {i ? [-1, 1].map((sd) => <mesh key={sd} position={[0.004, -0.03, sd * half * 0.78]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[0.12, 0.03]} /><meshPhysicalMaterial color="#b01a14" roughness={0.2} clearcoat={1} /></mesh>) : null}
+            </>}
+        </group>;
+      })}
       {/* lamps: framed round lamps (classics) or LED units, inner reflector + lens */}
       {S.lamps.flatMap((l, i) => [-1, 1].map((sd) => {
         const lr = l.r ?? Math.max(l.w ?? 0.3, l.h ?? 0.12) / 2;
@@ -1252,15 +1307,17 @@ export const Car: React.FC<{ pos?: V3; rotY?: number; color?: string; model?: Ca
         const yb = G.botAt(G.xR) + 0.26, yt = G.topAt(G.xR) - 0.06, hz = Math.max(0.3, G.zAt(G.xR, (yb + yt) / 2) - 0.1);
         const [r0, r1] = [S.gh[0], S.gh[1]];
         const sl = Math.hypot(r1[0] - r0[0], r1[1] - r0[1]), sa = Math.atan2(r1[1] - r0[1], r1[0] - r0[0]);
+        // glass width follows the glasshouse: full width at the belt, tumblehome-narrowed at the roof
+        const rwB = 2 * Math.min(ghW, G.hwAt(r0[0] + 0.05) * 0.9) * 0.86, rwT = 2 * ghW * 0.74 * 0.86;
         return <>
           {[[0, yb, hz * 2, 0.008], [0, yt, hz * 2, 0.008]].map(([z, y, w, h], k) => <mesh key={"sl" + k} position={[G.xR - 0.003, y, z]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[w, h]} /><meshBasicMaterial color="#121318" /></mesh>)}
           {[-1, 1].map((sd) => <mesh key={"sv" + sd} position={[G.xR - 0.003, (yb + yt) / 2, sd * hz]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[0.008, yt - yb]} /><meshBasicMaterial color="#121318" /></mesh>)}
-          <group position={[(r0[0] + r1[0]) / 2 - 0.012, (r0[1] + r1[1]) / 2, 0]} rotation={[0, 0, sa - Math.PI / 2]}>
-            <mesh rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[ghW * 1.36, sl * 0.83]} /><meshStandardMaterial color="#111216" roughness={0.7} side={THREE.DoubleSide} userData={{ surf: "none" }} /></mesh>
-            <mesh position={[-0.003, 0, 0]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[ghW * 1.32, sl * 0.79]} /><meshPhysicalMaterial color="#1b2530" roughness={0.08} metalness={0.1} clearcoat={1} clearcoatRoughness={0.05} envMapIntensity={2.4} side={THREE.DoubleSide} userData={{ surf: "none" }} /></mesh>
+          <group position={[(r0[0] + r1[0]) / 2 - 0.004, (r0[1] + r1[1]) / 2, 0]} rotation={[0, 0, sa - Math.PI / 2]}>
+            <mesh rotation={[0, -Math.PI / 2, 0]} geometry={trapGeo(rwB + 0.02, rwT + 0.02, sl * 0.82, 0.05)}><meshStandardMaterial color="#111216" roughness={0.7} side={THREE.DoubleSide} userData={{ surf: "none" }} /></mesh>
+            <mesh position={[-0.003, 0, 0]} rotation={[0, -Math.PI / 2, 0]} geometry={trapGeo(rwB, rwT, sl * 0.79, 0.04)}><meshPhysicalMaterial color="#1b2530" roughness={0.08} metalness={0.1} clearcoat={1} clearcoatRoughness={0.05} envMapIntensity={2.4} side={THREE.DoubleSide} userData={{ surf: "none" }} /></mesh>
             {/* rear headrests barely visible through the dark tint, high-level brake light */}
-            {[-1, 1].map((sd) => <mesh key={"hr" + sd} position={[0.02, -sl * 0.2, sd * ghW * 0.42]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[ghW * 0.36, sl * 0.2]} /><meshBasicMaterial color="#0d1218" transparent opacity={0.35} /></mesh>)}
-            <mesh position={[-0.008, sl * 0.4, 0]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[ghW * 0.5, 0.025]} /><meshStandardMaterial color="#c0201a" emissive="#ff2a1a" emissiveIntensity={0.6} userData={{ surf: "none" }} /></mesh>
+            {[-1, 1].map((sd) => <mesh key={"hr" + sd} position={[0.02, -sl * 0.2, sd * rwB * 0.26]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[ghW * 0.36, sl * 0.2]} /><meshBasicMaterial color="#0d1218" transparent opacity={0.35} /></mesh>)}
+            <mesh position={[-0.008, sl * 0.36, 0]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[rwT * 0.4, 0.022]} /><meshStandardMaterial color="#c0201a" emissive="#ff2a1a" emissiveIntensity={0.6} userData={{ surf: "none" }} /></mesh>
           </group>
           <group position={[G.xR - 0.06, G.botAt(G.xR) + 0.06, -hz * 0.75]} rotation={[0, 0, Math.PI / 2]}>
             <mesh><cylinderGeometry args={[0.04, 0.04, 0.2, 18, 1, true]} /><meshPhysicalMaterial color="#e8ecf0" roughness={0.12} metalness={1} side={THREE.DoubleSide} /></mesh>
@@ -1270,11 +1327,11 @@ export const Car: React.FC<{ pos?: V3; rotY?: number; color?: string; model?: Ca
       })()}
       {/* grille: frame + horizontal slats */}
       {S.grille ? (S.grille.kidney
-        ? [-1, 1].map((sd) => <group key={"k" + sd} position={[G.xF + 0.004, S.grille!.y, sd * 0.09]} rotation={[0, Math.PI / 2, 0]}>
-            {/* subtle kidney: thin chrome surround, a recess only slightly darker than the body, vertical ribs in body colour */}
-            <mesh position={[0, 0, 0.002]}><planeGeometry args={[0.13, S.grille!.h + 0.02]} /><meshPhysicalMaterial color="#d8dde4" roughness={0.15} metalness={1} /></mesh>
-            <mesh position={[0, 0, 0.004]}><planeGeometry args={[0.115, S.grille!.h + 0.005]} /><Cel c={mixc(col, "#2a2c34", 0.35)} /></mesh>
-            {[-0.04, -0.02, 0, 0.02, 0.04].map((x) => <mesh key={x} position={[x, 0, 0.009]}><boxGeometry args={[0.008, S.grille!.h - 0.01, 0.008]} /><Cel c={col} /></mesh>)}
+        ? [-1, 1].map((sd) => <group key={"k" + sd} position={[G.xF - 0.004, S.grille!.y + 0.01, sd * 0.085]} rotation={[0, Math.PI / 2, 0]}>
+            {/* sunk kidney: chrome lip as a real rounded ring, a dark recess set back into the nose, vertical slats in depth */}
+            <mesh geometry={ringRectGeo(0.13, S.grille!.h + 0.03, 0.04, 0.012, 0.012)}><meshPhysicalMaterial color="#e6ebf1" roughness={0.1} metalness={1} envMapIntensity={1.8} /></mesh>
+            <mesh position={[0, 0, -0.01]}><planeGeometry args={[0.11, S.grille!.h + 0.01]} /><meshStandardMaterial color="#0e0f13" roughness={0.9} userData={{ surf: "none" }} /></mesh>
+            {[-0.036, -0.018, 0, 0.018, 0.036].map((x) => <mesh key={x} position={[x, 0, 0.0]}><boxGeometry args={[0.006, S.grille!.h, 0.02]} /><meshPhysicalMaterial color="#9aa1aa" roughness={0.25} metalness={1} /></mesh>)}
           </group>)
         : <group position={[G.xF + 0.004, S.grille.y, 0]} rotation={[0, Math.PI / 2, 0]} scale={[Math.min(1, (G.zAt(G.xF, S.grille.y) * 2 - 0.1) / (S.grille.w + 0.05)), 1, 1]}>
             <mesh><planeGeometry args={[S.grille.w + 0.05, S.grille.h + 0.05]} /><Cel c={trim} /></mesh>
