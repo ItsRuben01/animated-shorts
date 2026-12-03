@@ -18,6 +18,13 @@ espera (~15–20 min) y deja `public/<ep>/voice.wav` + `episodes/<ep>/timing.jso
 4. Graba tus muestras con `guion_grabacion_nebu.md` y ponlas en `.claude/skills/voice-refs/`
    (`nebu_ref` obligatoria; `nebu_calmado`, `nebu_picaro`, `nebu_dramatico`, `nebu_emocionado` opcionales).
 
+### Emoción a partir de Cartesia (por defecto)
+Cada vez que generas un episodio con `scripts/cartesia-voice.mjs`, se guarda una toma por emoción en
+`voice-refs/emo/<emoción>.wav`. `kaggle-voice.mjs` las sube y IndexTTS las usa como **referencia de emoción**
+(`EMO_MODE = "library"`), mientras tu timbre sale siempre de `nebu_ref`. Las emociones que aún no están en la
+biblioteca usan tu muestra por estado de ánimo. De las 3 tomas por plano se elige la que mejor puntúa en:
+se entiende (Whisper) + se parece a tu voz (ECAPA) + varía el tono como la toma de Cartesia de esa emoción.
+
 ## Manual
 - `indextts25/indextts25_episode_kaggle.ipynb`: el mismo notebook para usarlo desde la web (Import Notebook).
 - `indextts25/gen_indextts.py`: script de generación (va incluido en el notebook).

@@ -63,12 +63,26 @@ if todo:
         seed = 1000 * s["id"] + t
         torch.manual_seed(seed)
         np.random.seed(seed)
-        kw = {}
-        if s["emo_vector"] is not None:
+        kw, spk = {}, s["ref"]
+        mode = job.get("emo_mode", "vector")
+        if job["emo_alpha"] <= 0 or mode == "off":
+            spk = s.get("spk", s["ref"])                      # solo tu muestra principal: máximo parecido
+        elif mode == "library":
+            spk = s.get("spk", s["ref"])                      # identidad = muestra principal
+            emo_ref = s.get("emo_ref") or (s["ref"] if s["ref"] != spk else None)
+            if emo_ref:                                       # emoción = toma de Cartesia de esa emoción (o tu muestra)
+                kw["emo_audio_prompt"] = emo_ref
+                kw["emo_alpha"] = job["emo_alpha"]
+        elif mode == "audio":
+            spk = s.get("spk", s["ref"])                      # identidad = muestra principal
+            if s["ref"] != spk:                               # emoción = la muestra de ese estado de ánimo
+                kw["emo_audio_prompt"] = s["ref"]
+                kw["emo_alpha"] = job["emo_alpha"]
+        elif s["emo_vector"] is not None:
             kw["emo_vector"] = tts.normalize_emo_vec(s["emo_vector"], apply_bias=True)  # igual que la WebUI
             kw["emo_alpha"] = job["emo_alpha"]
         t0 = time.time()
-        tts.infer(spk_audio_prompt=s["ref"], text=s["text"], output_path=out, lang=job["lang"],
+        tts.infer(spk_audio_prompt=spk, text=s["text"], output_path=out, lang=job["lang"],
                   use_random=False, verbose=False, duration_factor=job.get("duration_factor", 1.0), **kw)
         wav = trim(to_24k_mono(out), SR)
         sf.write(out, wav, SR, subtype="PCM_16")
@@ -130,6 +144,46 @@ for s in job["shots"]:
                       "words": [{"w": w, "start": round(float(sp[0]), 3), "end": round(float(sp[1]), 3)}
                                 for w, sp in zip(script_words, spans)]}
         print(f"#{s['id']} toma {t}: parecido con el guion {ratio:.0%} → «{r['text'].strip()}»", flush=True)
+
+# ---------- 3. Parecido con tu voz (ECAPA) + expresividad frente a la referencia de emoción ----------
+def f0_std_st(wav):
+    import librosa
+    f0, vf, _ = librosa.pyin(wav, fmin=70, fmax=400, sr=SR, frame_length=1024)
+    f0 = f0[vf & np.isfinite(f0)]
+    return float(np.std(12 * np.log2(f0 / 100))) if f0.size > 10 else 0.0
+
+try:
+    from speechbrain.inference.speaker import EncoderClassifier
+    import librosa
+    enc = EncoderClassifier.from_hparams(source="speechbrain/spkrec-ecapa-voxceleb", savedir="/tmp/ecapa",
+                                         run_opts={"device": "cuda" if torch.cuda.is_available() else "cpu"})
+    def emb(wav):
+        x = torch.tensor(librosa.resample(wav, orig_sr=SR, target_sr=16000))[None]
+        with torch.no_grad():
+            e = enc.encode_batch(x)[0, 0]
+        return e / e.norm()
+    spk_emb, tgt = {}, {}
+    for s in job["shots"]:
+        spk = s.get("spk", s["ref"])
+        if spk not in spk_emb: spk_emb[spk] = emb(to_24k_mono(spk))
+        ref = s.get("emo_ref")
+        if ref and ref not in tgt: tgt[ref] = f0_std_st(to_24k_mono(ref))
+        for t in range(1, job["takes"] + 1):
+            key = f"{s['id']:02d}_{t}"
+            a = align.get(key)
+            if not a or ("sim" in a and key not in redo):
+                continue
+            wav = to_24k_mono(f"{TAKES_DIR}/shot_{key[:2]}_t{t}.wav")
+            a["sim"] = round(float(emb(wav) @ spk_emb[spk]), 3)
+            a["f0_std"] = round(f0_std_st(wav), 2)
+            target = tgt.get(ref) if ref else None
+            # puntuación: se entiende bien (Whisper) + suena a ti (ECAPA) + emoción parecida a la de Cartesia (tono)
+            a["score"] = round(a["match"] + a["sim"] - (abs(a["f0_std"] - target) / max(target, 1.0) * 0.5 if target else 0)
+                               - (1.0 if a["match"] < 0.85 else 0), 3)
+            print(f"#{s['id']} toma {t}: parecido {a['sim']:.2f} · tono ±{a['f0_std']:.1f} st"
+                  f"{f' (objetivo {target:.1f})' if target else ''} · puntuación {a['score']:.2f}", flush=True)
+except Exception as e:  # sin speechbrain se elige solo por Whisper
+    print("AVISO: sin medida de parecido/expresividad:", e)
 
 json.dump(align, open(align_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("alineación lista:", align_path)

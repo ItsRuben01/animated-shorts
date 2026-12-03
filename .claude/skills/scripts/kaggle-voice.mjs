@@ -15,6 +15,10 @@
 //   --reuse            re-assemble from the last run without generating anything (e.g. a new --target or --choice)
 //   --choice=5:2,7:3   force take 2 for shot 5, take 3 for shot 7
 //   --emo=0.65         global emotion strength 0–1 (raise if flat, lower if over-acted)
+//                      --emo=0 → no emotion control at all (most similar to your voice; use it to check the clone)
+//   --emo-mode=library emotion from the Cartesia emotion library (voice-refs/emo/, written by cartesia-voice.mjs) — default
+//   --emo-mode=audio   emotion from the mood samples (nebu_picaro…) while the identity always comes from nebu_ref
+//                      (default "vector": the 8 sliders; "off": only nebu_ref)
 //   --duration=0.88    native speaking pace (<1 = faster)
 //   --out=<dir>        write voice.wav + timing.json to <dir> instead of public/<ep> + episodes/<ep>
 //   --refs=voice-refs  folder with nebu_ref.wav (+ optional nebu_calmado / nebu_dramatico / nebu_picaro / nebu_emocionado;
@@ -52,7 +56,7 @@ const die = (msg) => { console.error(`\n✖ ${msg}`); process.exit(1); };
 
 function findKaggle() {
   for (const c of CANDIDATES) {
-    const r = spawnSync(c[0], [...c.slice(1), "--version"], { encoding: "utf8", shell: process.platform === "win32" });
+    const r = spawnSync(c[0], [...c.slice(1), "--version"], { encoding: "utf8" });
     if (r.status === 0 && /kaggle/i.test(`${r.stdout}${r.stderr}`)) return c;
   }
   die("No puedo ejecutar Kaggle. Instálalo con:  python -m pip install kaggle\n" +
@@ -61,7 +65,7 @@ function findKaggle() {
 
 function kaggle(args, { quiet = false, allowFail = false } = {}) {
   KAGGLE ||= findKaggle();
-  const r = spawnSync(KAGGLE[0], [...KAGGLE.slice(1), ...args], { encoding: "utf8", shell: process.platform === "win32" });
+  const r = spawnSync(KAGGLE[0], [...KAGGLE.slice(1), ...args], { encoding: "utf8" });
   const out = `${r.stdout || ""}${r.stderr || ""}`;
   if (r.status !== 0 && !allowFail) die(`kaggle ${args.join(" ")} falló:\n${out}`);
   if (!quiet) process.stdout.write(out);
@@ -97,6 +101,10 @@ const dsDir = path.join(ROOT, "dataset");
 fs.rmSync(dsDir, { recursive: true, force: true });
 fs.mkdirSync(dsDir, { recursive: true });
 for (const f of refFiles) fs.copyFileSync(path.join(REFS, f), path.join(dsDir, f.toLowerCase()));
+// Emotion library from cartesia-voice.mjs (voice-refs/emo/<emotion>.wav) → emo_<emotion>.wav
+const emoDir = path.join(REFS, "emo");
+const emoFiles = fs.existsSync(emoDir) ? fs.readdirSync(emoDir).filter((f) => /^[a-z]+\.wav$/.test(f)) : [];
+for (const f of emoFiles) fs.copyFileSync(path.join(emoDir, f), path.join(dsDir, `emo_${f}`));
 fs.copyFileSync(shotsPath, path.join(dsDir, `shots_${ep}.json`));
 const takesCache = path.join(ROOT, "takes", ep);
 let prev = 0;
@@ -119,6 +127,7 @@ if (flags.takes) settings.TAKES = Number(flags.takes);
 if (flags.tempo) settings.TEMPO = Number(flags.tempo);
 settings.TARGET_SECONDS = flags.target ? Number(flags.target) : null;
 if (flags.emo) settings.EMO_ALPHA = Number(flags.emo);
+if (flags["emo-mode"]) settings.EMO_MODE = String(flags["emo-mode"]);
 if (flags.duration) settings.DURATION_FACTOR = Number(flags.duration);
 const choice = flags.choice ? Object.fromEntries(String(flags.choice).split(",").map((p) => p.split(":").map(Number))) : {};
 
@@ -145,7 +154,7 @@ fs.writeFileSync(path.join(kDir, "kernel-metadata.json"), JSON.stringify({
 }, null, 1));
 
 const shots = JSON.parse(fs.readFileSync(shotsPath, "utf8"));
-console.log(`${ep}: ${(shots.shots || shots).length} planos · muestras: ${refFiles.join(", ")}`);
+console.log(`${ep}: ${(shots.shots || shots).length} planos · muestras: ${refFiles.join(", ")}${emoFiles.length ? ` · emociones de Cartesia: ${emoFiles.map((f) => f.replace(".wav", "")).join(", ")}` : ""}`);
 console.log(`dataset ${DATASET}${prev ? ` (+${prev} archivos de la ejecución anterior)` : ""} · notebook ${KERNEL} · GPU T4`);
 console.log(`ajustes: ${JSON.stringify(settings)}${Object.keys(choice).length ? ` · tomas forzadas ${JSON.stringify(choice)}` : ""}`);
 if (DRY) { console.log(`\n--dry-run: preparado en ${ROOT}/ (no se ha subido nada)`); process.exit(0); }

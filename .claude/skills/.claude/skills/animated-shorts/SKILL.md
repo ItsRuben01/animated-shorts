@@ -7,7 +7,7 @@ description: Make viral animated Shorts (2D cartoon characters in a 3D world) en
 
 Everything is made on this computer: no AI video generator, no paid voice, no stock music.
 - **Pictures:** three.js worlds + drawn 2D characters, rendered by Remotion (`src/engine/`, including `src/engine/kit.tsx` and `src/engine/CommentCard.tsx`).
-- **Voice:** Kokoro (`scripts/voice.mjs`), free, runs locally, Apache-2.0 licence (fine on a monetized channel) — with optional final-pass upgrade to ElevenLabs when credits are available after full validation.
+- **Voice:** Kokoro (`scripts/voice.mjs`) draft, free and local; final master with **Cartesia** (`scripts/cartesia-voice.mjs`, the owner's cloned voice) after full validation. ElevenLabs (`scripts/elevenlabs-voice.mjs`) and the free Kaggle IndexTTS path (`scripts/kaggle-voice.mjs`) stay as fallbacks.
 - **Music + sound:** made in code (`scripts/sound.mjs`).
 - **Captions:** one or two words at a time, timed to the voice by `voice.mjs` (each word is also spoken alone and matched to the line, so no paid transcription is needed).
 - **Measuring:** `scripts/measure.py` uses ffmpeg if you have it, otherwise the copy that comes with Remotion.
@@ -121,7 +121,7 @@ Every video asks viewers to **comment one keyword** and promises an automatic re
 - **`shots.json`:** add a `cta` object to that shot: `{"id": 19, "text": "Comenta «PEPINILLO» y te lo enseño todo por dentro.", "emotion": "excited", "cta": {"keyword": "PEPINILLO", "reply": "¡Aquí lo tienes: el pepinillo por dentro!", "channel": "nebuu3d", "mode": "both"}}`. `mode`: `"both"` (type + send + DM reply in one shot, ≥ 2.8 s), or split over two shots: `"type"` on the "Comenta «X»" line and `"reply"` on the following line (as in the two references). `reply` ≤ 45 characters (2 lines). Optional `headline` overrides "Comenta"/"Comment".
 - **Captions:** the caption for the keyword must show it with the guillemets (`«PEPINILLO»`) so the word is readable on screen even with sound off.
 
-**Character Voice Casting & Emotion Direction:** Include a casting header in `story.md` defining characters, Kokoro draft IDs, ElevenLabs master IDs, and per-shot emotional tags. The narrator is an **expressive, complicit storyteller** (`em_alex` draft / **`Nebu`** master in ES — the channel owner's cloned voice, ElevenLabs id `rHTtFjgYAGnQOQw7Alsk`, used for every ES episode from ep12 on; `am_michael` / `Brian` in EN), NOT a flat documentary voice: a flat read bores the viewer and kills retention. The humor comes from a narrator who *enjoys* the double meaning (a cheeky smile in the voice, a pause before the punchline, a little laugh after it), while the technical facts are told with drama and wonder:
+**Character Voice Casting & Emotion Direction:** Include a casting header in `story.md` defining characters, Kokoro draft IDs, ElevenLabs master IDs, and per-shot emotional tags. The narrator is an **expressive, complicit storyteller** (`em_alex` draft / **`Nebu`** master in ES — the channel owner's cloned voice, **on Cartesia by default** (one clone per mood, `voice-refs/cartesia-voices.json`; ElevenLabs id `rHTtFjgYAGnQOQw7Alsk` as fallback), used for every ES episode from ep12 on; `am_michael` / `Brian` in EN), NOT a flat documentary voice: a flat read bores the viewer and kills retention. The humor comes from a narrator who *enjoys* the double meaning (a cheeky smile in the voice, a pause before the punchline, a little laugh after it), while the technical facts are told with drama and wonder:
 - Arc over the 8 pieces: `[mischievously]`/`[curious]` hook → `[playfully]`/`[thoughtful]` promise → `[dramatic]`/`[curious]` bodies (`[whispers]` for risks, `[chuckles]`/`[laughs]` on every wink) → `[amazed]` on each open loop (a little faster) → `[excited]` comment-keyword CTA → `[warmly]` goodbye.
 
 Split it into `episodes/epN/shots.json` (and `episodes/epN_en/shots.json` + `episodes/epN_es/shots.json` for bilingual runs): one line of voice per shot (`{"id", "piece", "text", "say"?, "speaker"?, "emotion"?, "comment"?: {...}, "cta"?: {"keyword", "reply", "channel"?, "mode"?, "headline"?}}`; `piece` = 1–8 from the table above; `say` = how numbers are spoken, e.g. "eighteen_seventy-five" for "1875").
@@ -143,7 +143,16 @@ Split it into `episodes/epN/shots.json` (and `episodes/epN_en/shots.json` + `epi
 - `node scripts/voice.mjs epN <voice> <speed>` (EN `am_michael 1.05`, ES `em_alex 1.05-1.06`). Writes `public/epN/voice.wav` + `episodes/epN/timing.json`.
 - Kokoro has limited acting control: simulate intent with per-shot `speed` (0.98-1.08), short sentences, punctuation/`?`/`!`, and `say` phonetics. Treat as prosodic draft, not final acting.
 
-**C. ElevenLabs master after visual validation**
+**C. Cartesia master after visual validation (default)**
+On ep12_es the Cartesia clones matched ElevenLabs v4 in expressiveness (pitch range 13.9 st both), pace (3.24 w/s both) and length, and sounded more like the owner (speaker similarity 0.81 vs 0.68). Cartesia's emotion tags are English-only, so the emotion comes from **one clone per mood sample** (`voice-refs/nebu_ref|calmado|picaro|dramatico|emocionado`, recorded with `kaggle/guion_grabacion_nebu.md`): each shot is read by the clone of its `emotion` (table in the script). `sayTts` tags are ignored (stripped); punctuation still drives the acting.
+1. Once per voice change: `node scripts/cartesia-voice.mjs clone` (ids saved in `voice-refs/cartesia-voices.json`, git-ignored).
+2. Only after step 7.2 `stills.mjs` passes 100%: `node scripts/cartesia-voice.mjs <ep> --dry-run` (free: clone per shot + credit cost, ~1 credit per character).
+3. `node scripts/cartesia-voice.mjs <ep> --target=<seconds>` → `public/<ep>/voice.wav` + `episodes/<ep>/timing.json` (same format; previous files backed up in `tmp/cartesia/backup/`). Takes are cached in `tmp/cartesia-cache/<ep>/`; `--only=3,7` re-takes just those shots, `--out=<dir>` auditions, `--single` uses only the narrator clone, `--speed=1.12` base pace.
+   - In the cloud: `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt CARTESIA_API_KEY=proxy-injected node scripts/cartesia-voice.mjs …` (the key is injected by the proxy). Locally: `CARTESIA_API_KEY` or `C:/Users/rubca/OneDrive/Documentos/Canal_Ingenieria/Cartesia/API_key.txt`.
+4. Each run also refreshes the **emotion library** `voice-refs/emo/<emotion>.wav` (one Cartesia take per emotion) that the free Kaggle path uses as emotion reference (see `kaggle/README.md`).
+5. The same QA gate (D) applies: `dyn < 9 dB` shots are flagged with the `--only=` command.
+
+**C2. ElevenLabs master (fallback, and the EN narrator Brian)**
 1. Generate Kokoro for `epN_en`/`epN_es` before visual iteration (zero credits).
 2. Only after step 7.2 `stills.mjs` passes 100%, run a **dry run** (free): it prints every line exactly as it will be sent, the direction warnings and the credit cost.
    `node scripts/elevenlabs-voice.mjs <ep> <voiceId> <voiceLabel> 1.0 --dry-run`
