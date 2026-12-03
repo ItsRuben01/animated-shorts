@@ -1,0 +1,4664 @@
+{
+  "episodeId": "ep16_es",
+  "format": "long",
+  "fps": 30,
+  "aspectTargets": [
+    "16:9",
+    "9:16"
+  ],
+  "compositions": {
+    "long": "Ep16Long-ES",
+    "shortStill": "Ep16VShot-ES"
+  },
+  "durationFrames": 23947,
+  "durationMinutes": 13.3,
+  "fixed2DAssets": {
+    "toons": [
+      "src/engine/Toon.tsx",
+      "cast.ts"
+    ],
+    "bubblesAndHud": [
+      "src/engine/CommentCard.tsx",
+      "src/engine/CommentCTA.tsx",
+      "Marks",
+      "Num/Rpm pills"
+    ],
+    "layer": "LAYER_CHAR",
+    "mutable": false
+  },
+  "assetsCache": {
+    "enabled": false,
+    "dir": "public/cache/ep16_es",
+    "entries": {}
+  },
+  "chapters": [
+    {
+      "id": "ch1",
+      "title": "El gancho y la promesa",
+      "startFrame": 0,
+      "endFrame": 1601,
+      "minutes": 0.89,
+      "environmentSet": "Hero",
+      "sets": [
+        "Hero",
+        "Bench",
+        "Paper",
+        "SkyScene",
+        "Garage"
+      ],
+      "bakedClip": null,
+      "render": "out/chapters/ep16_es_ch1.mp4"
+    },
+    {
+      "id": "ch2",
+      "title": "El humo que vale dinero (la física desde cero)",
+      "startFrame": 1601,
+      "endFrame": 6935,
+      "minutes": 2.96,
+      "environmentSet": "Bench",
+      "sets": [
+        "Bench",
+        "Hangar",
+        "Hero",
+        "Road",
+        "Studio",
+        "CtaShot",
+        "Paper"
+      ],
+      "bakedClip": null,
+      "render": "out/chapters/ep16_es_ch2.mp4"
+    },
+    {
+      "id": "ch3",
+      "title": "1905–1945: del barco al bombardero",
+      "startFrame": 6935,
+      "endFrame": 12130,
+      "minutes": 2.89,
+      "environmentSet": "SkyScene",
+      "sets": [
+        "Paper",
+        "Hero",
+        "Hangar",
+        "SkyScene",
+        "MountainScene",
+        "SeaScene",
+        "Garage"
+      ],
+      "bakedClip": null,
+      "render": "out/chapters/ep16_es_ch3.mp4"
+    },
+    {
+      "id": "ch4",
+      "title": "1962–1989: la calle, el retraso y la Fórmula 1",
+      "startFrame": 12130,
+      "endFrame": 17936,
+      "minutes": 3.23,
+      "environmentSet": "Garage",
+      "sets": [
+        "Garage",
+        "Paper",
+        "Hero",
+        "Hangar",
+        "Road",
+        "Bench"
+      ],
+      "bakedClip": null,
+      "render": "out/chapters/ep16_es_ch4.mp4"
+    },
+    {
+      "id": "ch5",
+      "title": "Hoy: menos gasto, el turbo eléctrico y tu coche",
+      "startFrame": 17936,
+      "endFrame": 23947,
+      "minutes": 3.34,
+      "environmentSet": "Road",
+      "sets": [
+        "Hangar",
+        "Road",
+        "Hero",
+        "Bench",
+        "Studio",
+        "CtaShot"
+      ],
+      "bakedClip": null,
+      "render": "out/chapters/ep16_es_ch5.mp4"
+    }
+  ],
+  "retentionBeats": [
+    {
+      "frame": 0,
+      "t": 0,
+      "type": "cutaway_3d",
+      "shot": 1,
+      "targetAsset": "Hero"
+    },
+    {
+      "frame": 130,
+      "t": 4.3,
+      "type": "cutaway_3d",
+      "shot": 2,
+      "targetAsset": "Hero"
+    },
+    {
+      "frame": 280,
+      "t": 9.3,
+      "type": "cutaway_3d",
+      "shot": 3,
+      "targetAsset": "Hero"
+    },
+    {
+      "frame": 466,
+      "t": 15.5,
+      "type": "cutaway_3d",
+      "shot": 4,
+      "targetAsset": "Hero"
+    },
+    {
+      "frame": 1748,
+      "t": 58.3,
+      "type": "flow_viz_3d",
+      "shot": 12,
+      "targetAsset": "Stream"
+    },
+    {
+      "frame": 2097,
+      "t": 69.9,
+      "type": "orbit_reveal",
+      "shot": 14,
+      "targetAsset": "Bench"
+    },
+    {
+      "frame": 2446,
+      "t": 81.5,
+      "type": "number_reveal",
+      "shot": 16,
+      "targetAsset": "Hangar"
+    },
+    {
+      "frame": 2611,
+      "t": 87,
+      "type": "orbit_reveal",
+      "shot": 17,
+      "targetAsset": "Hangar"
+    },
+    {
+      "frame": 2772,
+      "t": 92.4,
+      "type": "flow_viz_3d",
+      "shot": 18,
+      "targetAsset": "Stream"
+    },
+    {
+      "frame": 3130,
+      "t": 104.3,
+      "type": "flow_viz_3d",
+      "shot": 20,
+      "targetAsset": "Stream"
+    },
+    {
+      "frame": 3276,
+      "t": 109.2,
+      "type": "cutaway_3d",
+      "shot": 21,
+      "targetAsset": "Hero"
+    },
+    {
+      "frame": 3426,
+      "t": 114.2,
+      "type": "flow_viz_3d",
+      "shot": 22,
+      "targetAsset": "Stream"
+    },
+    {
+      "frame": 3626,
+      "t": 120.9,
+      "type": "cutaway_3d",
+      "shot": 23,
+      "targetAsset": "Hero"
+    },
+    {
+      "frame": 4064,
+      "t": 135.5,
+      "type": "flow_viz_3d",
+      "shot": 25,
+      "targetAsset": "Stream"
+    },
+    {
+      "frame": 4201,
+      "t": 140,
+      "type": "flow_viz_3d",
+      "shot": 26,
+      "targetAsset": "Stream"
+    },
+    {
+      "frame": 4487,
+      "t": 149.6,
+      "type": "flow_viz_3d",
+      "shot": 27,
+      "targetAsset": "Stream"
+    },
+    {
+      "frame": 4595,
+      "t": 153.2,
+      "type": "flow_viz_3d",
+      "shot": 28,
+      "targetAsset": "Stream"
+    },
+    {
+      "frame": 4712,
+      "t": 157.1,
+      "type": "exploded_view_3d",
+      "shot": 29,
+      "targetAsset": "Hero"
+    },
+    {
+      "frame": 4905,
+      "t": 163.5,
+      "type": "cutaway_3d",
+      "shot": 30,
+      "targetAsset": "Hero"
+    },
+    {
+      "frame": 5054,
+      "t": 168.5,
+      "type": "cutaway_3d",
+      "shot": 31,
+      "targetAsset": "Hero"
+    },
+    {
+      "frame": 5252,
+      "t": 175.1,
+      "type": "exploded_view_3d",
+      "shot": 32,
+      "targetAsset": "Hero"
+    },
+    {
+      "frame": 5684,
+      "t": 189.5,
+      "type": "number_reveal",
+      "shot": 34,
+      "targetAsset": "Hangar"
+    },
+    {
+      "frame": 6360,
+      "t": 212,
+      "type": "orbit_reveal",
+      "shot": 37,
+      "targetAsset": "Road"
+    },
+    {
+      "frame": 6706,
+      "t": 223.5,
+      "type": "orbit_reveal",
+      "shot": 39,
+      "targetAsset": "Paper"
+    },
+    {
+      "frame": 7379,
+      "t": 246,
+      "type": "cutaway_3d",
+      "shot": 42,
+      "targetAsset": "Hero"
+    },
+    {
+      "frame": 7601,
+      "t": 253.4,
+      "type": "orbit_reveal",
+      "shot": 43,
+      "targetAsset": "Turbo"
+    },
+    {
+      "frame": 7881,
+      "t": 262.7,
+      "type": "orbit_reveal",
+      "shot": 44,
+      "targetAsset": "SkyScene"
+    },
+    {
+      "frame": 8080,
+      "t": 269.3,
+      "type": "flow_viz_3d",
+      "shot": 45,
+      "targetAsset": "Stream"
+    },
+    {
+      "frame": 8800,
+      "t": 293.3,
+      "type": "number_reveal",
+      "shot": 48,
+      "targetAsset": "MountainScene"
+    },
+    {
+      "frame": 8984,
+      "t": 299.5,
+      "type": "number_reveal",
+      "shot": 49,
+      "targetAsset": "MountainScene"
+    },
+    {
+      "frame": 9207,
+      "t": 306.9,
+      "type": "number_reveal",
+      "shot": 50,
+      "targetAsset": "MountainScene"
+    },
+    {
+      "frame": 9318,
+      "t": 310.6,
+      "type": "number_reveal",
+      "shot": 51,
+      "targetAsset": "MountainScene"
+    },
+    {
+      "frame": 9480,
+      "t": 316,
+      "type": "number_reveal",
+      "shot": 52,
+      "targetAsset": "Plaque"
+    },
+    {
+      "frame": 10371,
+      "t": 345.7,
+      "type": "number_reveal",
+      "shot": 56,
+      "targetAsset": "SeaScene"
+    },
+    {
+      "frame": 10562,
+      "t": 352.1,
+      "type": "orbit_reveal",
+      "shot": 57,
+      "targetAsset": "SeaScene"
+    },
+    {
+      "frame": 10827,
+      "t": 360.9,
+      "type": "orbit_reveal",
+      "shot": 59,
+      "targetAsset": "Plane"
+    },
+    {
+      "frame": 11071,
+      "t": 369,
+      "type": "number_reveal",
+      "shot": 60,
+      "targetAsset": "SkyScene"
+    },
+    {
+      "frame": 11270,
+      "t": 375.7,
+      "type": "orbit_reveal",
+      "shot": 61,
+      "targetAsset": "SkyScene"
+    },
+    {
+      "frame": 11491,
+      "t": 383,
+      "type": "cutaway_3d",
+      "shot": 62,
+      "targetAsset": "Plaque"
+    },
+    {
+      "frame": 12645,
+      "t": 421.5,
+      "type": "flow_viz_3d",
+      "shot": 67,
+      "targetAsset": "OldCar"
+    },
+    {
+      "frame": 12875,
+      "t": 429.2,
+      "type": "orbit_reveal",
+      "shot": 68,
+      "targetAsset": "OldCar"
+    },
+    {
+      "frame": 13238,
+      "t": 441.3,
+      "type": "orbit_reveal",
+      "shot": 70,
+      "targetAsset": "Hero"
+    },
+    {
+      "frame": 13390,
+      "t": 446.3,
+      "type": "orbit_reveal",
+      "shot": 71,
+      "targetAsset": "OldCar"
+    },
+    {
+      "frame": 13594,
+      "t": 453.1,
+      "type": "number_reveal",
+      "shot": 72,
+      "targetAsset": "OldCar"
+    },
+    {
+      "frame": 14097,
+      "t": 469.9,
+      "type": "number_reveal",
+      "shot": 74,
+      "targetAsset": "OldCar"
+    },
+    {
+      "frame": 14450,
+      "t": 481.7,
+      "type": "cutaway_3d",
+      "shot": 76,
+      "targetAsset": "Hero"
+    },
+    {
+      "frame": 14836,
+      "t": 494.5,
+      "type": "cutaway_3d",
+      "shot": 78,
+      "targetAsset": "Hero"
+    },
+    {
+      "frame": 16074,
+      "t": 535.8,
+      "type": "cutaway_3d",
+      "shot": 84,
+      "targetAsset": "Stream"
+    },
+    {
+      "frame": 16881,
+      "t": 562.7,
+      "type": "orbit_reveal",
+      "shot": 88,
+      "targetAsset": "Plaque"
+    },
+    {
+      "frame": 17026,
+      "t": 567.5,
+      "type": "number_reveal",
+      "shot": 89,
+      "targetAsset": "F1Car"
+    },
+    {
+      "frame": 18109,
+      "t": 603.6,
+      "type": "orbit_reveal",
+      "shot": 94,
+      "targetAsset": "Road"
+    },
+    {
+      "frame": 18720,
+      "t": 624,
+      "type": "number_reveal",
+      "shot": 97,
+      "targetAsset": "Hangar"
+    },
+    {
+      "frame": 18907,
+      "t": 630.2,
+      "type": "number_reveal",
+      "shot": 98,
+      "targetAsset": "Road"
+    },
+    {
+      "frame": 19521,
+      "t": 650.7,
+      "type": "cutaway_3d",
+      "shot": 101,
+      "targetAsset": "Hero"
+    },
+    {
+      "frame": 19752,
+      "t": 658.4,
+      "type": "flow_viz_3d",
+      "shot": 102,
+      "targetAsset": "Stream"
+    },
+    {
+      "frame": 20166,
+      "t": 672.2,
+      "type": "cutaway_3d",
+      "shot": 104,
+      "targetAsset": "Hero"
+    },
+    {
+      "frame": 20379,
+      "t": 679.3,
+      "type": "cutaway_3d",
+      "shot": 105,
+      "targetAsset": "Stream"
+    },
+    {
+      "frame": 21943,
+      "t": 731.4,
+      "type": "number_reveal",
+      "shot": 113,
+      "targetAsset": "Road"
+    },
+    {
+      "frame": 22157,
+      "t": 738.6,
+      "type": "flow_viz_3d",
+      "shot": 114,
+      "targetAsset": "Stream"
+    },
+    {
+      "frame": 22402,
+      "t": 746.7,
+      "type": "orbit_reveal",
+      "shot": 115,
+      "targetAsset": "Studio"
+    },
+    {
+      "frame": 22702,
+      "t": 756.7,
+      "type": "cutaway_3d",
+      "shot": 116,
+      "targetAsset": "Hero"
+    }
+  ],
+  "retentionGaps": [],
+  "derivedShorts": [
+    {
+      "id": "short_01",
+      "title": "the glowing turbine: 200,000 rpm on your exhaust",
+      "sourceChapter": "ch2",
+      "startFrame": 0,
+      "endFrame": 1634,
+      "seconds": 54.5,
+      "cropMode": "cam9x16",
+      "composition": "Ep16Short1-ES",
+      "blocks": [
+        {
+          "id": 1,
+          "from": 0,
+          "dur": 130,
+          "longFrame": 0
+        },
+        {
+          "id": 2,
+          "from": 130,
+          "dur": 150,
+          "longFrame": 130
+        },
+        {
+          "id": 3,
+          "from": 280,
+          "dur": 186,
+          "longFrame": 280
+        },
+        {
+          "id": 4,
+          "from": 466,
+          "dur": 147,
+          "longFrame": 466
+        },
+        {
+          "id": 28,
+          "from": 613,
+          "dur": 117,
+          "longFrame": 4595
+        },
+        {
+          "id": 29,
+          "from": 730,
+          "dur": 193,
+          "longFrame": 4712
+        },
+        {
+          "id": 30,
+          "from": 923,
+          "dur": 149,
+          "longFrame": 4905
+        },
+        {
+          "id": 31,
+          "from": 1072,
+          "dur": 198,
+          "longFrame": 5054
+        },
+        {
+          "id": 33,
+          "from": 1270,
+          "dur": 222,
+          "longFrame": 5462
+        },
+        {
+          "id": 125,
+          "from": 1492,
+          "dur": 133,
+          "longFrame": null
+        }
+      ]
+    },
+    {
+      "id": "short_02",
+      "title": "1918: an aircraft engine up Pikes Peak",
+      "sourceChapter": "ch3",
+      "startFrame": 0,
+      "endFrame": 1725,
+      "seconds": 57.5,
+      "cropMode": "cam9x16",
+      "composition": "Ep16Short2-ES",
+      "blocks": [
+        {
+          "id": 122,
+          "from": 0,
+          "dur": 179,
+          "longFrame": null
+        },
+        {
+          "id": 45,
+          "from": 179,
+          "dur": 205,
+          "longFrame": 8080
+        },
+        {
+          "id": 48,
+          "from": 384,
+          "dur": 185,
+          "longFrame": 8800
+        },
+        {
+          "id": 49,
+          "from": 569,
+          "dur": 223,
+          "longFrame": 8984
+        },
+        {
+          "id": 50,
+          "from": 792,
+          "dur": 110,
+          "longFrame": 9207
+        },
+        {
+          "id": 51,
+          "from": 902,
+          "dur": 162,
+          "longFrame": 9318
+        },
+        {
+          "id": 52,
+          "from": 1064,
+          "dur": 294,
+          "longFrame": 9480
+        },
+        {
+          "id": 53,
+          "from": 1358,
+          "dur": 225,
+          "longFrame": 9774
+        },
+        {
+          "id": 125,
+          "from": 1583,
+          "dur": 133,
+          "longFrame": null
+        }
+      ]
+    },
+    {
+      "id": "short_03",
+      "title": "the BMW with «turbo» written backwards + turbo lag",
+      "sourceChapter": "ch4",
+      "startFrame": 0,
+      "endFrame": 1721,
+      "seconds": 57.4,
+      "cropMode": "cam9x16",
+      "composition": "Ep16Short3-ES",
+      "blocks": [
+        {
+          "id": 123,
+          "from": 0,
+          "dur": 155,
+          "longFrame": null
+        },
+        {
+          "id": 71,
+          "from": 155,
+          "dur": 203,
+          "longFrame": 13390
+        },
+        {
+          "id": 72,
+          "from": 358,
+          "dur": 270,
+          "longFrame": 13594
+        },
+        {
+          "id": 73,
+          "from": 628,
+          "dur": 234,
+          "longFrame": 13863
+        },
+        {
+          "id": 76,
+          "from": 862,
+          "dur": 227,
+          "longFrame": 14450
+        },
+        {
+          "id": 77,
+          "from": 1089,
+          "dur": 158,
+          "longFrame": 14678
+        },
+        {
+          "id": 78,
+          "from": 1247,
+          "dur": 178,
+          "longFrame": 14836
+        },
+        {
+          "id": 79,
+          "from": 1425,
+          "dur": 154,
+          "longFrame": 15014
+        },
+        {
+          "id": 125,
+          "from": 1579,
+          "dur": 133,
+          "longFrame": null
+        }
+      ]
+    },
+    {
+      "id": "short_04",
+      "title": "these letters tell you if your car has a turbo",
+      "sourceChapter": "ch5",
+      "startFrame": 0,
+      "endFrame": 1779,
+      "seconds": 59.3,
+      "cropMode": "cam9x16",
+      "composition": "Ep16Short4-ES",
+      "blocks": [
+        {
+          "id": 124,
+          "from": 0,
+          "dur": 118,
+          "longFrame": null
+        },
+        {
+          "id": 107,
+          "from": 118,
+          "dur": 160,
+          "longFrame": 20783
+        },
+        {
+          "id": 108,
+          "from": 278,
+          "dur": 244,
+          "longFrame": 20943
+        },
+        {
+          "id": 109,
+          "from": 522,
+          "dur": 218,
+          "longFrame": 21188
+        },
+        {
+          "id": 111,
+          "from": 740,
+          "dur": 174,
+          "longFrame": 21505
+        },
+        {
+          "id": 112,
+          "from": 914,
+          "dur": 264,
+          "longFrame": 21679
+        },
+        {
+          "id": 113,
+          "from": 1178,
+          "dur": 214,
+          "longFrame": 21943
+        },
+        {
+          "id": 114,
+          "from": 1392,
+          "dur": 245,
+          "longFrame": 22157
+        },
+        {
+          "id": 125,
+          "from": 1637,
+          "dur": 133,
+          "longFrame": null
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": 1,
+      "chapterId": "ch1",
+      "a": 0,
+      "b": 130,
+      "hookType": "short_open_hook",
+      "beat": "cutaway_3d",
+      "text": "Esta pieza gira a doscientas mil vueltas por minuto.",
+      "fixed2DRefs": [
+        "hud_number"
+      ],
+      "environmentSet": "Hero",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          -4.4,
+          2.8,
+          1.5
+        ],
+        "lookAt": [
+          -1.4,
+          2.6,
+          0
+        ],
+        "dolly": 0.16,
+        "fov": 38
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_01"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 2,
+      "chapterId": "ch1",
+      "a": 130,
+      "b": 280,
+      "hookType": null,
+      "beat": "cutaway_3d",
+      "text": "Y se mueve con el humo que tu coche tira a la calle.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hero",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          -4.8,
+          1.2,
+          3.4
+        ],
+        "lookAt": [
+          -1.4,
+          1.4,
+          0.4
+        ],
+        "dolly": 0.12,
+        "fov": 40
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_01"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 3,
+      "chapterId": "ch1",
+      "a": 280,
+      "b": 466,
+      "hookType": null,
+      "beat": "cutaway_3d",
+      "text": "Gases a casi mil grados, que la ponen al rojo vivo. Así.",
+      "fixed2DRefs": [
+        "hud_number"
+      ],
+      "environmentSet": "Hero",
+      "objects3D": [],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_01"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 4,
+      "chapterId": "ch1",
+      "a": 466,
+      "b": 613,
+      "hookType": null,
+      "beat": "cutaway_3d",
+      "text": "Se llama turbo. Y lo más probable es que tu coche ya lleve uno.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Hero",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          1.5,
+          3.4,
+          9.5
+        ],
+        "lookAt": [
+          0,
+          2.4,
+          0
+        ],
+        "turns": -2.4
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_01"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 5,
+      "chapterId": "ch1",
+      "a": 613,
+      "b": 812,
+      "hookType": null,
+      "beat": null,
+      "text": "Pero hace cien años casi nadie se lo creía: usar la basura del motor para hacerlo más fuerte.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Bench",
+      "objects3D": [],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 6,
+      "chapterId": "ch1",
+      "a": 812,
+      "b": 918,
+      "hookType": null,
+      "beat": null,
+      "text": "En este vídeo vas a ver tres cosas.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Hero",
+      "objects3D": [
+        "Cards"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          3.6,
+          11
+        ],
+        "lookAt": [
+          0,
+          2.6,
+          0
+        ],
+        "dolly": 0.1
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 7,
+      "chapterId": "ch1",
+      "a": 918,
+      "b": 1070,
+      "hookType": null,
+      "beat": null,
+      "text": "Cómo un ingeniero suizo vio energía donde todo el mundo veía humo.",
+      "fixed2DRefs": [],
+      "environmentSet": "Paper",
+      "objects3D": [
+        "Cards"
+      ],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 8,
+      "chapterId": "ch1",
+      "a": 1070,
+      "b": 1288,
+      "hookType": null,
+      "beat": null,
+      "text": "Por qué, sin esta pieza, los bombarderos de la Segunda Guerra Mundial se habrían ahogado en el cielo.",
+      "fixed2DRefs": [],
+      "environmentSet": "SkyScene",
+      "objects3D": [
+        "Cards"
+      ],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 9,
+      "chapterId": "ch1",
+      "a": 1288,
+      "b": 1468,
+      "hookType": null,
+      "beat": null,
+      "text": "Y el fallo que casi lo entierra en los coches… y que sigue ahí, en el tuyo.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Garage",
+      "objects3D": [
+        "OldCar",
+        "Cards"
+      ],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 10,
+      "chapterId": "ch1",
+      "a": 1468,
+      "b": 1601,
+      "hookType": null,
+      "beat": null,
+      "text": "Esto es «Las piezas de tu coche», episodio uno. Empezamos.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Hero",
+      "objects3D": [
+        "Plaque"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          4.2,
+          13
+        ],
+        "lookAt": [
+          0,
+          2.4,
+          0
+        ],
+        "dolly": 0.18
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 11,
+      "chapterId": "ch2",
+      "a": 1601,
+      "b": 1748,
+      "hookType": null,
+      "beat": null,
+      "text": "Para entender un turbo, primero hay que entender qué hace un motor.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Bench",
+      "objects3D": [],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 12,
+      "chapterId": "ch2",
+      "a": 1748,
+      "b": 1916,
+      "hookType": null,
+      "beat": "flow_viz_3d",
+      "text": "Un motor de gasolina es, en el fondo, una bomba de aire que quema combustible.",
+      "fixed2DRefs": [],
+      "environmentSet": "Bench",
+      "objects3D": [
+        "Stream"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          1.5,
+          2.4,
+          6.2
+        ],
+        "lookAt": [
+          -0.6,
+          1.8,
+          0.7
+        ],
+        "dolly": 0.12
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 13,
+      "chapterId": "ch2",
+      "a": 1916,
+      "b": 2097,
+      "hookType": null,
+      "beat": null,
+      "text": "Cada cilindro aspira aire, le añade un chorrito de gasolina, lo aprieta… y lo enciende.",
+      "fixed2DRefs": [],
+      "environmentSet": "Bench",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          -1.6,
+          2.2,
+          3.6
+        ],
+        "lookAt": [
+          -2.2,
+          1.9,
+          0.7
+        ],
+        "dolly": 0.12,
+        "fov": 36
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 14,
+      "chapterId": "ch2",
+      "a": 2097,
+      "b": 2280,
+      "hookType": null,
+      "beat": "orbit_reveal",
+      "text": "La explosión empuja el pistón. Y ese empujón es lo que mueve tus ruedas.",
+      "fixed2DRefs": [],
+      "environmentSet": "Bench",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          1.2,
+          1.6,
+          5
+        ],
+        "lookAt": [
+          -0.6,
+          1.4,
+          0.7
+        ],
+        "turns": -1.2
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 15,
+      "chapterId": "ch2",
+      "a": 2280,
+      "b": 2446,
+      "hookType": null,
+      "beat": null,
+      "text": "Ahora fíjate en un detalle: la gasolina sola no arde. Necesita oxígeno.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Bench",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          -1.4,
+          2.4,
+          4.2
+        ],
+        "lookAt": [
+          -1.65,
+          2.3,
+          0.7
+        ],
+        "dolly": 0.12,
+        "fov": 36
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 16,
+      "chapterId": "ch2",
+      "a": 2446,
+      "b": 2611,
+      "hookType": null,
+      "beat": "number_reveal",
+      "text": "Por cada kilo de gasolina, el motor necesita unos 14,7 kilos de aire.",
+      "fixed2DRefs": [
+        "hud_number"
+      ],
+      "environmentSet": "Hangar",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          3,
+          9
+        ],
+        "lookAt": [
+          0,
+          2.4,
+          0
+        ],
+        "dolly": 0.1
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 17,
+      "chapterId": "ch2",
+      "a": 2611,
+      "b": 2772,
+      "hookType": null,
+      "beat": "orbit_reveal",
+      "text": "Casi quince kilos de aire por uno de combustible. El aire es casi todo.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Hangar",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          3,
+          2.6,
+          7.5
+        ],
+        "lookAt": [
+          -1,
+          2.2,
+          0
+        ],
+        "turns": -2
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 18,
+      "chapterId": "ch2",
+      "a": 2772,
+      "b": 2964,
+      "hookType": null,
+      "beat": "flow_viz_3d",
+      "text": "Así que, si quieres más potencia, no basta con echar más gasolina. Tienes que meter más aire.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Bench",
+      "objects3D": [
+        "Stream"
+      ],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 19,
+      "chapterId": "ch2",
+      "a": 2964,
+      "b": 3130,
+      "hookType": null,
+      "beat": null,
+      "text": "Y ahí está el problema: un cilindro tiene el tamaño que tiene. No le cabe más.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Bench",
+      "objects3D": [
+        "Plaque"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          -1.6,
+          2.2,
+          3.2
+        ],
+        "lookAt": [
+          -2.2,
+          1.9,
+          0.7
+        ],
+        "dolly": 0.08,
+        "fov": 36
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 20,
+      "chapterId": "ch2",
+      "a": 3130,
+      "b": 3276,
+      "hookType": null,
+      "beat": "flow_viz_3d",
+      "text": "A menos que… empujes el aire dentro. A presión.",
+      "fixed2DRefs": [],
+      "environmentSet": "Bench",
+      "objects3D": [
+        "Stream"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          -1.6,
+          2.4,
+          4.2
+        ],
+        "lookAt": [
+          -2.2,
+          2.1,
+          0.7
+        ],
+        "dolly": 0.14,
+        "fov": 36
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 21,
+      "chapterId": "ch2",
+      "a": 3276,
+      "b": 3426,
+      "hookType": null,
+      "beat": "cutaway_3d",
+      "text": "Eso es un compresor: un ventilador que mete aire apretado en el motor.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hero",
+      "objects3D": [],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 22,
+      "chapterId": "ch2",
+      "a": 3426,
+      "b": 3626,
+      "hookType": null,
+      "beat": "flow_viz_3d",
+      "text": "Con el doble de presión cabe casi el doble de aire. Y con el doble de aire puedes quemar el doble de gasolina.",
+      "fixed2DRefs": [
+        "hud_number"
+      ],
+      "environmentSet": "Bench",
+      "objects3D": [
+        "Stream"
+      ],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 23,
+      "chapterId": "ch2",
+      "a": 3626,
+      "b": 3805,
+      "hookType": null,
+      "beat": "cutaway_3d",
+      "text": "Pero un compresor no gira solo. Hay que darle energía. ¿De dónde la sacas?",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Hero",
+      "objects3D": [],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 24,
+      "chapterId": "ch2",
+      "a": 3805,
+      "b": 4064,
+      "hookType": null,
+      "beat": null,
+      "text": "La primera solución fue colgarlo del propio motor con una correa. Funciona… pero le roba fuerza al motor que quieres ayudar.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Bench",
+      "objects3D": [
+        "Plaque"
+      ],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 25,
+      "chapterId": "ch2",
+      "a": 4064,
+      "b": 4201,
+      "hookType": null,
+      "beat": "flow_viz_3d",
+      "text": "Y aquí entra la idea genial. Mira el tubo de escape.",
+      "fixed2DRefs": [],
+      "environmentSet": "Bench",
+      "objects3D": [
+        "Stream"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          2.6,
+          3,
+          4.4
+        ],
+        "lookAt": [
+          1.2,
+          2.5,
+          0.9
+        ],
+        "dolly": 0.18,
+        "fov": 36
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 26,
+      "chapterId": "ch2",
+      "a": 4201,
+      "b": 4487,
+      "hookType": null,
+      "beat": "flow_viz_3d",
+      "text": "De toda la energía que lleva la gasolina, alrededor de un tercio se escapa por ahí, en forma de calor y gases a toda velocidad.",
+      "fixed2DRefs": [
+        "hud_number"
+      ],
+      "environmentSet": "Bench",
+      "objects3D": [
+        "Stream"
+      ],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 27,
+      "chapterId": "ch2",
+      "a": 4487,
+      "b": 4595,
+      "hookType": null,
+      "beat": "flow_viz_3d",
+      "text": "Un tercio. Tirado a la calle, en cada viaje.",
+      "fixed2DRefs": [],
+      "environmentSet": "Road",
+      "objects3D": [
+        "Stream"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          -4,
+          0.9,
+          4.5
+        ],
+        "lookAt": [
+          -2.2,
+          0.6,
+          -2.4
+        ],
+        "dolly": 0.14
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 28,
+      "chapterId": "ch2",
+      "a": 4595,
+      "b": 4712,
+      "hookType": null,
+      "beat": "flow_viz_3d",
+      "text": "¿Y si ese chorro de gases moviera un molinillo?",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Bench",
+      "objects3D": [
+        "Stream"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0.4,
+          3.2,
+          15.5
+        ],
+        "lookAt": [
+          0.6,
+          1.9,
+          0
+        ],
+        "dolly": 0.08
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_01"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 29,
+      "chapterId": "ch2",
+      "a": 4712,
+      "b": 4905,
+      "hookType": null,
+      "beat": "exploded_view_3d",
+      "text": "Eso es exactamente un turbo: dos ruedas con aspas, unidas por el mismo eje.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hero",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          1.2,
+          4,
+          9.6
+        ],
+        "lookAt": [
+          0,
+          2.6,
+          0
+        ],
+        "turns": 2
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_01"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 30,
+      "chapterId": "ch2",
+      "a": 4905,
+      "b": 5054,
+      "hookType": null,
+      "beat": "cutaway_3d",
+      "text": "Una, la turbina, está en el escape. Los gases calientes la hacen girar.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hero",
+      "objects3D": [],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_01"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 31,
+      "chapterId": "ch2",
+      "a": 5054,
+      "b": 5252,
+      "hookType": null,
+      "beat": "cutaway_3d",
+      "text": "La otra, el compresor, está en la entrada de aire. Gira con ella y empuja aire fresco hacia el motor.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hero",
+      "objects3D": [],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_01"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 32,
+      "chapterId": "ch2",
+      "a": 5252,
+      "b": 5462,
+      "hookType": null,
+      "beat": "exploded_view_3d",
+      "text": "Van en dos carcasas con forma de caracol, pegadas la una a la otra: una ardiendo y la otra fresca.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hero",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          0,
+          4.2,
+          9
+        ],
+        "lookAt": [
+          0,
+          2.6,
+          0
+        ],
+        "turns": 2.4
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 33,
+      "chapterId": "ch2",
+      "a": 5462,
+      "b": 5684,
+      "hookType": null,
+      "beat": null,
+      "text": "Más gases, más giro. Más giro, más aire. Más aire, más potencia. El motor se alimenta de lo que antes tiraba.",
+      "fixed2DRefs": [],
+      "environmentSet": "Bench",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          1.6,
+          3,
+          8
+        ],
+        "lookAt": [
+          1.4,
+          2.2,
+          0
+        ],
+        "dolly": 0.14
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_01"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 34,
+      "chapterId": "ch2",
+      "a": 5684,
+      "b": 5867,
+      "hookType": null,
+      "beat": "number_reveal",
+      "text": "Un turbo normal sopla entre medio bar y un bar y medio de presión extra.",
+      "fixed2DRefs": [
+        "hud_number"
+      ],
+      "environmentSet": "Hangar",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          2.4,
+          6.4
+        ],
+        "lookAt": [
+          0,
+          2.4,
+          0
+        ],
+        "dolly": 0.1
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 35,
+      "chapterId": "ch2",
+      "a": 5867,
+      "b": 6088,
+      "hookType": null,
+      "beat": null,
+      "text": "Un bar extra es como si el motor respirara con otra atmósfera entera encima. El doble de aire en el mismo hueco.",
+      "fixed2DRefs": [],
+      "environmentSet": "Bench",
+      "objects3D": [],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 36,
+      "chapterId": "ch2",
+      "a": 6088,
+      "b": 6360,
+      "hookType": null,
+      "beat": null,
+      "text": "Y como ese eje pasa de doscientas mil vueltas por minuto, no va sobre rodamientos normales: flota sobre una película de aceite más fina que un pelo.",
+      "fixed2DRefs": [],
+      "environmentSet": "Studio",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0.9,
+          3.4,
+          6.6
+        ],
+        "lookAt": [
+          0,
+          2,
+          0
+        ],
+        "dolly": 0.14,
+        "fov": 38
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 37,
+      "chapterId": "ch2",
+      "a": 6360,
+      "b": 6570,
+      "hookType": null,
+      "beat": "orbit_reveal",
+      "text": "Por cierto: hay cinco costumbres al volante que deciden si un turbo dura toda la vida del coche… o se rompe mucho antes.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Road",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          4,
+          2,
+          8
+        ],
+        "lookAt": [
+          0,
+          1,
+          -2.4
+        ],
+        "turns": -1.2
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 38,
+      "chapterId": "ch2",
+      "a": 6570,
+      "b": 6706,
+      "hookType": null,
+      "beat": null,
+      "text": "Comenta «TURBO» y te mando por privado las cinco, explicadas.",
+      "fixed2DRefs": [
+        "comment_cta"
+      ],
+      "environmentSet": "CtaShot",
+      "objects3D": [],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 39,
+      "chapterId": "ch2",
+      "a": 6706,
+      "b": 6935,
+      "hookType": null,
+      "beat": "orbit_reveal",
+      "text": "Pero esta idea tan sencilla tardó veinte años en funcionar. Y el que la tuvo nunca la vio triunfar en un coche.",
+      "fixed2DRefs": [],
+      "environmentSet": "Paper",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          2.2,
+          2.6,
+          7.4
+        ],
+        "lookAt": [
+          0,
+          2,
+          0
+        ],
+        "turns": -1.6
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 40,
+      "chapterId": "ch3",
+      "a": 6935,
+      "b": 7207,
+      "hookType": null,
+      "beat": null,
+      "text": "Suiza, 1905. Un ingeniero llamado Alfred Büchi patenta un motor que se sopla aire a sí mismo con sus propios gases.",
+      "fixed2DRefs": [],
+      "environmentSet": "Paper",
+      "objects3D": [
+        "Plaque",
+        "Cards"
+      ],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 41,
+      "chapterId": "ch3",
+      "a": 7207,
+      "b": 7379,
+      "hookType": null,
+      "beat": null,
+      "text": "Sobre el papel era perfecto. En la práctica, los materiales de la época no aguantaban.",
+      "fixed2DRefs": [],
+      "environmentSet": "Paper",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0.6,
+          2.4,
+          4.4
+        ],
+        "lookAt": [
+          0.6,
+          2.2,
+          0
+        ],
+        "dolly": 0.12,
+        "fov": 36
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 42,
+      "chapterId": "ch3",
+      "a": 7379,
+      "b": 7601,
+      "hookType": null,
+      "beat": "cutaway_3d",
+      "text": "Una rueda girando a miles de vueltas, metida en gases a cientos de grados… y el acero de entonces se deformaba.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hero",
+      "objects3D": [],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 43,
+      "chapterId": "ch3",
+      "a": 7601,
+      "b": 7881,
+      "hookType": null,
+      "beat": "orbit_reveal",
+      "text": "Durante años, sus prototipos fueron eso: prototipos. Y mucha gente le decía que soplar un motor con su propio humo era absurdo.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Hangar",
+      "objects3D": [
+        "Turbo"
+      ],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          3,
+          2.6,
+          8
+        ],
+        "lookAt": [
+          0,
+          1.6,
+          0
+        ],
+        "turns": -2
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 44,
+      "chapterId": "ch3",
+      "a": 7881,
+      "b": 8080,
+      "hookType": null,
+      "beat": "orbit_reveal",
+      "text": "Mientras tanto, al otro lado del Atlántico, alguien tenía un problema distinto: el cielo.",
+      "fixed2DRefs": [],
+      "environmentSet": "SkyScene",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          6,
+          1.8,
+          12
+        ],
+        "lookAt": [
+          0,
+          0,
+          0
+        ],
+        "turns": -2
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 45,
+      "chapterId": "ch3",
+      "a": 8080,
+      "b": 8285,
+      "hookType": null,
+      "beat": "flow_viz_3d",
+      "text": "Cuanto más subes, menos aire hay. A diez kilómetros de altura, el aire pesa solo un tercio que a nivel del mar.",
+      "fixed2DRefs": [
+        "hud_number"
+      ],
+      "environmentSet": "SkyScene",
+      "objects3D": [
+        "Stream"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          6,
+          18
+        ],
+        "lookAt": [
+          0,
+          0,
+          0
+        ],
+        "dolly": 0.12
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_02"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 46,
+      "chapterId": "ch3",
+      "a": 8285,
+      "b": 8534,
+      "hookType": null,
+      "beat": null,
+      "text": "Y un motor que respira un tercio del aire… da más o menos un tercio de su fuerza. Los aviones se ahogaban.",
+      "fixed2DRefs": [],
+      "environmentSet": "SkyScene",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          3,
+          1,
+          6
+        ],
+        "lookAt": [
+          1.5,
+          0,
+          0
+        ],
+        "dolly": 0.12,
+        "fov": 38
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 47,
+      "chapterId": "ch3",
+      "a": 8534,
+      "b": 8800,
+      "hookType": null,
+      "beat": null,
+      "text": "En 1918, un ingeniero de General Electric, Sanford Moss, decide probar la idea de Büchi en el sitio más bestia que encuentra.",
+      "fixed2DRefs": [],
+      "environmentSet": "MountainScene",
+      "objects3D": [
+        "Plaque"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          2,
+          2.6,
+          12
+        ],
+        "lookAt": [
+          0,
+          2,
+          0
+        ],
+        "dolly": 0.14
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 48,
+      "chapterId": "ch3",
+      "a": 8800,
+      "b": 8984,
+      "hookType": null,
+      "beat": "number_reveal",
+      "text": "La cima del Pikes Peak, en Colorado. A 4.300 metros.",
+      "fixed2DRefs": [
+        "hud_number"
+      ],
+      "environmentSet": "MountainScene",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          6,
+          40
+        ],
+        "lookAt": [
+          0,
+          10,
+          -30
+        ],
+        "dolly": 0.1,
+        "fov": 40
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_02"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 49,
+      "chapterId": "ch3",
+      "a": 8984,
+      "b": 9207,
+      "hookType": null,
+      "beat": "number_reveal",
+      "text": "Sube allí un motor de avión Liberty, de doce cilindros. Sin turbo, en la cima, da 230 caballos.",
+      "fixed2DRefs": [
+        "hud_number"
+      ],
+      "environmentSet": "MountainScene",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          -1.5,
+          2.6,
+          6.5
+        ],
+        "lookAt": [
+          -0.8,
+          2,
+          0
+        ],
+        "dolly": 0.12,
+        "fov": 38
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_02"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 50,
+      "chapterId": "ch3",
+      "a": 9207,
+      "b": 9318,
+      "hookType": null,
+      "beat": "number_reveal",
+      "text": "Le ponen el turbo… y sube a 356.",
+      "fixed2DRefs": [
+        "toon",
+        "hud_number"
+      ],
+      "environmentSet": "MountainScene",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0.4,
+          1.9,
+          11.5
+        ],
+        "lookAt": [
+          2,
+          1.35,
+          1.4
+        ],
+        "dolly": 0.1,
+        "fov": 38
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_02"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 51,
+      "chapterId": "ch3",
+      "a": 9318,
+      "b": 9480,
+      "hookType": null,
+      "beat": "number_reveal",
+      "text": "Más de un cincuenta por ciento más, en el mismo motor, solo con aire empujado.",
+      "fixed2DRefs": [
+        "hud_number"
+      ],
+      "environmentSet": "MountainScene",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          4,
+          3,
+          10
+        ],
+        "lookAt": [
+          0,
+          1.8,
+          0
+        ],
+        "turns": -2
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_02"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 52,
+      "chapterId": "ch3",
+      "a": 9480,
+      "b": 9774,
+      "hookType": null,
+      "beat": "number_reveal",
+      "text": "Dos años después, en 1920, un piloto del ejército sube con ese turbo por encima de los diez mil metros y bate el récord mundial de altura.",
+      "fixed2DRefs": [
+        "hud_number"
+      ],
+      "environmentSet": "SkyScene",
+      "objects3D": [
+        "Plaque"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          5,
+          -1,
+          12
+        ],
+        "lookAt": [
+          0,
+          0.5,
+          0
+        ],
+        "dolly": 0.12
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_02"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 53,
+      "chapterId": "ch3",
+      "a": 9774,
+      "b": 9999,
+      "hookType": null,
+      "beat": null,
+      "text": "A esa altura, a cincuenta bajo cero, le falló el oxígeno y perdió el conocimiento. Logró aterrizar de milagro.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": null,
+      "objects3D": [
+        "Plane"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          -0.5,
+          1.75,
+          2.7
+        ],
+        "lookAt": [
+          -0.3,
+          0.75,
+          0
+        ],
+        "dolly": 0.1,
+        "fov": 38
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_02"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 54,
+      "chapterId": "ch3",
+      "a": 9999,
+      "b": 10162,
+      "hookType": null,
+      "beat": null,
+      "text": "Pero el primer gran triunfo del turbo no llegó en el aire, sino en el agua.",
+      "fixed2DRefs": [],
+      "environmentSet": "SeaScene",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          10,
+          2,
+          22
+        ],
+        "lookAt": [
+          0,
+          2,
+          0
+        ],
+        "dolly": 0.12
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 55,
+      "chapterId": "ch3",
+      "a": 10162,
+      "b": 10371,
+      "hookType": null,
+      "beat": null,
+      "text": "En 1926, dos barcos de pasajeros alemanes zarpan con motores diésel y el turbo de Büchi.",
+      "fixed2DRefs": [],
+      "environmentSet": "SeaScene",
+      "objects3D": [
+        "Plaque"
+      ],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 56,
+      "chapterId": "ch3",
+      "a": 10371,
+      "b": 10562,
+      "hookType": null,
+      "beat": "number_reveal",
+      "text": "Su potencia sube alrededor de un cuarenta por ciento, sin agrandar el motor ni un centímetro.",
+      "fixed2DRefs": [
+        "hud_number"
+      ],
+      "environmentSet": "SeaScene",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          4,
+          3,
+          11
+        ],
+        "lookAt": [
+          0,
+          2,
+          0
+        ],
+        "dolly": 0.12
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 57,
+      "chapterId": "ch3",
+      "a": 10562,
+      "b": 10751,
+      "hookType": null,
+      "beat": "orbit_reveal",
+      "text": "Desde entonces, los grandes barcos del mundo navegan con turbo. Hoy siguen haciéndolo.",
+      "fixed2DRefs": [],
+      "environmentSet": "SeaScene",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          -14,
+          5,
+          24
+        ],
+        "lookAt": [
+          0,
+          2,
+          0
+        ],
+        "turns": 3
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 58,
+      "chapterId": "ch3",
+      "a": 10751,
+      "b": 10827,
+      "hookType": null,
+      "beat": null,
+      "text": "Y entonces llega la guerra.",
+      "fixed2DRefs": [],
+      "environmentSet": "SkyScene",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          1,
+          26
+        ],
+        "lookAt": [
+          0,
+          0,
+          0
+        ],
+        "dolly": 0.18
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 59,
+      "chapterId": "ch3",
+      "a": 10827,
+      "b": 11071,
+      "hookType": null,
+      "beat": "orbit_reveal",
+      "text": "En los años cuarenta, bombarderos como el B-17 y cazas como el P-47 llevan turbos de General Electric.",
+      "fixed2DRefs": [],
+      "environmentSet": "SkyScene",
+      "objects3D": [
+        "Plane"
+      ],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          10,
+          3,
+          16
+        ],
+        "lookAt": [
+          0,
+          0,
+          0
+        ],
+        "turns": -3
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 60,
+      "chapterId": "ch3",
+      "a": 11071,
+      "b": 11270,
+      "hookType": null,
+      "beat": "number_reveal",
+      "text": "Gracias a ellos pueden volar por encima de los diez mil metros, donde otros motores ya no tiran.",
+      "fixed2DRefs": [
+        "hud_number"
+      ],
+      "environmentSet": "SkyScene",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          6,
+          -2,
+          18
+        ],
+        "lookAt": [
+          0,
+          0,
+          0
+        ],
+        "dolly": 0.1
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 61,
+      "chapterId": "ch3",
+      "a": 11270,
+      "b": 11491,
+      "hookType": null,
+      "beat": "orbit_reveal",
+      "text": "El P-47, por ejemplo, llevaba el turbo en la cola, detrás del piloto. Los conductos de aire recorrían medio avión.",
+      "fixed2DRefs": [],
+      "environmentSet": "SkyScene",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          0,
+          4,
+          11
+        ],
+        "lookAt": [
+          0,
+          0,
+          0
+        ],
+        "turns": 2
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 62,
+      "chapterId": "ch3",
+      "a": 11491,
+      "b": 11742,
+      "hookType": null,
+      "beat": "cutaway_3d",
+      "text": "Para fabricar tantos, hubo que inventar aleaciones capaces de aguantar el calor. Esa misma familia de metales acabaría llegando a tu coche.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hero",
+      "objects3D": [
+        "Plaque"
+      ],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 63,
+      "chapterId": "ch3",
+      "a": 11742,
+      "b": 11869,
+      "hookType": null,
+      "beat": null,
+      "text": "El turbo salió de la guerra probado, perfeccionado… y listo para la calle.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Hero",
+      "objects3D": [
+        "Cards"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          3.4,
+          10
+        ],
+        "lookAt": [
+          0,
+          2.6,
+          0
+        ],
+        "dolly": 0.14
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 64,
+      "chapterId": "ch3",
+      "a": 11869,
+      "b": 12130,
+      "hookType": null,
+      "beat": null,
+      "text": "O eso creían. Porque cuando llegó a los coches, tenía un defecto que casi lo mata. Y lo puedes notar tú mismo al pisar el acelerador.",
+      "fixed2DRefs": [],
+      "environmentSet": "Garage",
+      "objects3D": [
+        "OldCar"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          4,
+          1.6,
+          7
+        ],
+        "lookAt": [
+          0,
+          1,
+          0
+        ],
+        "dolly": 0.14
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 65,
+      "chapterId": "ch4",
+      "a": 12130,
+      "b": 12360,
+      "hookType": null,
+      "beat": null,
+      "text": "1962, Estados Unidos. Salen los dos primeros coches de serie con turbo: el Oldsmobile Jetfire y el Chevrolet Corvair.",
+      "fixed2DRefs": [],
+      "environmentSet": "Garage",
+      "objects3D": [
+        "OldCar",
+        "Plaque"
+      ],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 66,
+      "chapterId": "ch4",
+      "a": 12360,
+      "b": 12645,
+      "hookType": null,
+      "beat": null,
+      "text": "Büchi no llegó a verlo. Había muerto tres años antes, en 1959. Vio su turbo en barcos, trenes y aviones… pero nunca en un coche de calle.",
+      "fixed2DRefs": [],
+      "environmentSet": "Paper",
+      "objects3D": [
+        "Plaque"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          2.6,
+          7.6
+        ],
+        "lookAt": [
+          0,
+          2,
+          0
+        ],
+        "dolly": 0.1
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 67,
+      "chapterId": "ch4",
+      "a": 12645,
+      "b": 12875,
+      "hookType": null,
+      "beat": "flow_viz_3d",
+      "text": "El Jetfire tenía un truco raro: un depósito extra con una mezcla de agua y alcohol para que el motor no se destrozara.",
+      "fixed2DRefs": [],
+      "environmentSet": "Garage",
+      "objects3D": [
+        "OldCar",
+        "Stream"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          3.2,
+          2.6,
+          4.6
+        ],
+        "lookAt": [
+          1.2,
+          1.2,
+          0.4
+        ],
+        "dolly": 0.12,
+        "fov": 38
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 68,
+      "chapterId": "ch4",
+      "a": 12875,
+      "b": 13086,
+      "hookType": null,
+      "beat": "orbit_reveal",
+      "text": "Lo llamaban, literalmente, «líquido turbo cohete». Si se acababa, adiós a la potencia extra.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Garage",
+      "objects3D": [
+        "OldCar"
+      ],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          3,
+          2.2,
+          6
+        ],
+        "lookAt": [
+          0.8,
+          1.2,
+          0
+        ],
+        "turns": -1.4
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 69,
+      "chapterId": "ch4",
+      "a": 13086,
+      "b": 13238,
+      "hookType": null,
+      "beat": null,
+      "text": "Duró dos temporadas. El público no se fiaba, y los mecánicos tampoco.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Garage",
+      "objects3D": [
+        "OldCar"
+      ],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 70,
+      "chapterId": "ch4",
+      "a": 13238,
+      "b": 13390,
+      "hookType": null,
+      "beat": "orbit_reveal",
+      "text": "El turbo necesitaba otro empujón. Y llegó en el peor momento posible.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Hero",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          -3,
+          3.4,
+          10
+        ],
+        "lookAt": [
+          0,
+          2.4,
+          0
+        ],
+        "turns": 2
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 71,
+      "chapterId": "ch4",
+      "a": 13390,
+      "b": 13594,
+      "hookType": null,
+      "beat": "orbit_reveal",
+      "text": "1973. BMW presenta el 2002 Turbo, el primer turbo de serie de Europa…",
+      "fixed2DRefs": [],
+      "environmentSet": "Garage",
+      "objects3D": [
+        "OldCar",
+        "Plaque"
+      ],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          4.2,
+          1.8,
+          6.2
+        ],
+        "lookAt": [
+          0,
+          1,
+          0
+        ],
+        "turns": -1.4
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_03"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 72,
+      "chapterId": "ch4",
+      "a": 13594,
+      "b": 13863,
+      "hookType": null,
+      "beat": "number_reveal",
+      "text": "…justo cuando estalla la crisis del petróleo. La gasolina se dispara, y nadie quiere un coche que presume de correr.",
+      "fixed2DRefs": [
+        "hud_number"
+      ],
+      "environmentSet": "Garage",
+      "objects3D": [
+        "OldCar"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          2,
+          2.4,
+          7
+        ],
+        "lookAt": [
+          0,
+          1.4,
+          0
+        ],
+        "dolly": 0.12
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_03"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 73,
+      "chapterId": "ch4",
+      "a": 13863,
+      "b": 14097,
+      "hookType": null,
+      "beat": null,
+      "text": "Encima llevaba la palabra «turbo» escrita al revés en el morro, para que el de delante la leyera bien por el retrovisor.",
+      "fixed2DRefs": [],
+      "environmentSet": "Garage",
+      "objects3D": [
+        "OldCar"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          6.6,
+          0.95,
+          0.35
+        ],
+        "lookAt": [
+          2,
+          0.55,
+          0
+        ],
+        "dolly": 0.1,
+        "fov": 34
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_03"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 74,
+      "chapterId": "ch4",
+      "a": 14097,
+      "b": 14313,
+      "hookType": null,
+      "beat": "number_reveal",
+      "text": "A más de uno aquello le pareció una provocación. Se fabricaron solo unas 1.672 unidades.",
+      "fixed2DRefs": [
+        "toon",
+        "hud_number"
+      ],
+      "environmentSet": "Garage",
+      "objects3D": [
+        "OldCar"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          3.2,
+          1.4,
+          4.4
+        ],
+        "lookAt": [
+          1.4,
+          0.6,
+          0
+        ],
+        "dolly": 0.1,
+        "fov": 38
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 75,
+      "chapterId": "ch4",
+      "a": 14313,
+      "b": 14450,
+      "hookType": null,
+      "beat": null,
+      "text": "Y luego está el defecto. Ese que te prometí.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hero",
+      "objects3D": [
+        "Plaque"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          3,
+          7
+        ],
+        "lookAt": [
+          0,
+          2.6,
+          0
+        ],
+        "dolly": 0.18
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 76,
+      "chapterId": "ch4",
+      "a": 14450,
+      "b": 14678,
+      "hookType": null,
+      "beat": "cutaway_3d",
+      "text": "Recuerda cómo funciona: la turbina gira con los gases. Si vas despacio, hay pocos gases… y la turbina casi no gira.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hero",
+      "objects3D": [],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_03"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 77,
+      "chapterId": "ch4",
+      "a": 14678,
+      "b": 14836,
+      "hookType": null,
+      "beat": null,
+      "text": "Pisas el acelerador a fondo y… no pasa nada. Uno, dos segundos.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hangar",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          3,
+          7.5
+        ],
+        "lookAt": [
+          0,
+          2.6,
+          0
+        ],
+        "dolly": 0.06
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_03"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 78,
+      "chapterId": "ch4",
+      "a": 14836,
+      "b": 15014,
+      "hookType": null,
+      "beat": "cutaway_3d",
+      "text": "Y de repente la turbina coge vueltas, entra todo el aire de golpe… y el coche sale disparado.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hero",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          -2.8,
+          2.8,
+          6
+        ],
+        "lookAt": [
+          0,
+          2.6,
+          0
+        ],
+        "dolly": 0.3
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_03"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 79,
+      "chapterId": "ch4",
+      "a": 15014,
+      "b": 15168,
+      "hookType": null,
+      "beat": null,
+      "text": "Ese retraso tiene nombre: el «turbo lag». El retraso del turbo.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hangar",
+      "objects3D": [
+        "Cards"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          3,
+          7.5
+        ],
+        "lookAt": [
+          0,
+          2.6,
+          0
+        ],
+        "dolly": 0.08
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_03"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 80,
+      "chapterId": "ch4",
+      "a": 15168,
+      "b": 15464,
+      "hookType": null,
+      "beat": null,
+      "text": "En el Porsche 911 Turbo de los setenta era tan brusco que, en mitad de una curva, podía mandarte fuera de la carretera.",
+      "fixed2DRefs": [],
+      "environmentSet": null,
+      "objects3D": [
+        "OldCar"
+      ],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 81,
+      "chapterId": "ch4",
+      "a": 15464,
+      "b": 15656,
+      "hookType": null,
+      "beat": null,
+      "text": "Por eso le acabó cayendo un apodo poco tranquilizador: el «hacedor de viudas».",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Garage",
+      "objects3D": [
+        "OldCar"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          3,
+          2.2,
+          7
+        ],
+        "lookAt": [
+          0,
+          1.2,
+          0
+        ],
+        "dolly": 0.12
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 82,
+      "chapterId": "ch4",
+      "a": 15656,
+      "b": 15785,
+      "hookType": null,
+      "beat": null,
+      "text": "La solución no fue quitar el turbo. Fue domarlo.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Hero",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          3.2,
+          8.4
+        ],
+        "lookAt": [
+          0,
+          2.6,
+          0
+        ],
+        "dolly": 0.12
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 83,
+      "chapterId": "ch4",
+      "a": 15785,
+      "b": 16074,
+      "hookType": null,
+      "beat": null,
+      "text": "En 1978, Saab saca el 99 Turbo con otra idea: un turbo pequeño, que sopla menos pero desde abajo, para el día a día.",
+      "fixed2DRefs": [],
+      "environmentSet": "Garage",
+      "objects3D": [
+        "Turbo",
+        "OldCar",
+        "Plaque"
+      ],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 84,
+      "chapterId": "ch4",
+      "a": 16074,
+      "b": 16304,
+      "hookType": null,
+      "beat": "cutaway_3d",
+      "text": "Y con una válvula de descarga, la «wastegate», que deja escapar los gases sobrantes para que la presión nunca se pase.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hero",
+      "objects3D": [
+        "Stream"
+      ],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 85,
+      "chapterId": "ch4",
+      "a": 16304,
+      "b": 16456,
+      "hookType": null,
+      "beat": null,
+      "text": "Por primera vez, un turbo no era solo para locos de la velocidad. Era para ir a trabajar.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Road",
+      "objects3D": [],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 86,
+      "chapterId": "ch4",
+      "a": 16456,
+      "b": 16643,
+      "hookType": null,
+      "beat": null,
+      "text": "Mientras tanto, en la Fórmula 1, Renault se atreve con algo que todos tomaban por una tontería.",
+      "fixed2DRefs": [],
+      "environmentSet": null,
+      "objects3D": [],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 87,
+      "chapterId": "ch4",
+      "a": 16643,
+      "b": 16881,
+      "hookType": null,
+      "beat": null,
+      "text": "En 1977 estrena un coche turbo que se rompía tanto y echaba tanto humo que lo bautizaron «la tetera amarilla».",
+      "fixed2DRefs": [],
+      "environmentSet": null,
+      "objects3D": [
+        "Plaque"
+      ],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 88,
+      "chapterId": "ch4",
+      "a": 16881,
+      "b": 17026,
+      "hookType": null,
+      "beat": "orbit_reveal",
+      "text": "Dos años después, en 1979, esa tetera gana su primera carrera, en Francia.",
+      "fixed2DRefs": [],
+      "environmentSet": null,
+      "objects3D": [
+        "Plaque"
+      ],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          3,
+          2.4,
+          9
+        ],
+        "lookAt": [
+          0,
+          1.2,
+          0
+        ],
+        "turns": -1.4
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 89,
+      "chapterId": "ch4",
+      "a": 17026,
+      "b": 17258,
+      "hookType": null,
+      "beat": "number_reveal",
+      "text": "Y en pocos años, toda la parrilla es turbo. Motores de solo 1,5 litros que en clasificación pasaban de mil caballos.",
+      "fixed2DRefs": [
+        "hud_number"
+      ],
+      "environmentSet": null,
+      "objects3D": [
+        "F1Car"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          1.6,
+          7
+        ],
+        "lookAt": [
+          0,
+          0.8,
+          0
+        ],
+        "dolly": 0.14
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 90,
+      "chapterId": "ch4",
+      "a": 17258,
+      "b": 17469,
+      "hookType": null,
+      "beat": null,
+      "text": "En 1983, Nelson Piquet se convierte en el primer campeón del mundo con motor turbo, con un BMW de cuatro cilindros.",
+      "fixed2DRefs": [],
+      "environmentSet": null,
+      "objects3D": [
+        "Plaque"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          2.6,
+          8
+        ],
+        "lookAt": [
+          0,
+          1.4,
+          -2
+        ],
+        "dolly": 0.12
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 91,
+      "chapterId": "ch4",
+      "a": 17469,
+      "b": 17698,
+      "hookType": null,
+      "beat": null,
+      "text": "Eran tan bestias que la Fórmula 1 los prohibió a partir de 1989.",
+      "fixed2DRefs": [],
+      "environmentSet": null,
+      "objects3D": [
+        "Plaque"
+      ],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 92,
+      "chapterId": "ch4",
+      "a": 17698,
+      "b": 17936,
+      "hookType": null,
+      "beat": null,
+      "text": "Pero lo más curioso es que esa pieza, prohibida por demasiado potente, hoy se usa justo para lo contrario: para gastar menos.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Bench",
+      "objects3D": [],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 93,
+      "chapterId": "ch5",
+      "a": 17936,
+      "b": 18109,
+      "hookType": null,
+      "beat": null,
+      "text": "Piénsalo así: si el turbo te da la potencia de un motor grande… puedes montar un motor pequeño.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hangar",
+      "objects3D": [
+        "Engine"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          3,
+          11
+        ],
+        "lookAt": [
+          0,
+          1.8,
+          0
+        ],
+        "dolly": 0.1
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 94,
+      "chapterId": "ch5",
+      "a": 18109,
+      "b": 18345,
+      "hookType": null,
+      "beat": "orbit_reveal",
+      "text": "Menos cilindros, menos peso, menos rozamiento. Y cuando vas tranquilo por ciudad, gastas como un motor pequeño.",
+      "fixed2DRefs": [],
+      "environmentSet": "Road",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          6,
+          2.2,
+          10
+        ],
+        "lookAt": [
+          0,
+          1,
+          -2.4
+        ],
+        "turns": -3
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 95,
+      "chapterId": "ch5",
+      "a": 18345,
+      "b": 18515,
+      "hookType": null,
+      "beat": null,
+      "text": "Se llama «downsizing», reducir el motor. Y lo cambió todo hace unos quince años.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hangar",
+      "objects3D": [
+        "Engine"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          3,
+          9
+        ],
+        "lookAt": [
+          0,
+          1.6,
+          0
+        ],
+        "dolly": 0.12
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 96,
+      "chapterId": "ch5",
+      "a": 18515,
+      "b": 18720,
+      "hookType": null,
+      "beat": null,
+      "text": "En 2012, Ford presenta un motor de tres cilindros y un solo litro. Su bloque cabe encima de un folio.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hangar",
+      "objects3D": [
+        "Plaque"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0.4,
+          4.2,
+          3.6
+        ],
+        "lookAt": [
+          0,
+          1.1,
+          0
+        ],
+        "dolly": 0.12,
+        "fov": 38
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 97,
+      "chapterId": "ch5",
+      "a": 18720,
+      "b": 18907,
+      "hookType": null,
+      "beat": "number_reveal",
+      "text": "Con turbo saca más de cien caballos, y gana el premio a mejor motor del año varios años seguidos.",
+      "fixed2DRefs": [
+        "hud_number"
+      ],
+      "environmentSet": "Hangar",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          2.4,
+          2.6,
+          4.4
+        ],
+        "lookAt": [
+          0,
+          1.4,
+          0
+        ],
+        "turns": -1.2
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 98,
+      "chapterId": "ch5",
+      "a": 18907,
+      "b": 19165,
+      "hookType": null,
+      "beat": "number_reveal",
+      "text": "Hoy, en Estados Unidos, más de un tercio de los coches nuevos llevan turbo. Y en los diésel, prácticamente todos desde los años noventa.",
+      "fixed2DRefs": [
+        "hud_number"
+      ],
+      "environmentSet": "Road",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          3,
+          12
+        ],
+        "lookAt": [
+          0,
+          1,
+          -2
+        ],
+        "dolly": 0.1
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 99,
+      "chapterId": "ch5",
+      "a": 19165,
+      "b": 19304,
+      "hookType": null,
+      "beat": null,
+      "text": "¿Y el famoso retraso? Sigue ahí… pero lo han escondido muy bien.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hangar",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          3,
+          7.5
+        ],
+        "lookAt": [
+          0,
+          2.6,
+          0
+        ],
+        "dolly": 0.08
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 100,
+      "chapterId": "ch5",
+      "a": 19304,
+      "b": 19521,
+      "hookType": null,
+      "beat": null,
+      "text": "Turbos más pequeños y ligeros, que cogen vueltas antes. Turbos dobles: uno pequeño para abajo y otro grande para arriba.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hangar",
+      "objects3D": [
+        "Turbo"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          3,
+          9
+        ],
+        "lookAt": [
+          0,
+          2.2,
+          0
+        ],
+        "dolly": 0.1
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 101,
+      "chapterId": "ch5",
+      "a": 19521,
+      "b": 19752,
+      "hookType": null,
+      "beat": "cutaway_3d",
+      "text": "Turbos de geometría variable, con aletas que se mueven y cambian cómo entran los gases, según vayas despacio o a fondo.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hero",
+      "objects3D": [],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 102,
+      "chapterId": "ch5",
+      "a": 19752,
+      "b": 20006,
+      "hookType": null,
+      "beat": "flow_viz_3d",
+      "text": "Y el intercooler: un radiador para el aire. Al comprimirlo se calienta, y el aire caliente ocupa más. Enfriarlo mete todavía más.",
+      "fixed2DRefs": [],
+      "environmentSet": "Bench",
+      "objects3D": [
+        "Stream"
+      ],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 103,
+      "chapterId": "ch5",
+      "a": 20006,
+      "b": 20166,
+      "hookType": null,
+      "beat": null,
+      "text": "Lo último viene, otra vez, de la Fórmula 1: el turbo eléctrico.",
+      "fixed2DRefs": [],
+      "environmentSet": null,
+      "objects3D": [
+        "F1Car"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          2.2,
+          7
+        ],
+        "lookAt": [
+          0,
+          0.8,
+          0
+        ],
+        "dolly": 0.12
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 104,
+      "chapterId": "ch5",
+      "a": 20166,
+      "b": 20379,
+      "hookType": null,
+      "beat": "cutaway_3d",
+      "text": "Un pequeño motor eléctrico en el propio eje hace girar el compresor antes de que lleguen los gases. Adiós al retraso.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hero",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          0,
+          3.6,
+          7.6
+        ],
+        "lookAt": [
+          0,
+          2.6,
+          0
+        ],
+        "turns": 1.6
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 105,
+      "chapterId": "ch5",
+      "a": 20379,
+      "b": 20572,
+      "hookType": null,
+      "beat": "cutaway_3d",
+      "text": "Y puede funcionar al revés: cuando sobran gases, la turbina mueve un generador y recarga la batería.",
+      "fixed2DRefs": [],
+      "environmentSet": "Hero",
+      "objects3D": [
+        "Stream"
+      ],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          0,
+          3.6,
+          7.6
+        ],
+        "lookAt": [
+          0,
+          2.6,
+          0
+        ],
+        "turns": -1.6
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 106,
+      "chapterId": "ch5",
+      "a": 20572,
+      "b": 20783,
+      "hookType": null,
+      "beat": null,
+      "text": "Lo que empezó en barcos y bombarderos está ahora en un utilitario aparcado en tu calle.",
+      "fixed2DRefs": [],
+      "environmentSet": "Road",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          7,
+          2.2,
+          10
+        ],
+        "lookAt": [
+          0,
+          1,
+          -2.4
+        ],
+        "dolly": 0.14
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 107,
+      "chapterId": "ch5",
+      "a": 20783,
+      "b": 20943,
+      "hookType": null,
+      "beat": null,
+      "text": "¿Y cómo sabes si el tuyo lleva turbo? Mira las letras de la parte de atrás.",
+      "fixed2DRefs": [],
+      "environmentSet": "Road",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          -7.4,
+          1.35,
+          -1.6
+        ],
+        "lookAt": [
+          -1.97,
+          0.75,
+          -2.1
+        ],
+        "dolly": 0.12,
+        "fov": 38
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_04"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 108,
+      "chapterId": "ch5",
+      "a": 20943,
+      "b": 21188,
+      "hookType": null,
+      "beat": null,
+      "text": "TSI y TFSI en Volkswagen y Audi, EcoBoost en Ford, TCe en Renault: todos son gasolina con turbo.",
+      "fixed2DRefs": [],
+      "environmentSet": "Road",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          -7.4,
+          1.35,
+          -1.6
+        ],
+        "lookAt": [
+          -1.97,
+          0.75,
+          -2.1
+        ],
+        "dolly": 0.05,
+        "fov": 38
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_04"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 109,
+      "chapterId": "ch5",
+      "a": 21188,
+      "b": 21405,
+      "hookType": null,
+      "beat": null,
+      "text": "Y si es un diésel moderno, TDI, HDi, dCi… no te molestes en mirar: lleva turbo seguro.",
+      "fixed2DRefs": [],
+      "environmentSet": "Road",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          -7.4,
+          1.35,
+          -1.6
+        ],
+        "lookAt": [
+          -1.97,
+          0.75,
+          -2.1
+        ],
+        "dolly": 0.05,
+        "fov": 38
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_04"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 110,
+      "chapterId": "ch5",
+      "a": 21405,
+      "b": 21505,
+      "hookType": null,
+      "beat": null,
+      "text": "Y si tienes uno, hay algo que deberías saber.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Road",
+      "objects3D": [],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 111,
+      "chapterId": "ch5",
+      "a": 21505,
+      "b": 21679,
+      "hookType": null,
+      "beat": null,
+      "text": "El turbo vive pegado al escape, a cientos de grados, y lo lubrica el mismo aceite del motor.",
+      "fixed2DRefs": [],
+      "environmentSet": "Studio",
+      "objects3D": [
+        "Engine"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0.4,
+          3.7,
+          12.6
+        ],
+        "lookAt": [
+          -0.5,
+          1.9,
+          -1.4
+        ],
+        "dolly": 0.08,
+        "fov": 38
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_04"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 112,
+      "chapterId": "ch5",
+      "a": 21679,
+      "b": 21943,
+      "hookType": null,
+      "beat": null,
+      "text": "Si lo has exprimido y apagas el motor en seco, ese aceite se queda quieto sobre un eje ardiendo… y se puede quemar.",
+      "fixed2DRefs": [],
+      "environmentSet": "Studio",
+      "objects3D": [
+        "Engine"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0.4,
+          3.7,
+          12.6
+        ],
+        "lookAt": [
+          -0.5,
+          1.9,
+          -1.4
+        ],
+        "dolly": 0.12,
+        "fov": 38
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_04"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 113,
+      "chapterId": "ch5",
+      "a": 21943,
+      "b": 22157,
+      "hookType": null,
+      "beat": "number_reveal",
+      "text": "Por eso, después de un tramo exigente, merece la pena dejarlo un rato al ralentí antes de apagar. Tu turbo te lo agradecerá.",
+      "fixed2DRefs": [
+        "toon",
+        "hud_number"
+      ],
+      "environmentSet": "Road",
+      "objects3D": [],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_04"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 114,
+      "chapterId": "ch5",
+      "a": 22157,
+      "b": 22402,
+      "hookType": null,
+      "beat": "flow_viz_3d",
+      "text": "Y dos señales para no ignorar nunca: un silbido como de sirena al acelerar… o humo azulado por el escape.",
+      "fixed2DRefs": [],
+      "environmentSet": "Road",
+      "objects3D": [
+        "Stream"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          -6,
+          1,
+          1
+        ],
+        "lookAt": [
+          -2,
+          0.6,
+          -2.4
+        ],
+        "dolly": 0.12,
+        "fov": 38
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_04"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": false
+    },
+    {
+      "id": 115,
+      "chapterId": "ch5",
+      "a": 22402,
+      "b": 22702,
+      "hookType": null,
+      "beat": "orbit_reveal",
+      "text": "Las dos pueden significar que el eje se está desgastando o que el turbo está quemando aceite. Mejor revisarlo pronto que cambiarlo entero.",
+      "fixed2DRefs": [],
+      "environmentSet": "Studio",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "orbit",
+        "from": [
+          0.9,
+          3.4,
+          6.6
+        ],
+        "lookAt": [
+          0,
+          2,
+          0
+        ],
+        "turns": -0.8
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 116,
+      "chapterId": "ch5",
+      "a": 22702,
+      "b": 22919,
+      "hookType": null,
+      "beat": "cutaway_3d",
+      "text": "¿Te diste cuenta? Esa pieza que gira a doscientas mil vueltas no gasta nada extra: vive de lo que el motor ya tiraba.",
+      "fixed2DRefs": [
+        "hud_number"
+      ],
+      "environmentSet": "Hero",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          -4.4,
+          2.8,
+          1.5
+        ],
+        "lookAt": [
+          -1.4,
+          2.6,
+          0
+        ],
+        "dolly": 0.12,
+        "fov": 38
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 117,
+      "chapterId": "ch5",
+      "a": 22919,
+      "b": 23069,
+      "hookType": null,
+      "beat": null,
+      "text": "El humo que Büchi miró hace más de un siglo… sigue moviendo tu coche hoy.",
+      "fixed2DRefs": [],
+      "environmentSet": "Road",
+      "objects3D": [
+        "Turbo"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          8,
+          3,
+          12
+        ],
+        "lookAt": [
+          0,
+          1,
+          -2.4
+        ],
+        "dolly": 0.2
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 118,
+      "chapterId": "ch5",
+      "a": 23069,
+      "b": 23229,
+      "hookType": null,
+      "beat": null,
+      "text": "Comenta «TURBO» y te mando por privado las cinco costumbres que alargan la vida de tu turbo.",
+      "fixed2DRefs": [
+        "comment_cta"
+      ],
+      "environmentSet": "CtaShot",
+      "objects3D": [],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 119,
+      "chapterId": "ch5",
+      "a": 23229,
+      "b": 23484,
+      "hookType": null,
+      "beat": null,
+      "text": "Y en el próximo episodio de «Las piezas de tu coche»: la caja de cambios. La pieza que su inventor describió como «brutal, pero funciona».",
+      "fixed2DRefs": [],
+      "environmentSet": "Hangar",
+      "objects3D": [
+        "Plaque"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          3,
+          9
+        ],
+        "lookAt": [
+          0,
+          2,
+          0
+        ],
+        "dolly": 0.12
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 120,
+      "chapterId": "ch5",
+      "a": 23484,
+      "b": 23663,
+      "hookType": null,
+      "beat": null,
+      "text": "Y que sigues usando cada vez que arrancas… aunque tu coche sea automático.",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Road",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          0,
+          2,
+          7
+        ],
+        "lookAt": [
+          0,
+          1.2,
+          -2.4
+        ],
+        "dolly": 0.12
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 121,
+      "chapterId": "ch5",
+      "a": 23663,
+      "b": 23947,
+      "hookType": null,
+      "beat": null,
+      "text": "Si este vídeo te ha ayudado a entender lo que llevas bajo el capó, dale a me gusta, suscríbete para no perderte la caja de cambios y mira el siguiente vídeo del canal. ¡Hasta luego!",
+      "fixed2DRefs": [
+        "toon"
+      ],
+      "environmentSet": "Road",
+      "objects3D": [
+        "Plaque"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          7,
+          3,
+          12
+        ],
+        "lookAt": [
+          0,
+          1,
+          -2.4
+        ],
+        "dolly": 0.12
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)"
+      },
+      "longOnly": true,
+      "shortOnly": false
+    },
+    {
+      "id": 122,
+      "chapterId": "ch6",
+      "a": null,
+      "b": null,
+      "hookType": "short_open_hook",
+      "beat": null,
+      "text": "1918: subieron un motor de avión a una montaña.",
+      "fixed2DRefs": [],
+      "environmentSet": "MountainScene",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          1.2,
+          2.4,
+          6.2
+        ],
+        "lookAt": [
+          0.4,
+          2,
+          0
+        ],
+        "dolly": 0.16,
+        "fov": 40
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_02"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": true
+    },
+    {
+      "id": 123,
+      "chapterId": "ch6",
+      "a": null,
+      "b": null,
+      "hookType": "short_open_hook",
+      "beat": null,
+      "text": "¿Por qué este BMW llevaba «turbo» escrito al revés?",
+      "fixed2DRefs": [],
+      "environmentSet": "Garage",
+      "objects3D": [
+        "OldCar"
+      ],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          6.4,
+          0.9,
+          0.3
+        ],
+        "lookAt": [
+          2,
+          0.55,
+          0
+        ],
+        "dolly": 0.12,
+        "fov": 36
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_03"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": true
+    },
+    {
+      "id": 124,
+      "chapterId": "ch6",
+      "a": null,
+      "b": null,
+      "hookType": "short_open_hook",
+      "beat": null,
+      "text": "Mira estas letras: así sabes si llevas turbo.",
+      "fixed2DRefs": [],
+      "environmentSet": "Road",
+      "objects3D": [],
+      "cam16x9": {
+        "move": "push",
+        "from": [
+          -7.2,
+          1.3,
+          -1.7
+        ],
+        "lookAt": [
+          -1.97,
+          0.75,
+          -2.1
+        ],
+        "dolly": 0.14,
+        "fov": 38
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_04"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": true
+    },
+    {
+      "id": 125,
+      "chapterId": "ch6",
+      "a": null,
+      "b": null,
+      "hookType": null,
+      "beat": null,
+      "text": "Comenta «TURBO» y te mando el documental entero por privado.",
+      "fixed2DRefs": [
+        "comment_cta"
+      ],
+      "environmentSet": "CtaShot",
+      "objects3D": [],
+      "cam16x9": {
+        "source": "set default (code)"
+      },
+      "cam9x16": {
+        "source": "same rig, VerticalCtx (V_FOV, HUD lifted out of the bottom 20 %)",
+        "usedIn": [
+          "short_01",
+          "short_02",
+          "short_03",
+          "short_04"
+        ]
+      },
+      "longOnly": false,
+      "shortOnly": true
+    }
+  ]
+}
