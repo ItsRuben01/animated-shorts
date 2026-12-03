@@ -244,7 +244,7 @@ export const Turbo: React.FC<{ pos?: V3; s?: number; rotY?: number; spin?: N; he
   const w = num(spin, t), h = clamp(num(heat, t)), o = clamp(num(open, t)), f = clamp(num(flow, t)), a = clamp(num(air ?? flow, t));
   const ang = t * w;
   const e = clamp(num(explode, t)), cd = clamp(num(cad, t));
-  const castCol = mix(mix("#4c4a4f", "#6a3a2e", h), "#8c5a3a", cd * 0.5);
+  const castCol = mix(mix("#5f5d63", "#5a4038", h), "#8c5a3a", cd * 0.5);
   const compVol = useMemo(() => voluteGeo(0.98, 0.16, 0.36, 0.9, 1), []);
   const turbVol = useMemo(() => voluteGeo(0.98, 0.18, 0.38, 0.7, -1), []);
   const cover = 1 - o;
@@ -265,17 +265,17 @@ export const Turbo: React.FC<{ pos?: V3; s?: number; rotY?: number; spin?: N; he
       {/* TURBINE side (-X): cast-iron volute, glowing with heat */}
       <group position={[-1.05, 0, 0]}>
         <group position={[-1.9 * e, 0, 0]}>
-        <mesh geometry={turbVol} castShadow receiveShadow><Metal c={castCol} glow={h * 0.6} rough={0.82} metal={0.5} surf="cast" /></mesh>
-        <mesh position={[0.3, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[1.62, 1.62, 0.1, 48]} /><Metal c={mix(castCol, "#000000", 0.2)} glow={h * 0.3} rough={0.8} metal={0.5} surf="cast" /></mesh>
+        <mesh geometry={turbVol} castShadow receiveShadow><Metal c={castCol} glow={h * 0.07} rough={0.85} metal={0.5} surf="cast" /></mesh>
+        <mesh position={[0.3, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[1.62, 1.62, 0.1, 48]} /><Metal c={mix(castCol, "#000000", 0.2)} glow={h * 0.04} rough={0.8} metal={0.5} surf="cast" /></mesh>
         <BoltRing r={1.52} n={12} x={0.25} face={-1} size={0.05} />
         </group>
-        <group position={[-0.9 * e, 0, 0]}><TurboWheel kind="turb" color={mix(mix("#b9c0ca", "#ffb070", h), "#ff7a1e", cd)} glow={h} angle={ang} /></group>
+        <group position={[-0.9 * e, 0, 0]}><TurboWheel kind="turb" color={mix(mix("#8e9299", "#9a6a4a", h * 0.6), "#c0562a", cd * 0.6)} glow={h * 0.12} angle={ang} /></group>
         <group position={[-1.9 * e, 0, 0]}>
         {/* exhaust outlet bell + flange (removed when the cut-away opens) */}
         {cover > 0.02 ? (
           <group scale={[cover, 1, 1]}>
-            <mesh position={[-0.45, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.5, 0.62, 0.5, 36, 1, true]} /><Metal c={castCol} glow={h * 0.5} side={THREE.DoubleSide} rough={0.82} metal={0.5} surf="cast" /></mesh>
-            <mesh position={[-0.72, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.78, 0.78, 0.08, 36, 1]} /><Metal c={mix(castCol, "#000000", 0.15)} glow={h * 0.4} rough={0.8} metal={0.5} surf="cast" /></mesh>
+            <mesh position={[-0.45, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.5, 0.62, 0.5, 36, 1, true]} /><Metal c={castCol} glow={h * 0.07} side={THREE.DoubleSide} rough={0.82} metal={0.5} surf="cast" /></mesh>
+            <mesh position={[-0.72, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.78, 0.78, 0.08, 36, 1]} /><Metal c={mix(castCol, "#000000", 0.15)} glow={h * 0.05} rough={0.8} metal={0.5} surf="cast" /></mesh>
             <BoltRing r={0.68} n={6} x={-0.76} face={-1} size={0.045} />
           </group>
         ) : null}
@@ -285,7 +285,7 @@ export const Turbo: React.FC<{ pos?: V3; s?: number; rotY?: number; spin?: N; he
           <Cyl r={0.025} h={0.6} pos={[-0.25, -0.3, 0]} rot={[0, 0, 0.6]} color="#d8dce4" rough={0.2} />
         </group>
         </group>
-        {h > 0.05 ? <pointLight position={[-1.5, 0, 0.8]} intensity={18 * h} distance={7} decay={1.6} color="#ff6a2a" /> : null}
+        {h > 0.05 ? <pointLight position={[-1.5, 0, 0.8]} intensity={5 * h} distance={6} decay={1.8} color="#ff8a4a" /> : null}
       </group>
       {/* COMPRESSOR side (+X): aluminium volute, inlet bell, discharge */}
       <group position={[1.05, 0, 0]}>

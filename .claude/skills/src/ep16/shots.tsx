@@ -246,7 +246,7 @@ export const SHOTS: Record<number, React.FC<P>> = {
   27: ({ dur }) => <Road dur={dur} c={push([-4, 0.9, 4.5], [-2.2, 0.6, -2.4], 0.14)}>
     <Stream color={GAS} speed={0.5} n={20} size={0.12} path={(u) => [-2.2 - u * 4, 0.55 + u * 1.2, -2.4]} />
   </Road>,
-  28: ({ dur }) => <Bench dur={dur} heat={1} guy={{ face: "happy", armR: "up" }}>
+  28: ({ dur }) => <Bench dur={dur} heat={1} c={push([0.4, 3.2, 15.5], [0.6, 1.9, 0], 0.08)} guy={{ face: "happy", armR: "up" }}>
     {/* a pinwheel in the exhaust stream */}
     <group position={[4.0, 3.2, 1.0]} rotation={[useT() * 6, 0, 0]}>{[0, 1, 2, 3].map((i) => <Box key={i} size={[0.06, 0.8, 0.3]} pos={[0, 0.35, 0]} rot={[i * Math.PI / 2, 0, 0]} color={["#e0442a", "#f2c14e", "#3f6fae", "#4f8a3c"][i]} bevel={false} />)}</group>
     <Stream color={GAS} speed={0.8} n={24} path={(u) => [1.6 + u * 2.8, 2.55 + u * 0.7, 1.0]} />
