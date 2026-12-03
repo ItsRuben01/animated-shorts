@@ -28,8 +28,57 @@ export const AIR = "#7fc8ff";
 export const GAS = "#ff8a3a";
 
 // ---------- a flat plaque with big text (year, number, unit) ----------
-export const Plaque: React.FC<{ text: string | string[]; pos: V3; w?: number; h?: number; rotY?: number; bg?: string; fg?: string; pop?: N; mirror?: boolean; wall?: boolean }> = ({
-  text, pos, w = 2.2, h = 1.0, rotY = 0, bg = "#1c2340", fg = "#f2c14e", pop = 1, mirror = false, wall = false,
+// Aerial advertising banner towed by a plane: a tow rope from the tail, a weighted leading pole and a cloth banner whose
+// vertices ripple every frame. `from` = tail hook in the parent's space; the banner trails along -X. `pop` unfurls it.
+export const TowBanner: React.FC<{ text: string; from: V3; w?: number; h?: number; rope?: number; pop?: N; bg?: string; fg?: string }> = ({
+  text, from, w = 2.6, h = 0.9, rope = 1.6, pop = 1, bg = "#f4efe2", fg = "#b0281e",
+}) => {
+  const t = useT();
+  const k = ease(clamp(num(pop, t)));
+  const tex = useMemo(() => signTex([text], bg, fg, 1024, 1024 * (h / w)), [text, bg, fg, w, h]);
+  const geo = useMemo(() => new THREE.PlaneGeometry(w, h, 32, 6), [w, h]);
+  const base = useMemo(() => Float32Array.from(geo.attributes.position.array as Float32Array), [geo]);
+  // cloth ripple: travelling wave whose amplitude grows towards the free (trailing) edge
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const x = base[i * 3], y = base[i * 3 + 1];
+    const u = (w / 2 - x) / w; // 0 at the pole, 1 at the free edge
+    pos.setXYZ(i, x, y - u * u * 0.12, Math.sin(u * 9 - t * 9) * 0.09 * (0.2 + u) + Math.sin(y * 3 + t * 5) * 0.015 * u);
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  if (k <= 0.01) return null;
+  const [fx, fy, fz] = from;
+  const px = fx - rope, py = fy - 0.25;
+  const ropeLen = Math.hypot(rope, 0.25);
+  const ropeAng = Math.atan2(fy - py, fx - px);
+  return (
+    <group>
+      {/* tow rope */}
+      <mesh position={[(fx + px) / 2, (fy + py) / 2, fz]} rotation={[0, 0, ropeAng + Math.PI / 2]}>
+        <cylinderGeometry args={[0.012, 0.012, ropeLen, 6]} /><meshStandardMaterial color="#3a342c" roughness={0.9} />
+      </mesh>
+      {/* bridle to the pole ends */}
+      {[-1, 1].map((sd) => {
+        const ex = px - 0.05, ey = py + sd * h * 0.5;
+        const L = Math.hypot(0.05, ey - py), a = Math.atan2(ey - py, ex - px);
+        return <mesh key={sd} position={[(px + ex) / 2, (py + ey) / 2, fz]} rotation={[0, 0, a - Math.PI / 2]}><cylinderGeometry args={[0.008, 0.008, L, 5]} /><meshStandardMaterial color="#3a342c" roughness={0.9} /></mesh>;
+      })}
+      {/* leading pole (weighted at the bottom) */}
+      <mesh position={[px - 0.05, py, fz]}><cylinderGeometry args={[0.025, 0.025, h * 1.08, 10]} /><meshPhysicalMaterial color="#8a6a44" roughness={0.6} /></mesh>
+      <mesh position={[px - 0.05, py - h * 0.56, fz]}><sphereGeometry args={[0.05, 12, 8]} /><meshPhysicalMaterial color="#5a5e66" roughness={0.3} metalness={0.9} /></mesh>
+      {/* the cloth, unfurling from the pole */}
+      <group position={[px - 0.08, py, fz]} scale={[k, 1, 1]}>
+        <mesh geometry={geo} position={[-w / 2, 0, 0]} castShadow>
+          <meshStandardMaterial map={tex} roughness={0.85} side={THREE.DoubleSide} userData={{ surf: "none" }} />
+        </mesh>
+      </group>
+    </group>
+  );
+};
+
+export const Plaque: React.FC<{ text: string | string[]; pos: V3; w?: number; h?: number; rotY?: number; bg?: string; fg?: string; pop?: N; mirror?: boolean; wall?: boolean; mount?: "stand" | "none"; ground?: number }> = ({
+  text, pos, w = 2.2, h = 1.0, rotY = 0, bg = "#1c2340", fg = "#f2c14e", pop = 1, mirror = false, wall = false, mount = "stand", ground = 0,
 }) => {
   const t = useT();
   const k = ease(clamp(num(pop, t)));
@@ -55,14 +104,30 @@ export const Plaque: React.FC<{ text: string | string[]; pos: V3; w?: number; h?
       </group>
     );
   }
-  // modern editorial panel: thin rounded slab + the panel face (same aspect as the texture, never stretched)
+  // modern editorial panel: thin rounded slab + the panel face (same aspect as the texture, never stretched), carried by
+  // a steel sign stand (two posts to the floor, bolted base plates, top rail) so it never floats in the air
+  const lift = pos[1] - h / 2 - ground;
+  const stand = mount === "stand" && lift > 0.15;
+  const postX = Math.max(0.2, w / 2 - 0.12);
   return (
+    <group>
+    {stand ? <group position={[pos[0], ground, pos[2]]} rotation={[0, rotY, 0]}>
+      {[-1, 1].map((sd) => (
+        <group key={sd} position={[sd * postX, 0, -0.06]}>
+          <mesh position={[0, (lift + h * 0.9) * k / 2, 0]} castShadow><cylinderGeometry args={[0.035, 0.04, (lift + h * 0.9) * k, 12]} /><meshPhysicalMaterial color="#5c636e" roughness={0.35} metalness={0.9} /></mesh>
+          <mesh position={[0, 0.015, 0]} castShadow receiveShadow><boxGeometry args={[0.32, 0.03, 0.32]} /><meshPhysicalMaterial color="#4a5058" roughness={0.45} metalness={0.85} /></mesh>
+          {[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([bx, bz], i) => <mesh key={i} position={[bx * 0.12, 0.04, bz * 0.12]}><cylinderGeometry args={[0.018, 0.018, 0.025, 6]} /><meshPhysicalMaterial color="#b9c0ca" roughness={0.3} metalness={1} /></mesh>)}
+        </group>
+      ))}
+      <mesh position={[0, lift * k, -0.06]}><boxGeometry args={[postX * 2 + 0.08, 0.05, 0.05]} /><meshPhysicalMaterial color="#5c636e" roughness={0.35} metalness={0.9} /></mesh>
+    </group> : null}
     <group position={pos} rotation={[0, rotY, 0]} scale={[0.01 + 0.99 * k, 0.01 + 0.99 * k, 1]}>
       <Box size={[w + 0.05, h + 0.05, 0.05]} color={dark ? "#0F172A" : "#CBD5E1"} rough={0.35} surf="gloss" />
       <mesh position={[0, 0, 0.027]} scale={[mirror ? -1 : 1, 1, 1]}>
         <planeGeometry args={[w, h]} />
         <meshStandardMaterial map={tex} roughness={0.45} transparent alphaTest={0.5} side={THREE.DoubleSide} userData={{ surf: "none" }} />
       </mesh>
+    </group>
     </group>
   );
 };
@@ -256,7 +321,7 @@ export const OldCar: React.FC<{ pos?: V3; rotY?: number; color?: string; spoiler
         {spoiler ? [0, 1, 2].flatMap((i) => [-1, 1].map((sd) => { const gap = S.r + 0.16, len = Math.max(0.4, S.wb - 2 * gap); return <mesh key={"s" + i + sd} position={[0, 0.56 - i * 0.045, sd * (S.W / 2) * 0.995]}><boxGeometry args={[len, 0.032, 0.012]} /><Cel c={["#f2c14e", "#e0702a", "#c0392b"][i]} k="gloss" /></mesh>; })) : null}
         {tank ? <group position={[1.3, 0.95, 0.45]}><Cyl r={0.16} h={0.36} color="#7fc8ff" rough={0.15} /><mesh scale={0.22} layers={LAYER_FX}><sphereGeometry args={[1, 12, 10]} /><meshBasicMaterial color="#7fc8ff" transparent opacity={0.35} toneMapped={false} /></mesh></group> : null}
         {/* rear model badge: small, high on the boot lid, well clear of the number plate */}
-        {badge ? <Plaque text={badge} pos={[xR - 0.03, 0.78, 0.3]} rotY={-Math.PI / 2} w={0.3} h={0.1} bg="#F8FAFC" fg="#0F172A" /> : null}
+        {badge ? <Plaque text={badge} pos={[xR - 0.03, 0.78, 0.3]} rotY={-Math.PI / 2} w={0.3} h={0.1} bg="#F8FAFC" fg="#0F172A" mount="none" /> : null}
       </Car>
     </group>
   );

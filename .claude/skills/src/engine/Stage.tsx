@@ -143,8 +143,13 @@ varying vec2 vUv;
 
 vec3 bright(vec2 uv) {
   vec3 c = texture2D(tDiffuse, uv).rgb;
-  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-  return c * smoothstep(threshold, threshold + 0.35, l);
+  float l = max(c.r, max(c.g, c.b));
+  // soft knee: quadratic ramp from threshold-knee to threshold, linear above (no hard ring around hot metal / sparks)
+  float knee = threshold * 0.35;
+  float soft = clamp(l - threshold + knee, 0.0, 2.0 * knee);
+  soft = soft * soft / (4.0 * knee + 1e-4);
+  float w = max(soft, l - threshold) / max(l, 1e-4);
+  return c * w;
 }
 
 void main() {
@@ -180,6 +185,7 @@ uniform float grain;
 uniform float time;
 uniform vec3 warm;
 uniform vec3 cool;
+uniform vec2 texel;
 varying vec2 vUv;
 
 vec3 aces(vec3 x) {
@@ -196,12 +202,30 @@ float linearDepth(vec2 uv) {
   return pow(2.0, z * log2(far + 1.0)) - 1.0;
 }
 
+float cocAt(float d) {
+  float distRatio = abs(d - focus) / max(focus, 0.5);
+  return clamp(smoothstep(0.25, 1.25, distRatio) * aperture * 0.85, 0.0, 0.48);
+}
+
 void main() {
   vec3 sharp = texture2D(tDiffuse, vUv).rgb;
   vec3 soft = texture2D(tSmall, vUv).rgb;
   float sceneDepth = linearDepth(vUv);
-  float distRatio = abs(sceneDepth - focus) / max(focus, 0.5);
-  float coc = clamp(smoothstep(0.25, 1.25, distRatio) * aperture * 0.85, 0.0, 0.48);
+  float coc = cocAt(sceneDepth);
+  // neighbourhood (radius of the blur kernel): a nearer, in-focus neighbour means the blurred sample here carries its
+  // colour -> keep this pixel sharp instead of drawing a halo around the subject's silhouette
+  vec2 r = texel * 6.0;
+  float nearIn = 0.0, cs = coc;
+  for (int k = 0; k < 8; k++) {
+    float a = float(k) * 0.7853982;
+    vec2 o = vec2(cos(a), sin(a)) * r;
+    float d = linearDepth(vUv + o);
+    float cn = cocAt(d);
+    cs += cn;
+    nearIn = max(nearIn, step(d, sceneDepth * 0.8) * (1.0 - smoothstep(0.05, 0.2, cn)));
+  }
+  cs /= 9.0;
+  coc = mix(min(coc, cs + 0.04), 0.0, nearIn);
   vec3 col = mix(sharp, soft, coc);
   col += texture2D(tBloom, vUv).rgb * bloom;
 
@@ -314,7 +338,7 @@ function Post({
         tDiffuse: { value: null },
         texel: { value: new THREE.Vector2(0.002, 0.002) },
         amount: { value: 0.32 },
-        threshold: { value: 0.85 },
+        threshold: { value: 1.0 },
       },
     });
     const finalMat = new THREE.ShaderMaterial({
@@ -326,6 +350,7 @@ function Post({
         tDiffuse: { value: null },
         tSmall: { value: null },
         tBloom: { value: null },
+        texel: { value: new THREE.Vector2(1 / 1080, 1 / 1920) },
         tDepth: { value: null },
         focus: { value: 6 },
         aperture: { value: 0.48 },
@@ -500,6 +525,7 @@ function Post({
     f.tSmall.value = pass.smallB.texture;
     f.tBloom.value = pass.glow.texture;
     f.tDepth.value = pass.main.depthTexture;
+    (f.texel.value as THREE.Vector2).set(1 / pass.main.width, 1 / pass.main.height);
     f.near.value = (camera as THREE.PerspectiveCamera).near;
     f.far.value = (camera as THREE.PerspectiveCamera).far;
     gl.setRenderTarget(null);

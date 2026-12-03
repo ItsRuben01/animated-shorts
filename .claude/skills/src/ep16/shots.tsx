@@ -15,7 +15,7 @@ import { Cel, CBox, CanyonEnv, BIPLANE_COCKPIT } from "../engine/kit2";
 import * as THREE from "three";
 import { guide, buchi, moss, pilot, driver } from "./cast";
 import {
-  Balance, Bearing, Clouds, Engine, F1Car, Gauge, Hangar, Hatch, LagBars, Liner, Mountain, OldCar, Patent, Plane, Plaque,
+  Balance, Bearing, Clouds, Engine, F1Car, Gauge, Hangar, Hatch, LagBars, Liner, Mountain, OldCar, Patent, Plane, Plaque, TowBanner,
   Podium, Sea, SheetEngine, Street, Stream, Truck, Turbo, useT, AIR, GAS, Studio,
 } from "./sets";
 import {
@@ -125,12 +125,14 @@ const MountainScene: React.FC<{ dur: number; c?: ReturnType<typeof cam>; turbo?:
 const SeaScene: React.FC<{ dur: number; c?: ReturnType<typeof cam>; children?: React.ReactNode }> = ({ dur, c, children }) => (
   <Stage look={seaLook} dur={dur} cam={c ?? orbit([6, 4, 18], [0, 2, 0], -2)}><Sea /><Liner pos={[0, 0, 0]} />{children}</Stage>
 );
-const SkyScene: React.FC<{ dur: number; c?: ReturnType<typeof cam>; kind?: "bomber" | "fighter" | "biplane"; turbo?: number | ((t: number) => number); xray?: boolean; children?: React.ReactNode }> = ({ dur, c, kind = "bomber", turbo = 0.6, xray = false, children }) => {
+const SkyScene: React.FC<{ dur: number; c?: ReturnType<typeof cam>; kind?: "bomber" | "fighter" | "biplane"; turbo?: number | ((t: number) => number); xray?: boolean; banner?: React.ReactNode; children?: React.ReactNode }> = ({ dur, c, kind = "bomber", turbo = 0.6, xray = false, banner, children }) => {
   const t = useT();
   return (
     <Stage look={skyLook} dur={dur} cam={c ?? orbit([8, 2.5, 16], [0, 0, 0], -2.5)}>
       <Clouds />
       <Plane kind={kind} pos={[0, Math.sin(t * 0.8) * 0.2, 0]} rot={[Math.sin(t * 0.6) * 0.05, 0, 0]} turbo={turbo} xray={xray} color={kind === "fighter" ? "#7a8a6a" : kind === "biplane" ? "#c9b48a" : "#a8b0ba"} />
+      {/* anything towed by the plane rides on the same bob + roll */}
+      {banner ? <group position={[0, Math.sin(t * 0.8) * 0.2, 0]} rotation={[Math.sin(t * 0.6) * 0.05, 0, 0]}>{banner}</group> : null}
       {children}
     </Stage>
   );
@@ -305,7 +307,7 @@ export const SHOTS: Record<number, React.FC<P>> = {
     <Num dur={dur} lang={lang} from={0} to={55} prefix="+" suffix=" %" a={0.2} b={0.6} accent="#7dff9a" />
   </>,
   52: ({ dur, lang }) => <>
-    <SkyScene dur={dur} kind="biplane" turbo={1} c={push([5, -1, 12], [0, 0.5, 0], 0.12)}><Plaque text="1920" pos={[-5, 3, -2]} w={1.8} h={0.8} pop={(t) => ramp(t, 0.2, 0.6)} /></SkyScene>
+    <SkyScene dur={dur} kind="biplane" turbo={1} c={React.useContext(VerticalCtx) ? push([-12.5, 0.6, 10.2], [-2.7, -0.9, 0], 0.08, 40) : push([5, -1, 12], [-1.4, 0.3, 0], 0.12)} banner={<TowBanner text="1920" from={[-2.3, 0.1, 0]} rope={1.0} w={2.2} h={0.8} pop={(t) => ramp(t, 0.2, 0.8)} />} />
     <Num dur={dur} lang={lang} from={6000} to={10093} suffix=" m" a={0.3} b={0.8} />
   </>,
   53: ({ dur }) => {
@@ -447,8 +449,8 @@ export const SHOTS: Record<number, React.FC<P>> = {
   110: ({ dur }) => <Road dur={dur}><Guy pos={[3.2, 0, 0.4]} pose={{ face: "neutral", armR: "point", look: -0.6 }} /></Road>,
   // the turbo bearing in cut-away, with the engine (pistons) that feeds it oil right behind it. 9:16: camera further back
   // and higher, so the shaft no longer fills the foreground and the engine block reads over it.
-  111: ({ dur }) => { const v = React.useContext(VerticalCtx); return <Stage look={glowLook} dur={dur} focusTarget={v ? [-0.4, 1.8, -1.6] : undefined} cam={v ? push([0.4, 3.7, 12.6], [-0.5, 1.9, -1.4], 0.08, 38) : push([0.9, 3.4, 6.6], [0, 2.0, 0], 0.12, 38)}><Studio />{v ? <><Engine pos={[-0.6, 0, -1.6]} heat={0.6} /><group position={[1.3, 0, 2.6]} scale={0.45} rotation={[0, -0.5, 0]}><Bearing pos={[0, 2.0, 0]} heat={0.7} oil={1} /></group></> : <Bearing pos={[0, 2.0, 0]} heat={0.7} oil={1} />}</Stage>; },
-  112: ({ dur }) => { const v = React.useContext(VerticalCtx); return <Stage look={glowLook} dur={dur} focusTarget={v ? [-0.4, 1.8, -1.6] : undefined} cam={v ? push([0.4, 3.7, 12.6], [-0.5, 1.9, -1.4], 0.12, 38) : push([0.9, 3.4, 6.6], [0, 2.0, 0], 0.2, 38)}><Studio />{v ? <><Engine pos={[-0.6, 0, -1.6]} heat={0.9} /><group position={[1.3, 0, 2.6]} scale={0.45} rotation={[0, -0.5, 0]}><Bearing pos={[0, 2.0, 0]} heat={1} oil={(t) => 1 - 0.5 * ramp(t, 0.4, S(dur))} burnt={(t) => ramp(t, S(dur) * 0.4, S(dur))} /></group></> : <Bearing pos={[0, 2.0, 0]} heat={1} oil={(t) => 1 - 0.5 * ramp(t, 0.4, S(dur))} burnt={(t) => ramp(t, S(dur) * 0.4, S(dur))} />}</Stage>; },
+  111: ({ dur }) => { const v = React.useContext(VerticalCtx); return <Stage look={glowLook} dur={dur} focusTarget={v ? [0.2, 1.8, -1.2] : undefined} cam={v ? push([0.5, 3.8, 15.5], [0.3, 1.8, -1.2], 0.06, 38) : push([0.9, 3.4, 6.6], [0, 2.0, 0], 0.12, 38)}><Studio />{v ? <><Engine pos={[-1.0, 0, -1.6]} heat={0.6} /><group position={[1.9, 0, -0.4]} scale={0.45} rotation={[0, -1.1, 0]}><Bearing pos={[0, 2.0, 0]} heat={0.7} oil={1} /></group></> : <Bearing pos={[0, 2.0, 0]} heat={0.7} oil={1} />}</Stage>; },
+  112: ({ dur }) => { const v = React.useContext(VerticalCtx); return <Stage look={glowLook} dur={dur} focusTarget={v ? [0.2, 1.8, -1.2] : undefined} cam={v ? push([0.5, 3.8, 15.5], [0.3, 1.8, -1.2], 0.1, 38) : push([0.9, 3.4, 6.6], [0, 2.0, 0], 0.2, 38)}><Studio />{v ? <><Engine pos={[-1.0, 0, -1.6]} heat={0.9} /><group position={[1.9, 0, -0.4]} scale={0.45} rotation={[0, -1.1, 0]}><Bearing pos={[0, 2.0, 0]} heat={1} oil={(t) => 1 - 0.5 * ramp(t, 0.4, S(dur))} burnt={(t) => ramp(t, S(dur) * 0.4, S(dur))} /></group></> : <Bearing pos={[0, 2.0, 0]} heat={1} oil={(t) => 1 - 0.5 * ramp(t, 0.4, S(dur))} burnt={(t) => ramp(t, S(dur) * 0.4, S(dur))} />}</Stage>; },
   113: ({ dur, lang }) => <>
     <Road dur={dur}><Guy pos={React.useContext(VerticalCtx) ? [2.0, 0, 1.2] : [3.2, 0, 0.4]} pose={{ face: "happy", armR: "show", look: -0.6 }} /></Road>
     <Num dur={dur} lang={lang} from={0} to={60} suffix=" s" a={0.3} b={0.8} label={lang === "es" ? "al ralentí" : "idling"} />

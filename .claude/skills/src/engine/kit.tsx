@@ -25,7 +25,14 @@ type M = {
   /** procedural finish: paint · plaster · concrete · wood · metal · gloss · stone · rubber · fabric · ground (default: inferred) */
   surf?: SurfKind;
   metal?: number;
+  /** alias of `metal` (0 = dielectric, 1 = bare metal) */
+  metalness?: number;
+  roughnessMap?: THREE.Texture;
+  metalnessMap?: THREE.Texture;
 };
+
+// physically plausible defaults per finish: bare/cast metal reflects the IBL, everything else stays dielectric
+const METAL_BY_SURF: Partial<Record<SurfKind, number>> = { metal: 0.85, cast: 0.6, panel: 0.35 };
 
 const Mat: React.FC<M> = ({
   color = "#ffffff",
@@ -36,12 +43,18 @@ const Mat: React.FC<M> = ({
   clearcoat = 0.08,
   surf,
   metal,
+  metalness,
+  roughnessMap,
+  metalnessMap,
 }) => (
   <meshPhysicalMaterial
     color={map ? "#ffffff" : color}
     map={map}
     roughness={rough}
-    metalness={metal ?? (surf === "metal" ? 0.75 : 0)}
+    roughnessMap={roughnessMap}
+    metalnessMap={metalnessMap}
+    metalness={metalness ?? metal ?? (surf ? METAL_BY_SURF[surf] ?? 0 : 0)}
+    envMapIntensity={(metalness ?? metal ?? 0) > 0.3 || surf === "metal" || surf === "cast" ? 1.3 : 1}
     userData={surf ? { surf } : undefined}
     clearcoat={clearcoat}
     clearcoatRoughness={0.5}
@@ -134,8 +147,8 @@ export const ContactShadow: React.FC<{ pos?: V3; size?: number; opacity?: number
 );
 
 // Native .glb model (public/modelos/…): textures stay crisp (sRGB, anisotropic, mipmapped; Kenney-style `colormap`
-// palettes stay nearest-filtered), every mesh casts + receives soft shadows, roughness/metalness are clamped so nothing
-// looks like plastic, and a material whose texture failed to load falls back to its base colour + a procedural finish
+// palettes stay nearest-filtered), every mesh casts + receives soft shadows, the model's own metalness is kept so metal
+// parts reflect the IBL (roughness floored at 0.12 against aliasing mirrors), and a material whose texture failed to load falls back to its base colour + a procedural finish
 // (never a missing/black texture). `ink` is ignored: models are part of the 3D world.
 export const GLBModel: React.FC<{
   src: string;
@@ -144,7 +157,9 @@ export const GLBModel: React.FC<{
   scale?: number | V3;
   ink?: boolean;
   surf?: SurfKind;
-}> = ({ src, pos = [0, 0, 0], rot = [0, 0, 0], scale = 1, surf }) => {
+  /** override the model's metalness (otherwise the .glb value is kept) */
+  metal?: number;
+}> = ({ src, pos = [0, 0, 0], rot = [0, 0, 0], scale = 1, surf, metal }) => {
   const gltf = useLoader(GLTFLoader, src);
   const root = useMemo(() => gltf.scene.clone(true), [gltf.scene]);
   useLayoutEffect(() => {
@@ -176,13 +191,15 @@ export const GLBModel: React.FC<{
           t.needsUpdate = true;
         });
         if (m.isMeshStandardMaterial) {
-          m.roughness = Math.max(0.28, m.roughness);
-          m.metalness = Math.min(0.25, m.metalness);
+          // keep the model's own PBR values (real metals must reflect the IBL); only avoid perfect mirrors, which alias
+          m.roughness = Math.max(0.12, m.roughness);
+          if (metal !== undefined) m.metalness = metal;
+          if (m.metalness > 0.5) m.envMapIntensity = Math.max(m.envMapIntensity ?? 1, 1.3);
           if (surf) m.userData.surf = surf;
         }
       });
     });
-  }, [root, surf]);
+  }, [root, surf, metal]);
   return <primitive object={root} position={pos} rotation={rot} scale={scale as THREE.Vector3 | number} />;
 };
 

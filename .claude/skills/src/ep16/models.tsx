@@ -522,12 +522,12 @@ export const OldCar: React.FC<{ pos?: V3; rotY?: number; color?: string; spoiler
       {spoiler ? (
         <group position={[xF + 0.06, 0.27, 0]} rotation={[0, Math.PI / 2, 0]}>
           <Box size={[S.W * 0.92, 0.18, 0.14]} color="#1e1e24" rough={0.5} />
-          <Plaque text="turbo" pos={[0, 0, 0.08]} w={1.1} h={0.16} bg="#1e1e24" fg="#f2c14e" mirror />
+          <Plaque text="turbo" pos={[0, 0, 0.08]} w={1.1} h={0.16} bg="#1e1e24" fg="#f2c14e" mirror mount="none" />
         </group>
       ) : null}
       {spoiler ? [0, 1, 2].flatMap((i) => [-1, 1].map((sd) => <mesh key={"s" + i + sd} position={[0.1, 0.62 - i * 0.045, sd * (S.W / 2) * 0.985]}><boxGeometry args={[S.L * 0.72, 0.03, 0.01]} /><meshStandardMaterial color={["#f2c14e", "#e0702a", "#c0392b"][i]} /></mesh>)) : null}
       {tank ? <group position={[1.3, 0.95, 0.45]}><Cyl r={0.16} h={0.36} color="#7fc8ff" rough={0.15} /><mesh scale={0.22} layers={LAYER_FX}><sphereGeometry args={[1, 12, 10]} /><meshBasicMaterial color="#7fc8ff" transparent opacity={0.35} toneMapped={false} /></mesh></group> : null}
-      {badge ? <Plaque text={badge} pos={[xR - 0.05, 0.82, 0]} rotY={-Math.PI / 2} w={1.0} h={0.34} bg="#d8dce4" fg="#1e1e24" /> : null}
+      {badge ? <Plaque text={badge} pos={[xR - 0.05, 0.82, 0]} rotY={-Math.PI / 2} w={1.0} h={0.34} bg="#d8dce4" fg="#1e1e24" mount="none" /> : null}
     </group>
   );
 };

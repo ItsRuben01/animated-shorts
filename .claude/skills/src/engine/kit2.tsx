@@ -387,7 +387,7 @@ export const TownEnv: React.FC<{ track?: boolean; roadZ?: number; seed?: number 
       {/* street furniture on the far sidewalk */}
       {Array.from({ length: 6 }).map((_, i) => <Bench key={"be" + i} p={[-30 + i * 13, 0.16, roadZ - 4.0]} />)}
       {Array.from({ length: 6 }).map((_, i) => <Bin key={"bi" + i} p={[-27.6 + i * 13, 0.16, roadZ - 4.3]} />)}
-      {Array.from({ length: 12 }).map((_, i) => <Bollard key={"bo" + i} p={[-20 + i * 1.6, 0.16, roadZ - 3.2]} />)}
+      {Array.from({ length: 12 }).map((_, i) => <Bollard key={"bo" + i} p={[-32 + i * 1.6, 0.16, roadZ - 3.2]} />)}
       <RoadSign p={[-14, 0.16, roadZ - 3.4]} kind="warn" />
       <RoadSign p={[22, 0.16, roadZ - 3.4]} kind="info" />
       <RoadSign p={[8, 0.16, roadZ + 3.4]} kind="stop" rotY={Math.PI} />
