@@ -173,7 +173,7 @@ try:
             a = align.get(key)
             if not a or ("sim" in a and key not in redo):
                 continue
-            wav = to_24k_mono(f"{TAKES_DIR}/shot_{key[:2]}_t{t}.wav")
+            wav = to_24k_mono(f"{TAKES_DIR}/shot_{key.rsplit('_', 1)[0]}_t{t}.wav")
             a["sim"] = round(float(emb(wav) @ spk_emb[spk]), 3)
             a["f0_std"] = round(f0_std_st(wav), 2)
             target = tgt.get(ref) if ref else None
