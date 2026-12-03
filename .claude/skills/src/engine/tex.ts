@@ -421,3 +421,22 @@ export const honeycombTex = () => {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return (_honey = t);
 };
+
+// alpha mask for a chrome model badge: bold italic-free letters, white on black (used as alphaMap)
+const badgeCache: Record<string, THREE.CanvasTexture> = {};
+export function badgeTex(text: string) {
+  if (badgeCache[text]) return badgeCache[text];
+  const H = 128, c = document.createElement("canvas");
+  const g0 = c.getContext("2d")!;
+  g0.font = "800 104px 'Montserrat', 'Arial Black', Arial, sans-serif";
+  const W = Math.ceil(g0.measureText(text).width + 24);
+  c.width = W; c.height = H;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+  g.font = "800 104px 'Montserrat', 'Arial Black', Arial, sans-serif";
+  g.fillStyle = "#fff"; g.textBaseline = "middle"; g.textAlign = "center";
+  g.fillText(text, W / 2, H / 2 + 4);
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = 8;
+  return (badgeCache[text] = t);
+}

@@ -3,7 +3,7 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { Box, Cyl } from "../engine/kit";
-import { painted, brushed, signTex, isDark, honeycombTex } from "../engine/tex";
+import { painted, brushed, signTex, isDark, honeycombTex, badgeTex } from "../engine/tex";
 import type { V3 } from "../engine/Stage";
 import { LAYER_FX, LAYER_INK } from "../engine/Stage";
 import { useT } from "../ep6/sets";
@@ -146,9 +146,9 @@ export const Plaque: React.FC<{ text: string | string[]; pos: V3; w?: number; h?
 
 // ---------- the workshop (chapter hub + turbo hero): kit v2 daylight workshop ----------
 // (the room HDR stays on so the metal of the turbo / engine keeps its reflections)
-export const Studio: React.FC<{ clear?: boolean }> = ({ clear = false }) => <group><Env intensity={0.55} /><WorkshopEnv back={-12} clearCentre={clear} /></group>;
+export const Studio: React.FC<{ clear?: boolean; tidy?: boolean }> = ({ clear = false, tidy = false }) => <group><Env intensity={0.55} /><WorkshopEnv back={-12} clearCentre={clear} tidy={tidy} /></group>;
 // `clear`: no lift / car in the centre of the back wall (for diagrams that need a clean background)
-export const Hangar: React.FC<{ z?: number; bench?: boolean; warm?: boolean; clear?: boolean }> = ({ clear }) => <Studio clear={clear} />;
+export const Hangar: React.FC<{ z?: number; bench?: boolean; warm?: boolean; clear?: boolean; tidy?: boolean }> = ({ clear, tidy }) => <Studio clear={clear} tidy={tidy} />;
 
 // smooth aerodynamic streamlines: each path p(u) becomes a thin tube with bright "comet" pulses running along it
 // (an animated dash texture), on the FX layer. Reads as airflow, not as a ring of balls.
@@ -308,6 +308,17 @@ export const Street: React.FC<{ track?: boolean }> = ({ track = false }) => <gro
 
 // ======================= vehicles: thin wrappers around the kit v2 models =======================
 // cars: kit v2 Car + the story extras (2002 turbo spoiler with the mirrored word, side stripes, the "boost" tank, rear badge)
+// a small chrome model badge in relief on the boot lid: raised polished letters + a dark offset shadow, no plate behind
+export const ChromeBadge: React.FC<{ text: string; pos: V3; rotY?: number; h?: number }> = ({ text, pos, rotY = 0, h = 0.035 }) => {
+  const tex = useMemo(() => badgeTex(text), [text]);
+  const w = h * (tex.image as HTMLCanvasElement).width / (tex.image as HTMLCanvasElement).height;
+  return (
+    <group position={pos} rotation={[0, rotY, 0]}>
+      <mesh position={[0.002, -0.002, 0.001]}><planeGeometry args={[w, h]} /><meshBasicMaterial color="#000000" alphaMap={tex} transparent opacity={0.35} depthWrite={false} /></mesh>
+      {[0.004, 0.006, 0.008].map((z, i) => <mesh key={z} position={[0, 0, z]}><planeGeometry args={[w, h]} /><meshPhysicalMaterial color={i === 2 ? "#ffffff" : "#b4bac2"} roughness={0.22} metalness={0.9} envMapIntensity={2.2} emissive="#ffffff" emissiveIntensity={i === 2 ? 0.12 : 0} alphaMap={tex} transparent alphaTest={0.4} userData={{ surf: "none" }} /></mesh>)}
+    </group>
+  );
+};
 export const OldCar: React.FC<{ pos?: V3; rotY?: number; color?: string; spoiler?: boolean; s?: number; jolt?: N; tank?: boolean; model?: CarModel; badge?: string; spin?: number }> = ({
   pos = [0, 0, 0], rotY = 0, color = "#e8e4da", spoiler = false, s = 1, jolt = 0, tank = false, model = "bmw", badge, spin = 0,
 }) => {
@@ -333,7 +344,7 @@ export const OldCar: React.FC<{ pos?: V3; rotY?: number; color?: string; spoiler
         {spoiler ? [0, 1, 2].flatMap((i) => [-1, 1].map((sd) => { const gap = S.r + 0.16, len = Math.max(0.4, S.wb - 2 * gap); return <mesh key={"s" + i + sd} position={[0, 0.56 - i * 0.045, sd * (S.W / 2) * 0.995]}><boxGeometry args={[len, 0.032, 0.012]} /><Cel c={["#f2c14e", "#e0702a", "#c0392b"][i]} k="gloss" /></mesh>; })) : null}
         {tank ? <group position={[1.3, 0.95, 0.45]}><Cyl r={0.16} h={0.36} color="#7fc8ff" rough={0.15} /><mesh scale={0.22} layers={LAYER_FX}><sphereGeometry args={[1, 12, 10]} /><meshBasicMaterial color="#7fc8ff" transparent opacity={0.35} toneMapped={false} /></mesh></group> : null}
         {/* rear model badge: small, high on the boot lid, well clear of the number plate */}
-        {badge ? <Plaque text={badge} pos={[xR - 0.03, 0.78, 0.3]} rotY={-Math.PI / 2} w={0.3} h={0.1} bg="#F8FAFC" fg="#0F172A" mount="none" /> : null}
+        {badge ? <ChromeBadge text={badge} pos={[xR - 0.012, 0.66, 0.3]} rotY={-Math.PI / 2} h={0.05} /> : null}
       </Car>
     </group>
   );

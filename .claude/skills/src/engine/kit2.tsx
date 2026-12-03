@@ -446,12 +446,13 @@ const cliffGeo = (len: number, H: number, seed: number, snow: boolean, cols: str
     const band = yn * 4.2 + (fbm2(x / 20, 3 + seed) - 0.5) * 1.4 + x * 0.01;
     const f = band - Math.floor(band);
     const ledge = (1 - THREE.MathUtils.smoothstep(f, 0.0, 0.28)) * THREE.MathUtils.smoothstep(f, 0.0, 0.04) * 0.75; // eroded cornice
-    const d = -yn * 6 + (butt - 0.5) * 5.0 - (1 - gully) * 1.8 + (mid - 0.5) * 1.3 + ledge;
+    const fine = (fbm4(x * 1.7 + 3, yn * 14 + seed) - 0.5) * 0.45;                // fine mineral relief / fractured faces
+    const d = -yn * 6 + (butt - 0.5) * 5.0 - (1 - gully) * 1.8 + (mid - 0.5) * 1.3 + ledge + fine;
     pos.setZ(i, d);
     depth[i] = d + yn * 6;
   }
   const col = new Float32Array(pos.count * 3);
-  const c = new THREE.Color(), c2 = new THREE.Color(), cool = new THREE.Color("#7a7fa8");
+  const c = new THREE.Color(), c2 = new THREE.Color(), cool = new THREE.Color("#6f7280");
   const ci = (b: number) => cols[((b % cols.length) + cols.length) % cols.length];
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), yn = pos.getY(i) / H;
@@ -459,7 +460,7 @@ const cliffGeo = (len: number, H: number, seed: number, snow: boolean, cols: str
     const b0 = Math.floor(bf), fr = bf - b0;
     c.set(ci(b0)).lerp(c2.set(ci(b0 + 1)), THREE.MathUtils.smoothstep(fr, 0.6, 1.0) * 0.7);
     if (snow && yn > 0.8) c.lerp(c2.set("#eef3f8"), THREE.MathUtils.smoothstep(yn, 0.8, 0.9));
-    c.lerp(c2.set("#7e5034"), Math.max(0, (vn2(x / 4 + 3, yn * 3) - 0.45) * 0.6));   // mineral / iron staining streaks
+    c.lerp(c2.set("#5e4632"), Math.max(0, (vn2(x / 4 + 3, yn * 3) - 0.45) * 0.6));   // mineral / iron staining streaks
     c.multiplyScalar(0.92 + (vn2(x * 0.9, yn * 20) - 0.5) * 0.12);
     c.lerp(cool, Math.max(0, Math.min(1, -depth[i] / 2.6)) * 0.28);                   // recesses: bluish sky-lit shadow
     col.set([c.r, c.g, c.b], i * 3);
@@ -471,7 +472,7 @@ const cliffGeo = (len: number, H: number, seed: number, snow: boolean, cols: str
 // a mesa / butte: a 48-sided, finely subdivided frustum sculpted by noise (lobes, gullies), with eroded rounded strata
 // cornices, a weathered top and smooth per-vertex strata colours (snow cap optional). Smooth-shaded.
 const mesaCache: Record<string, THREE.BufferGeometry> = {};
-const MESA_COLS = ["#c26a40", "#d99a62", "#cc7d4e", "#e2b27a", "#b85a38", "#e0b070"];
+const MESA_COLS = ["#9a7354", "#b8956c", "#8a6a4e", "#c4aa82", "#7e5e44", "#a8865e"];
 const mesaGeo = (seed: number, W: number, H: number, snow: boolean) => {
   const key = [seed, W.toFixed(2), H.toFixed(2), snow, "v2"].join(":");
   if (mesaCache[key]) return mesaCache[key];
@@ -529,20 +530,20 @@ export const rockGeo = (seed: number) => {
 };
 export const CanyonEnv: React.FC<{ snow?: boolean; river?: boolean; bridge?: boolean; wallZ?: number }> = ({ snow = false, river = true, bridge = true, wallZ = -26 }) => {
   const t = useSec();
-  const cols = ["#c8643c", "#d98c4e", "#e3b878", "#c26a40", "#d9a05b", "#b85a38", "#e0b070"];
+  const cols = ["#9c6a48", "#b98e62", "#cfae84", "#86603f", "#ad8257", "#70503a", "#c09a70"];
   return (
     <group>
       <SkyDome top="#4a8fe0" horizon="#ffe0b8" />
       <CloudField n={7} y={30} />
       {/* ledge with the road */}
-      <CBox s={[160, 1, 12]} p={[0, -0.5, 0]} c="#b98256" k="ground" />
+      <CBox s={[160, 1, 12]} p={[0, -0.5, 0]} c="#9c7c5c" k="ground" />
       <Road w={6.5} sidewalk={false} z={1.5} />
       {/* the cliff wall behind: stacked strata, each set back a little */}
       <mesh geometry={cliffGeo(170, 13, 3, snow, cols)} position={[0, -0.2, wallZ + 1.2]} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.9} userData={{ surf: "stone" }} /></mesh>
       {/* loose rocks on the ledge + at the foot of the wall */}
-      {Array.from({ length: 40 }).map((_, i) => <mesh geometry={rockGeo(i + 3)} key={"lr" + i} position={[-78 + i * 4 + hash(i + 31) * 3, 0.12, -6 - hash(i + 33) * 8]} rotation={[hash(i) * 3, hash(i + 1) * 3, 0]} scale={0.15 + hash(i + 35) * 0.35} castShadow receiveShadow><Cel k="stone" c={["#b5734a", "#a8673e", "#c98a5a", "#8f5a3a"][i % 4]} /></mesh>)}
+      {Array.from({ length: 40 }).map((_, i) => <mesh geometry={rockGeo(i + 3)} key={"lr" + i} position={[-78 + i * 4 + hash(i + 31) * 3, 0.12, -6 - hash(i + 33) * 8]} rotation={[hash(i) * 3, hash(i + 1) * 3, 0]} scale={0.15 + hash(i + 35) * 0.35} castShadow receiveShadow><Cel k="stone" c={["#8f7458", "#7c6249", "#a88a66", "#6a5240"][i % 4]} /></mesh>)}
       {/* boulders + shrubs on the ledge */}
-      {Array.from({ length: 16 }).map((_, i) => <mesh geometry={rockGeo(i + 3)} key={"bo" + i} position={[-70 + i * 9 + hash(i) * 4, 0.25, -4.5 - hash(i + 3) * 3]} scale={[0.6 + hash(i) * 0.9, 0.4 + hash(i + 1) * 0.6, 0.6 + hash(i + 2) * 0.6]} castShadow receiveShadow><Cel k="stone" c={["#b5734a", "#c98a5a", "#a8673e"][i % 3]} /></mesh>)}
+      {Array.from({ length: 16 }).map((_, i) => <mesh geometry={rockGeo(i + 3)} key={"bo" + i} position={[-70 + i * 9 + hash(i) * 4, 0.25, -4.5 - hash(i + 3) * 3]} scale={[0.6 + hash(i) * 0.9, 0.4 + hash(i + 1) * 0.6, 0.6 + hash(i + 2) * 0.6]} castShadow receiveShadow><Cel k="stone" c={["#8f7458", "#a88a66", "#7c6249"][i % 3]} /></mesh>)}
       {/* dry desert shrubs: clumps of small faceted tufts in olive / straw tones */}
       {Array.from({ length: 26 }).map((_, i) => <group key={"sh" + i} position={[-75 + i * 5.8 + hash(i + 8) * 3, 0.05, -3.2 - hash(i + 5) * 5]} scale={0.3 + hash(i) * 0.3}>
         {[0, 1, 2, 3].map((k2) => <mesh key={k2} position={[(hash(i * 4 + k2) - 0.5) * 1.2, 0.35 + hash(i + k2) * 0.25, (hash(i * 7 + k2) - 0.5) * 1.2]} scale={[0.55, 0.45 + hash(k2 + i) * 0.3, 0.55]} castShadow><icosahedronGeometry args={[1, 2]} /><Cel c={snow ? "#5f8a5a" : ["#9a8a52", "#8a7a46", "#a89a60", "#7a7040"][(i + k2) % 4]} k="fabric" /></mesh>)}
@@ -557,10 +558,11 @@ export const CanyonEnv: React.FC<{ snow?: boolean; river?: boolean; bridge?: boo
         );
       })}
       {/* the drop in front + river far below with foam */}
-      <CBox s={[160, 30, 1]} p={[0, -15.5, 6.2]} c="#a8603c" k="stone" />
+      <CBox s={[160, 30, 1]} p={[0, -15.8, 5.6]} c="#7e6048" k="stone" />
+      <mesh geometry={cliffGeo(170, 30, 7, false, cols)} position={[0, -30.6, 12.0]} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.92} userData={{ surf: "stone" }} /></mesh>
       {/* rock face below the ledge: jutting strata + boulders, so the drop is never a flat wall */}
-      {Array.from({ length: 26 }).map((_, i) => <mesh geometry={rockGeo(i + 3)} key={"rf" + i} position={[-80 + i * 6.3 + hash(i + 2) * 3, -2 - hash(i + 4) * 22, 6.8 + hash(i + 6) * 1.4]} scale={[2.5 + hash(i) * 3, 1.2 + hash(i + 1) * 2.2, 1.4 + hash(i + 3)]} castShadow receiveShadow><Cel k="stone" c={["#a8603c", "#b8704a", "#96542f", "#c27e50"][i % 4]} /></mesh>)}
-      {Array.from({ length: 14 }).map((_, i) => Math.abs(-70 + i * 10.5) <= 14 ? null : <mesh geometry={rockGeo(i + 3)} key={"eb" + i} position={[-70 + i * 10.5 + hash(i + 9) * 4, 0.2, 5.4 - hash(i + 1)]} scale={[0.5 + hash(i) * 0.7, 0.35 + hash(i + 2) * 0.4, 0.5 + hash(i + 4) * 0.5]} castShadow receiveShadow><Cel k="stone" c={["#b5734a", "#9a6a4a", "#c98a5a"][i % 3]} /></mesh>)}
+      {Array.from({ length: 26 }).map((_, i) => <mesh geometry={rockGeo(i + 3)} key={"rf" + i} position={[-80 + i * 6.3 + hash(i + 2) * 3, -2 - hash(i + 4) * 22, 6.8 + hash(i + 6) * 1.4]} scale={[2.5 + hash(i) * 3, 1.2 + hash(i + 1) * 2.2, 1.4 + hash(i + 3)]} castShadow receiveShadow><Cel k="stone" c={["#866650", "#9c7a5a", "#735641", "#ae8e68"][i % 4]} /></mesh>)}
+      {Array.from({ length: 14 }).map((_, i) => Math.abs(-70 + i * 10.5) <= 14 ? null : <mesh geometry={rockGeo(i + 3)} key={"eb" + i} position={[-70 + i * 10.5 + hash(i + 9) * 4, 0.2, 5.4 - hash(i + 1)]} scale={[0.5 + hash(i) * 0.7, 0.35 + hash(i + 2) * 0.4, 0.5 + hash(i + 4) * 0.5]} castShadow receiveShadow><Cel k="stone" c={["#8f7458", "#7a6250", "#a88a66"][i % 3]} /></mesh>)}
       {river ? <>
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -30, 30]} receiveShadow><planeGeometry args={[200, 48]} /><Cel c="#3f8fc4" /></mesh>
         {Array.from({ length: 30 }).map((_, i) => <mesh key={"f" + i} rotation={[-Math.PI / 2, 0, 0]} position={[((hash(i) * 200 + t * 3) % 200) - 100, -29.9, 10 + hash(i + 7) * 40]} layers={LAYER_FX}><planeGeometry args={[2 + hash(i) * 3, 0.18]} /><meshBasicMaterial color="#f2f8ff" /></mesh>)}
@@ -589,7 +591,7 @@ export const TrussBridge: React.FC<{ p: V3; len?: number; rotY?: number }> = ({ 
   );
 };
 // 3) workshop interior: skirting, door, stairs + mezzanine, shelves with tins, pegboard with tools, benches, daylight
-export const WorkshopEnv: React.FC<{ back?: number; clearCentre?: boolean }> = ({ back = -9, clearCentre = false }) => (
+export const WorkshopEnv: React.FC<{ back?: number; clearCentre?: boolean; tidy?: boolean }> = ({ back = -9, clearCentre = false, tidy = false }) => (
   <group>
     <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[60, 40]} /><Cel c="#8c867c" k="concrete" rough={0.78} /></mesh>
     {[-4, 4].map((x) => <mesh key={x} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.005, 0]} layers={LAYER_FX}><planeGeometry args={[0.15, 30]} /><meshBasicMaterial color="#f2c230" /></mesh>)}
@@ -702,6 +704,8 @@ export const WorkshopEnv: React.FC<{ back?: number; clearCentre?: boolean }> = (
     {[-6, 6].map((x) => <group key={"lamp" + x} position={[x, 7.2, back + 6]}><CCyl r={0.02} h={1.6} p={[0, 0.8, 0]} c="#2a2a30" /><mesh rotation={[Math.PI, 0, 0]}><coneGeometry args={[0.55, 0.45, 20, 1, true]} /><Cel c="#3f6fae" side={THREE.DoubleSide} k="metal" /></mesh><GlowBulb p={[0, -0.12, 0]} r={0.16} intensity={16} dist={13} /></group>)}
     {/* middle ground: a hatchback up on the lift, tool trolley, pallets + crates, cones, a hose on the floor */}
     {clearCentre ? null : <Car pos={[0, 0.62, back + 5.5]} rotY={Math.PI / 2} model="hatch" color="#3f6fae" />}
+    {/* `tidy`: trolley + crates removed (close car shots where they only appear as blurred blocks at the frame edge) */}
+    {tidy ? null : <>
     <group position={[4.6, 0, back + 8.2]} rotation={[0, -0.4, 0]}>
       <CBox s={[1.2, 0.9, 0.6]} p={[0, 0.65, 0]} c="#c0392b" />
       {[0.4, 0.62, 0.84].map((y) => <CBox key={y} s={[1.1, 0.03, 0.02]} p={[0, y, 0.31]} c="#d8dce4" k="metal" />)}
@@ -714,6 +718,7 @@ export const WorkshopEnv: React.FC<{ back?: number; clearCentre?: boolean }> = (
       <CBox s={[1.0, 0.8, 0.9]} p={[0, 0.72, 0]} c="#c49a62" k="wood" />
       <CBox s={[0.7, 0.55, 0.6]} p={[0.1, 1.4, 0.05]} r={[0, 0.3, 0]} c="#b78c55" k="wood" />
     </group>
+    </>}
     {[[-4.8, back + 10.5], [5.6, back + 11.2], [8.2, back + 9.5]].map(([x, z], i) => <group key={"cone" + i} position={[x, 0, z]}><CBox s={[0.5, 0.05, 0.5]} p={[0, 0.025, 0]} c="#e0562a" k="rubber" /><CCyl r={0.04} r2={0.2} h={0.6} p={[0, 0.33, 0]} c="#ef6a2a" seg={16} k="rubber" /><CCyl r={0.115} r2={0.15} h={0.1} p={[0, 0.3, 0]} c="#f4f4f0" seg={16} /></group>)}
     <mesh position={[-2.4, 0.04, back + 9.5]} rotation={[-Math.PI / 2, 0, 0.4]}><torusGeometry args={[0.7, 0.035, 8, 40]} /><Cel c="#f2c230" k="rubber" /></mesh>
   </group>
@@ -962,7 +967,7 @@ export const CAR_SPECS: Record<CarModel, CarSpec> = {
   hatch: { L: 4.28, W: 1.79, Wg: 1.5, r: 0.33, tw: 0.22, wb: 2.63, bottom: 0.32, n: 5.5, chrome: false,
     top: [[-2.12, 0.38], [-2.15, 0.96], [-1.6, 1.0], [0.9, 0.93], [1.95, 0.8], [2.12, 0.64], [2.13, 0.36]],
     gh: [[-2.05, 0.98], [-1.85, 1.43], [-0.1, 1.47], [0.96, 0.94]], bpillar: -0.55,
-    lamps: [{ y: 0.74, z: 0.58, w: 0.42, h: 0.12 }], tail: [{ y: 0.98, z: 0.56, w: 0.36, h: 0.12 }], grille: { y: 0.5, w: 0.9, h: 0.2 } },
+    lamps: [{ y: 0.74, z: 0.58, w: 0.42, h: 0.12 }], tail: [{ y: 0.8, z: 0.58, w: 0.34, h: 0.15 }], grille: { y: 0.5, w: 0.9, h: 0.2 } },
 };
 // the side profiles above are closed outlines (rear-bottom → roof line → front-bottom); the loft only needs the top line
 Object.values(CAR_SPECS).forEach((sp) => { sp.top = sp.top.slice(1, -1); });
@@ -1236,8 +1241,11 @@ export const Car: React.FC<{ pos?: V3; rotY?: number; color?: string; model?: Ca
           {/* 3D lamp: black housing, chrome reflector cups behind a translucent red lens, white reversing segment */}
           <mesh position={[0, 0, 0.012]}><boxGeometry args={[w + 0.03, l.h + 0.03, 0.03]} /><meshStandardMaterial color="#121318" roughness={0.6} /></mesh>
           {Array.from({ length: Math.max(1, Math.round(w / 0.1)) }).map((_, k, arr) => <mesh key={k} position={[-w / 2 + (k + 0.5) * (w / arr.length), 0, 0.022]} rotation={[-Math.PI / 2, 0, 0]}><cylinderGeometry args={[Math.min(l.h * 0.38, w / arr.length * 0.4), Math.min(l.h * 0.2, 0.02), 0.02, 18]} /><meshPhysicalMaterial color="#f2f4f7" roughness={0.08} metalness={1} /></mesh>)}
-          <mesh position={[-w * 0.12, 0, 0.038]}><boxGeometry args={[w * 0.76, l.h, 0.024]} /><meshPhysicalMaterial color="#d0201a" emissive="#ff2a1a" emissiveIntensity={0.55} roughness={0.08} clearcoat={1} transparent opacity={0.82} userData={{ surf: "none" }} /></mesh>
-          <mesh position={[w * 0.38, 0, 0.038]}><boxGeometry args={[w * 0.24, l.h, 0.024]} /><meshPhysicalMaterial color="#e8ecf2" roughness={0.06} clearcoat={1} transparent opacity={0.75} userData={{ surf: "none" }} /></mesh>
+          {/* split optic: outer red (tail/brake), amber indicator, inner clear reversing lamp, with thin dividers */}
+          <mesh position={[-w * 0.2, 0, 0.038]}><boxGeometry args={[w * 0.58, l.h, 0.024]} /><meshPhysicalMaterial color="#d0201a" emissive="#ff2a1a" emissiveIntensity={0.55} roughness={0.08} clearcoat={1} transparent opacity={0.82} userData={{ surf: "none" }} /></mesh>
+          <mesh position={[w * 0.19, 0, 0.038]}><boxGeometry args={[w * 0.2, l.h, 0.024]} /><meshPhysicalMaterial color="#f08a1a" emissive="#ff8a1a" emissiveIntensity={0.25} roughness={0.08} clearcoat={1} transparent opacity={0.85} userData={{ surf: "none" }} /></mesh>
+          <mesh position={[w * 0.4, 0, 0.038]}><boxGeometry args={[w * 0.2, l.h, 0.024]} /><meshPhysicalMaterial color="#e8ecf2" roughness={0.06} clearcoat={1} transparent opacity={0.75} userData={{ surf: "none" }} /></mesh>
+          {[0.09, 0.3].map((f) => <mesh key={f} position={[w * f, 0, 0.051]}><boxGeometry args={[0.006, l.h, 0.004]} /><meshStandardMaterial color="#121318" /></mesh>)}
         </group>); }))}
       {/* rear detail: tailgate shut lines, rear window rubber frame, exhaust */}
       {(() => {
@@ -1248,11 +1256,10 @@ export const Car: React.FC<{ pos?: V3; rotY?: number; color?: string; model?: Ca
           {[[0, yb, hz * 2, 0.008], [0, yt, hz * 2, 0.008]].map(([z, y, w, h], k) => <mesh key={"sl" + k} position={[G.xR - 0.003, y, z]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[w, h]} /><meshBasicMaterial color="#121318" /></mesh>)}
           {[-1, 1].map((sd) => <mesh key={"sv" + sd} position={[G.xR - 0.003, (yb + yt) / 2, sd * hz]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[0.008, yt - yb]} /><meshBasicMaterial color="#121318" /></mesh>)}
           <group position={[(r0[0] + r1[0]) / 2 - 0.012, (r0[1] + r1[1]) / 2, 0]} rotation={[0, 0, sa - Math.PI / 2]}>
-            <mesh rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[ghW * 1.42, sl * 0.88]} /><meshStandardMaterial color="#111216" roughness={0.7} side={THREE.DoubleSide} userData={{ surf: "none" }} /></mesh>
-            <mesh position={[-0.003, 0, 0]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[ghW * 1.3, sl * 0.76]} /><meshPhysicalMaterial color="#3d5470" roughness={0.03} metalness={0.15} clearcoat={1} envMapIntensity={1.8} side={THREE.DoubleSide} userData={{ surf: "none" }} /></mesh>
-            {/* sky reflection streaks, rear headrests seen through the glass, high-level brake light */}
-            {[[-0.12, 0.09], [0.1, 0.05]].map(([o, wd], k) => <mesh key={"rs" + k} position={[-0.006, 0, ghW * o * 3]} rotation={[0.5, -Math.PI / 2, 0]} layers={LAYER_FX}><planeGeometry args={[wd, sl * 0.7]} /><meshBasicMaterial color="#eef4ff" transparent opacity={0.22} depthWrite={false} /></mesh>)}
-            {[-1, 1].map((sd) => <mesh key={"hr" + sd} position={[0.02, -sl * 0.2, sd * ghW * 0.42]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[ghW * 0.36, sl * 0.2]} /><meshBasicMaterial color="#1a222e" transparent opacity={0.55} /></mesh>)}
+            <mesh rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[ghW * 1.36, sl * 0.83]} /><meshStandardMaterial color="#111216" roughness={0.7} side={THREE.DoubleSide} userData={{ surf: "none" }} /></mesh>
+            <mesh position={[-0.003, 0, 0]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[ghW * 1.32, sl * 0.79]} /><meshPhysicalMaterial color="#1b2530" roughness={0.08} metalness={0.1} clearcoat={1} clearcoatRoughness={0.05} envMapIntensity={2.4} side={THREE.DoubleSide} userData={{ surf: "none" }} /></mesh>
+            {/* rear headrests barely visible through the dark tint, high-level brake light */}
+            {[-1, 1].map((sd) => <mesh key={"hr" + sd} position={[0.02, -sl * 0.2, sd * ghW * 0.42]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[ghW * 0.36, sl * 0.2]} /><meshBasicMaterial color="#0d1218" transparent opacity={0.35} /></mesh>)}
             <mesh position={[-0.008, sl * 0.4, 0]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[ghW * 0.5, 0.025]} /><meshStandardMaterial color="#c0201a" emissive="#ff2a1a" emissiveIntensity={0.6} userData={{ surf: "none" }} /></mesh>
           </group>
           <group position={[G.xR - 0.06, G.botAt(G.xR) + 0.06, -hz * 0.75]} rotation={[0, 0, Math.PI / 2]}>
@@ -1264,8 +1271,10 @@ export const Car: React.FC<{ pos?: V3; rotY?: number; color?: string; model?: Ca
       {/* grille: frame + horizontal slats */}
       {S.grille ? (S.grille.kidney
         ? [-1, 1].map((sd) => <group key={"k" + sd} position={[G.xF + 0.004, S.grille!.y, sd * 0.09]} rotation={[0, Math.PI / 2, 0]}>
-            <mesh><planeGeometry args={[0.15, S.grille!.h + 0.03]} /><Cel c={trim} /></mesh>
-            <mesh position={[0, 0, 0.004]}><planeGeometry args={[0.11, S.grille!.h]} /><Cel c="#121318" /></mesh>
+            {/* subtle kidney: thin chrome surround, a recess only slightly darker than the body, vertical ribs in body colour */}
+            <mesh position={[0, 0, 0.002]}><planeGeometry args={[0.13, S.grille!.h + 0.02]} /><meshPhysicalMaterial color="#d8dde4" roughness={0.15} metalness={1} /></mesh>
+            <mesh position={[0, 0, 0.004]}><planeGeometry args={[0.115, S.grille!.h + 0.005]} /><Cel c={mixc(col, "#2a2c34", 0.35)} /></mesh>
+            {[-0.04, -0.02, 0, 0.02, 0.04].map((x) => <mesh key={x} position={[x, 0, 0.009]}><boxGeometry args={[0.008, S.grille!.h - 0.01, 0.008]} /><Cel c={col} /></mesh>)}
           </group>)
         : <group position={[G.xF + 0.004, S.grille.y, 0]} rotation={[0, Math.PI / 2, 0]} scale={[Math.min(1, (G.zAt(G.xF, S.grille.y) * 2 - 0.1) / (S.grille.w + 0.05)), 1, 1]}>
             <mesh><planeGeometry args={[S.grille.w + 0.05, S.grille.h + 0.05]} /><Cel c={trim} /></mesh>
