@@ -13,11 +13,10 @@
   >
   > Capítulos:
   > 0:00 Una pieza a 200.000 rpm
-  > 0:50 El humo que vale dinero (cómo funciona)
-  > 3:50 1905–1945: del barco al bombardero
-  > 6:40 1962–1989: la calle, el retraso y la Fórmula 1
-  > 9:50 Hoy: menos gasto, el turbo eléctrico y tu coche
-  > (los minutos exactos se ponen con el `timing.json` final)
+  > 0:53 El humo que vale dinero (cómo funciona)
+  > 3:51 1905–1945: del barco al bombardero
+  > 6:44 1962–1989: la calle, el retraso y la Fórmula 1
+  > 9:57 Hoy: menos gasto, el turbo eléctrico y tu coche
   >
   > Fuentes: GE Aerospace (Sanford Moss, Pikes Peak 1918) · Accelleron/ABB (100 años del turbo industrial) · Air & Space Forces (récord de 1920) · BMW M (2002 Turbo) · U.S. DOE / EPA (coches con turbo) · Heywood, *Internal Combustion Engine Fundamentals*.
 - **Etiquetas:** turbo, cómo funciona un turbo, historia del turbo, turbo lag, ingeniería del automóvil

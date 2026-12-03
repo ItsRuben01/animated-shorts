@@ -12,7 +12,12 @@
   > A part that spins at 200,000 rpm, powered by the smoke your car throws away. This is how the turbo was born: from Alfred Büchi's 1905 patent to Pikes Peak (1918), the 1926 liners, the bombers of World War Two, the BMW 2002 Turbo, Renault's "Yellow Teapot" in F1… and the engine in your car.
   > The Parts in Your Car #1 · Next episode: the gearbox.
   >
-  > Chapters (exact times from the final timing.json): 0:00 A part at 200,000 rpm · 0:50 Smoke worth money · 3:50 1905–1945 · 6:40 1962–1989 · 9:50 Today
+  > Chapters:
+  > 0:00 A part at 200,000 rpm
+  > 0:40 Smoke worth money (how it works)
+  > 3:11 1905–1945: from the ship to the bomber
+  > 5:51 1962–1989: the street, the lag and Formula 1
+  > 8:53 Today: less fuel, the electric turbo and your car
   >
   > Sources: GE Aerospace (Sanford Moss, Pikes Peak 1918) · Accelleron/ABB · Air & Space Forces (1920 record) · BMW M (2002 Turbo) · U.S. DOE / EPA · Heywood, *Internal Combustion Engine Fundamentals*.
 - **Tags:** turbo, how a turbo works, turbo history, turbo lag, car engineering
