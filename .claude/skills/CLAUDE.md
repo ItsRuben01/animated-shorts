@@ -8,6 +8,8 @@ The workflow is the skill in `.claude/skills/animated-shorts/SKILL.md`. Read it 
 - Short (9:16): `npx remotion render src/index.ts Short episodes/ep1/out/episode_1.mp4 --codec=h264 --crf=18`
 - Long version (16:9): composition `Long`.
 - Visual self-check loop before any render or paid audio (skill step 7.2): `node scripts/stills.mjs --ep=<epN_es> --all --comp=<EpNShot-ES> --at=0.15,0.85 --sheet`, fix every defect, re-run until 100% pass, then show the user the stills and ask for OK. 3D world = Blender maquette (no ink, textured PBR); ink only on the 2D characters.
+- Impact camera moves: `punchZoom(cam, atSec, k)` and `whipPan(cam, atSec, dir)` (ep16 `world.ts`; engine `CamKeys.fx` in `Stage.tsx`, 12-frame damped springs). Exploded views: `<ExplodedAssembly t>` + `<ExplodedPart dir dist>` in `src/engine/kit.tsx` (staggered, dashed leader lines).
+- 9:16 safe zone is checked automatically by `stills.mjs` on vertical comps (an invisible `SafeProbe` measures the overlay text): any hit in the top bar, caption strip or right action rail is printed and saved to `out/stills/<prefix>safe.json`; `--safe-overlay` draws the zones.
 - Music lands on every cut: `"sync": "cuts"` (+ `"breaks": [ids]` before the twists) in `sound.json` (skill step 7.3).
 - Nothing is posted without the pre-publish check: `node scripts/check.mjs <ep>` → `check.md` + `out/check_sheet.png`; any ❌ blocks (skill step 10b).
 - Every Short/Long ends with the comment-keyword CTA ("Comenta «PALABRA»" → auto DM): `src/engine/CommentCTA.tsx`, rules in the skill (Step 5).

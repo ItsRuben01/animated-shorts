@@ -697,3 +697,40 @@ export const PendantLamp: React.FC<{ pos: V3; color?: string; intensity?: number
 );
 // kit v2: cel-shaded comic world, environments and vehicles (opt-in, see kit2.tsx)
 export * from "./kit2";
+
+// ---- exploded view ----------------------------------------------------------------------------------------------
+// <ExplodedAssembly t={0..1}> with <ExplodedPart dir={[x,y,z]} dist={m}> children: each part slides out along its own
+// direction, staggered in child order (`stagger` of the 0..1 range per part), with an eased overshoot-free motion;
+// `leaders` draws thin dashed guide lines from each part's home position to where it is now (technical-drawing look).
+type ExCtx = { t: number; stagger: number; n: number; leaders: boolean; color: string };
+const ExplodedCtx = React.createContext<ExCtx>({ t: 0, stagger: 0, n: 1, leaders: false, color: "#7fd6ff" });
+const exEase = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+export const ExplodedAssembly: React.FC<{ t: number; stagger?: number; leaders?: boolean; color?: string; children: React.ReactNode }> = ({
+  t, stagger = 0.12, leaders = true, color = "#7fd6ff", children,
+}) => {
+  const kids = React.Children.toArray(children);
+  return (
+    <ExplodedCtx.Provider value={{ t, stagger, n: kids.length, leaders, color }}>
+      {kids.map((k, i) => (React.isValidElement(k) ? React.cloneElement(k as React.ReactElement<{ index?: number }>, { index: i }) : k))}
+    </ExplodedCtx.Provider>
+  );
+};
+export const ExplodedPart: React.FC<{ dir: V3; dist?: number; index?: number; children: React.ReactNode }> = ({ dir, dist = 1, index = 0, children }) => {
+  const { t, stagger, n, leaders, color } = React.useContext(ExplodedCtx);
+  const span = Math.max(0.05, 1 - stagger * (n - 1));
+  const k = exEase((t - index * stagger) / span);
+  const len = Math.hypot(...dir) || 1;
+  const off: V3 = [(dir[0] / len) * dist * k, (dir[1] / len) * dist * k, (dir[2] / len) * dist * k];
+  const line = useMemo(() => new THREE.BufferGeometry(), []);
+  line.setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(...off)]);
+  const mat = useMemo(() => new THREE.LineDashedMaterial({ color, dashSize: 0.08, gapSize: 0.06, transparent: true, opacity: 0.85, toneMapped: false }), [color]);
+  const ln = useMemo(() => new THREE.Line(line, mat), [line, mat]);
+  ln.computeLineDistances();
+  ln.layers.set(LAYER_FX);
+  return (
+    <group>
+      {leaders && k > 0.02 ? <primitive object={ln} /> : null}
+      <group position={off}>{children}</group>
+    </group>
+  );
+};

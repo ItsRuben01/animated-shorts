@@ -15,6 +15,34 @@ export type CamKeys = {
   fov?: number;
   roll?: number;
   ease?: string;
+  /** impact moves layered on top of the dolly: `punch` = quick zoom-in that overshoots and settles (fov × (1 − k));
+   *  `whip` = the camera arrives with a fast pan that springs back onto the subject. Both are damped over `frames`
+   *  (default 12) from `at` seconds. */
+  fx?: CamFx[];
+};
+export type CamFx =
+  | { kind: "punch"; at: number; k?: number; frames?: number; shake?: number }
+  | { kind: "whip"; at: number; dir?: 1 | -1; amount?: number; frames?: number };
+// damped spring 0 -> 1 over u in [0, 1]: fast attack, one small overshoot, settled by u = 1
+const spring = (u: number) => (u <= 0 ? 0 : u >= 1 ? 1 : 1 - Math.exp(-5.2 * u) * Math.cos(7.6 * u) * (1 - u * 0.15));
+export const camFxAt = (fx: CamFx[] | undefined, frame: number, fps: number) => {
+  let fovK = 1, yaw = 0, sx = 0, sy = 0;
+  for (const f of fx ?? []) {
+    const n = f.frames ?? 12, u = (frame - f.at * fps) / n;
+    if (u < 0) continue;
+    if (f.kind === "punch") {
+      fovK *= 1 - (f.k ?? 0.16) * spring(u);
+      const sh = (f.shake ?? 0.6) * Math.exp(-4 * u) * (u < 1.6 ? 1 : 0);
+      sx += Math.sin(frame * 2.7) * 0.012 * sh; sy += Math.cos(frame * 3.1) * 0.012 * sh;
+    } else {
+      // the pan starts `amount` rad off to one side and springs onto the framing; before `at` it waits off-frame
+      // ease-out with a small overshoot past the framing (a whip reads as motion, not as a cut)
+      const w = u >= 1 ? 1 : 1 - Math.pow(1 - u, 3) + 0.06 * Math.sin(Math.PI * u) * u;
+      yaw += (f.dir ?? 1) * (f.amount ?? 0.55) * (1 - w);
+    }
+  }
+  for (const f of fx ?? []) if (f.kind === "whip" && frame < f.at * fps) yaw += (f.dir ?? 1) * (f.amount ?? 0.55);
+  return { fovK, yaw, sx, sy };
 };
 export type Look = {
   sky?: THREE.Texture;
@@ -253,6 +281,7 @@ void main() {
 
 function Rig({ cam, dur }: { cam: CamKeys; dur: number }) {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
   const { camera } = useThree();
   const from = useMemo(() => new THREE.Vector3(), []);
   const to = useMemo(() => new THREE.Vector3(), []);
@@ -275,7 +304,10 @@ function Rig({ cam, dur }: { cam: CamKeys; dur: number }) {
     camera.up.copy(up);
     camera.lookAt(look);
     if (cam.roll) camera.rotateZ(cam.roll);
-    const fov = cam.fov ?? 48;
+    const fx = camFxAt(cam.fx, frame, fps);
+    if (fx.yaw) camera.rotateY(fx.yaw);
+    if (fx.sx || fx.sy) { camera.rotateY(fx.sx); camera.rotateX(fx.sy); }
+    const fov = (cam.fov ?? 48) * fx.fovK;
     if ((camera as THREE.PerspectiveCamera).fov !== fov) {
       (camera as THREE.PerspectiveCamera).fov = fov;
       (camera as THREE.PerspectiveCamera).updateProjectionMatrix();

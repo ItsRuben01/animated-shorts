@@ -3,6 +3,7 @@
 // - Long (16:9): blocks 1–121.
 // - Shorts (9:16, ≤ 60 s): blocks of the Long re-cut (src/ep16/shorts.ts) + the Short-only hooks/CTA (122–125),
 //   the voice taken from the same voice track, captions re-timed.
+import { SafeProbe } from "../engine/SafeProbe";
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile, useVideoConfig } from "remotion";
 import { Captions } from "../engine/Captions";
@@ -110,7 +111,7 @@ const OneShot: React.FC<{ id: number; lang: Lang; vertical?: boolean }> = ({ id,
   VIEW.fovK = vertical ? V_FOV : 1;
   const s = shotSpans(fps, lang).find((x) => x.id === id);
   const dur = s ? s.dur : Math.round((blockSpan(lang, id).b - blockSpan(lang, id).a) * fps);
-  return <VerticalCtx.Provider value={vertical}><ShotView id={id} dur={dur} lang={lang} /></VerticalCtx.Provider>;
+  return <VerticalCtx.Provider value={vertical}><ShotView id={id} dur={dur} lang={lang} />{vertical ? <SafeProbe /> : null}</VerticalCtx.Provider>;
 };
 export const Ep16ShotES: React.FC<{ id: number }> = ({ id }) => <OneShot id={id} lang="es" />;
 export const Ep16ShotEN: React.FC<{ id: number }> = ({ id }) => <OneShot id={id} lang="en" />;

@@ -19,7 +19,7 @@ import {
   Podium, Sea, SheetEngine, Street, Stream, Truck, Turbo, useT, AIR, GAS, Studio,
 } from "./sets";
 import {
-  cam, ease, glowLook, hangarLook, studioLook, mountainLook, orbit, paperLook, pitLook, push, ramp, seaLook, seventiesLook, skyLook, streetLook, techLook,
+  cam, ease, glowLook, punchZoom, whipPan, hangarLook, studioLook, mountainLook, orbit, paperLook, pitLook, push, ramp, seaLook, seventiesLook, skyLook, streetLook, techLook,
 } from "./world";
 
 type P = { dur: number; lang: Lang };
@@ -184,7 +184,7 @@ const CtaShot: React.FC<P & { short?: boolean }> = ({ dur, lang, short = false }
 export const SHOTS: Record<number, React.FC<P>> = {
   // ===== 1 — hook (frame 0: the glowing turbine already spinning) =====
   1: ({ dur, lang }) => <>
-    <Hero dur={dur} look={glowLook} c={push([-4.4, 2.8, 1.5], [-1.4, 2.6, 0], 0.16, 38)} heat={1} open={1} spin={30} />
+    <Hero dur={dur} look={glowLook} c={punchZoom(push([-4.4, 2.8, 1.5], [-1.4, 2.6, 0], 0.16, 38), S(dur) * 0.75, 0.14)} heat={1} open={1} spin={30} />
     <Rpm lang={lang} from={60000} end={S(dur) * 0.75} />
   </>,
   2: ({ dur }) => <Hero dur={dur} look={glowLook} c={push([-4.8, 1.2, 3.4], [-1.4, 1.4, 0.4], 0.12, 40)} heat={1} open={1} spin={30} />,
@@ -284,7 +284,7 @@ export const SHOTS: Record<number, React.FC<P>> = {
     <Guy spec={moss} pos={[-2.6, 0, 1.0]} pose={{ face: "lol", look: 0.6 }} seed={11} /><Guy pos={[2.6, 0, 1.0]} pose={{ face: "troll", look: -0.6 }} seed={12} />
     <Turbo pos={[0, 3.6, -1]} s={0.5} heat={0.2} spin={(t) => 3 + Math.sin(t * 2)} flow={0} />
   </Stage>,
-  44: ({ dur }) => <SkyScene dur={dur} kind="biplane" turbo={0} c={orbit([6, 1.8, 12], [0, 0, 0], -2)} />,
+  44: ({ dur }) => <SkyScene dur={dur} kind="biplane" turbo={0} c={whipPan(orbit([6, 1.8, 12], [0, 0, 0], -2), 0, 1)} />,
   45: ({ dur, lang }) => <>
     <SkyScene dur={dur} kind="biplane" turbo={0} c={push([0, 6, 18], [0, 0, 0], 0.12)}>
       <Stream color={AIR} speed={0.15} n={(40)} size={0.12} on={(t) => 1 - 0.66 * ramp(t, 0.3, S(dur) * 0.8)} path={(u) => [-8 + (u * 7919 % 16), -2 + ((u * 104729) % 6), -3 + ((u * 1299709) % 6)]} />
@@ -324,10 +324,10 @@ export const SHOTS: Record<number, React.FC<P>> = {
       <Guy spec={pilot} pos={seat} h={1.0} pose={{ face: "derp" }} seed={4} />
     </Stage>;
   },
-  54: ({ dur }) => <SeaScene dur={dur} c={push([10, 2, 22], [0, 2, 0], 0.12)} />,
+  54: ({ dur }) => <SeaScene dur={dur} c={whipPan(push([10, 2, 22], [0, 2, 0], 0.12), 0, -1)} />,
   55: ({ dur }) => <SeaScene dur={dur}><Plaque text="1926" pos={[-6, 6.5, -2]} w={1.8} h={0.8} pop={(t) => ramp(t, 0.2, 0.6)} /></SeaScene>,
   56: ({ dur, lang }) => <>
-    <SeaScene dur={dur} c={push([4, 3, 11], [0, 2, 0], 0.12)} />
+    <SeaScene dur={dur} c={punchZoom(push([4, 3, 11], [0, 2, 0], 0.12), S(dur) * 0.7, 0.12)} />
     <Num dur={dur} lang={lang} from={1750} to={2500} suffix={lang === "es" ? " CV" : " hp"} a={0.25} b={0.7} accent="#7dff9a" />
   </>,
   57: ({ dur }) => <SeaScene dur={dur} c={orbit([-14, 5, 24], [0, 2, 0], 3)}><Liner pos={[-14, 0, -16]} s={0.8} /><Liner pos={[16, 0, -22]} s={0.7} /></SeaScene>,
@@ -394,7 +394,7 @@ export const SHOTS: Record<number, React.FC<P>> = {
   87: ({ dur }) => <Pit dur={dur} smoke={1}><Plaque text="1977" pos={[-6.2, 3.6, -2]} w={1.8} h={0.8} pop={(t) => ramp(t, 0.2, 0.6)} /></Pit>,
   88: ({ dur }) => <Pit dur={dur} c={orbit([3, 2.4, 9], [0, 1.2, 0], -1.4)}><Podium pos={[-5.6, 0, -6]} pop={(t) => ramp(t, 0.3, 0.9)} /><Plaque text="1979" pos={[3.6, 3.4, -2]} w={1.8} h={0.8} pop={(t) => ramp(t, 0.2, 0.6)} /></Pit>,
   89: ({ dur, lang }) => <>
-    <Pit dur={dur} c={push([0, 1.6, 7], [0, 0.8, 0], 0.14)}><F1Car pos={[-4, 0, -3]} rotY={0.2} color="#e8e4da" /><F1Car pos={[4, 0, -3]} rotY={0.2} color="#c0392b" /></Pit>
+    <Pit dur={dur} c={punchZoom(push([0, 1.6, 7], [0, 0.8, 0], 0.14), S(dur) * 0.8, 0.14)}><F1Car pos={[-4, 0, -3]} rotY={0.2} color="#e8e4da" /><F1Car pos={[4, 0, -3]} rotY={0.2} color="#c0392b" /></Pit>
     <Num dur={dur} lang={lang} from={500} to={1000} prefix="> " suffix={lang === "es" ? " CV" : " hp"} a={0.35} b={0.8} />
   </>,
   90: ({ dur }) => <Pit dur={dur} c={push([0, 2.6, 8], [0, 1.4, -2], 0.12)}><Podium pos={[-4.8, 0, -6]} /><Plaque text="1983" pos={[3.2, 3.6, -2]} w={1.8} h={0.8} pop={(t) => ramp(t, 0.2, 0.6)} /></Pit>,
@@ -436,7 +436,7 @@ export const SHOTS: Record<number, React.FC<P>> = {
     <Box size={[1.2, 0.7, 0.8]} pos={[0, 0.35, 2.4]} color="#2a4a7a" rough={0.4} ink />
   </Hero>,
   106: ({ dur }) => <Road dur={dur} c={push([7, 2.2, 10], [0, 1.0, -2.4], 0.14)} />,
-  107: ({ dur }) => <Road dur={dur} badge="TSI" c={push([-7.4, 1.35, -1.6], [-1.97, 0.75, -2.1], 0.12, 38)} />,
+  107: ({ dur }) => <Road dur={dur} badge="TSI" c={whipPan(push([-7.4, 1.35, -1.6], [-1.97, 0.75, -2.1], 0.12, 38), 0, 1)} />,
   108: ({ dur }) => {
     const t = useT();
     const badges = ["TSI", "TFSI", "EcoBoost", "TCe"];
@@ -463,7 +463,7 @@ export const SHOTS: Record<number, React.FC<P>> = {
   </Road>,
   115: ({ dur }) => <Stage look={glowLook} dur={dur} cam={orbit([0.9, 3.4, 6.6], [0, 2.0, 0], -0.8, 38)}><Studio /><Bearing pos={[0, 2.0, 0]} heat={0.8} oil={0.4} burnt={0.8} /></Stage>,
   116: ({ dur, lang }) => <>
-    <Hero dur={dur} look={glowLook} c={push([-4.4, 2.8, 1.5], [-1.4, 2.6, 0], 0.12, 38)} heat={1} open={1} spin={30} />
+    <Hero dur={dur} look={glowLook} c={punchZoom(push([-4.4, 2.8, 1.5], [-1.4, 2.6, 0], 0.12, 38), 0.1, 0.16)} heat={1} open={1} spin={30} />
     <Rpm lang={lang} from={200000} end={0.1} />
   </>,
   117: ({ dur }) => <Road dur={dur} c={push([8, 3.0, 12], [0, 1.0, -2.4], 0.2)}>
