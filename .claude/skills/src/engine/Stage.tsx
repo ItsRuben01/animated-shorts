@@ -87,12 +87,17 @@ void main() {
 const inkFrag = `
 uniform sampler2D tMain;
 uniform sampler2D tChar;
+uniform sampler2D tMainDepth;
+uniform sampler2D tCharDepth;
 uniform float px;
 uniform float strength;
 varying vec2 vUv;
 
 float silhouette(vec2 uv) {
-  return texture2D(tChar, uv).a;
+  float a = texture2D(tChar, uv).a;
+  // occluded by the world? (main depth nearer than the character's own depth)
+  float dm = texture2D(tMainDepth, uv).x, dc = texture2D(tCharDepth, uv).x;
+  return a * (1.0 - step(dm + 0.00004, dc) * step(dc, 0.99999));
 }
 
 void main() {
@@ -284,6 +289,8 @@ function Post({
       uniforms: {
         tMain: { value: null },
         tChar: { value: null },
+        tMainDepth: { value: null },
+        tCharDepth: { value: null },
         px: { value: 0.002 },
         strength: { value: 1 },
       },
@@ -355,7 +362,12 @@ function Post({
     const char = new THREE.WebGLRenderTarget(2, 2, {
       ...hdrOpts,
       type: THREE.UnsignedByteType,
+      depthBuffer: true,
     });
+    // the char pass keeps its own depth: the ink shader drops the outline wherever the world (main depth) is in front of the
+    // character, so a toon behind a cockpit rim, a counter or a car gets no ink line drawn over the object that hides it
+    char.depthTexture = new THREE.DepthTexture(2, 2);
+    char.depthTexture.type = THREE.UnsignedShortType;
     const ink = new THREE.WebGLRenderTarget(2, 2, hdrOpts);
     const smallA = new THREE.WebGLRenderTarget(2, 2, hdrOpts);
     const smallB = new THREE.WebGLRenderTarget(2, 2, hdrOpts);
@@ -458,6 +470,8 @@ function Post({
     pass.quad.material = pass.inkMat;
     pass.inkMat.uniforms.tMain.value = pass.main.texture;
     pass.inkMat.uniforms.tChar.value = pass.char.texture;
+    pass.inkMat.uniforms.tMainDepth.value = pass.main.depthTexture;
+    pass.inkMat.uniforms.tCharDepth.value = pass.char.depthTexture;
     gl.setRenderTarget(pass.ink);
     gl.clear(true, false, false);
     gl.render(pass.postScene, pass.postCam);

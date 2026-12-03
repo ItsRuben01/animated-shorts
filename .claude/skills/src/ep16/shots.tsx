@@ -11,7 +11,7 @@ import { Counter, ProgressCards } from "../engine/Hud";
 import type { Lang } from "../engine/Hud";
 import { CommentCTA } from "../engine/CommentCTA";
 import { Box } from "../engine/kit";
-import { Cel, CanyonEnv } from "../engine/kit2";
+import { Cel, CanyonEnv, BIPLANE_COCKPIT } from "../engine/kit2";
 import { guide, buchi, moss, pilot, driver } from "./cast";
 import {
   Balance, Bearing, Clouds, Engine, F1Car, Gauge, Hangar, Hatch, LagBars, Liner, Mountain, OldCar, Patent, Plane, Plaque,
@@ -273,10 +273,17 @@ export const SHOTS: Record<number, React.FC<P>> = {
     <SkyScene dur={dur} kind="biplane" turbo={1} c={push([5, -1, 12], [0, 0.5, 0], 0.12)}><Plaque text="1920" pos={[-5, 3, -2]} w={1.8} h={0.8} pop={(t) => ramp(t, 0.2, 0.6)} /></SkyScene>
     <Num dur={dur} lang={lang} from={6000} to={10093} suffix=" m" a={0.3} b={0.8} />
   </>,
-  53: ({ dur }) => <Stage look={skyLook} dur={dur} cam={push([2.6, 1.6, 3.6], [0, 1.2, 0], 0.12, 38)}>
-    <Clouds y={-4} /><Plane kind="biplane" pos={[0, 0, 0]} rot={[0, 0, -0.2 - 0.25 * ramp(useT(), S(dur) * 0.4, S(dur))]} turbo={1} />
-    <Guy spec={pilot} pos={[-0.3, 0.25, 0.2]} h={1.0} pose={{ face: "derp" }} seed={4} />
-  </Stage>,
+  53: ({ dur }) => {
+    // the pilot sits IN the open cockpit (lower body hidden by the fuselage and the cockpit well); the plane pitches, the
+    // seat point follows it, the drawn character stays upright
+    const pitch = -0.08 - 0.12 * ramp(useT(), S(dur) * 0.4, S(dur));
+    const [cx, cy] = BIPLANE_COCKPIT;
+    const seat: V3 = [cx * Math.cos(pitch) - cy * Math.sin(pitch), cx * Math.sin(pitch) + cy * Math.cos(pitch) - 0.5, 0];
+    return <Stage look={skyLook} dur={dur} cam={push([2.2, 1.9, 3.4], [-0.35, 0.75, 0], 0.12, 38)}>
+      <Clouds y={-4} /><Plane kind="biplane" pos={[0, 0, 0]} rot={[0, 0, pitch]} turbo={1} />
+      <Guy spec={pilot} pos={seat} h={1.0} pose={{ face: "derp" }} seed={4} />
+    </Stage>;
+  },
   54: ({ dur }) => <SeaScene dur={dur} c={push([10, 2, 22], [0, 2, 0], 0.12)} />,
   55: ({ dur }) => <SeaScene dur={dur}><Plaque text="1926" pos={[-6, 6.5, -2]} w={1.8} h={0.8} pop={(t) => ramp(t, 0.2, 0.6)} /></SeaScene>,
   56: ({ dur, lang }) => <>
@@ -403,8 +410,10 @@ export const SHOTS: Record<number, React.FC<P>> = {
     return <Road dur={dur} badge={badges[i]} color={["#4a4e5e", "#9aa8c0", "#5a3a2a"][i]} c={push([-4.6, 1.05, -1.5], [-1.97, 0.82, -2.1], 0.06, 38)} />;
   },
   110: ({ dur }) => <Road dur={dur}><Guy pos={[3.2, 0, 0.4]} pose={{ face: "neutral", armR: "point", look: -0.6 }} /></Road>,
-  111: ({ dur }) => <Stage look={glowLook} dur={dur} cam={push([0.9, 3.4, 6.6], [0, 2.0, 0], 0.12, 38)}><Studio /><Bearing pos={[0, 2.0, 0]} heat={0.7} oil={1} /></Stage>,
-  112: ({ dur }) => <Stage look={glowLook} dur={dur} cam={push([0.9, 3.4, 6.6], [0, 2.0, 0], 0.2, 38)}><Studio /><Bearing pos={[0, 2.0, 0]} heat={1} oil={(t) => 1 - 0.5 * ramp(t, 0.4, S(dur))} burnt={(t) => ramp(t, S(dur) * 0.4, S(dur))} /></Stage>,
+  // the turbo bearing in cut-away, with the engine (pistons) that feeds it oil right behind it. 9:16: camera further back
+  // and higher, so the shaft no longer fills the foreground and the engine block reads over it.
+  111: ({ dur }) => { const v = React.useContext(VerticalCtx); return <Stage look={glowLook} dur={dur} focusTarget={v ? [0, 2.4, -1.4] : undefined} cam={v ? push([0.9, 5.6, 12.5], [0, 2.2, -2.2], 0.1, 38) : push([0.9, 3.4, 6.6], [0, 2.0, 0], 0.12, 38)}><Studio />{v ? <Engine pos={[-0.6, 0, -4.8]} heat={0.6} /> : null}<Bearing pos={[0, 2.0, 0]} heat={0.7} oil={1} /></Stage>; },
+  112: ({ dur }) => { const v = React.useContext(VerticalCtx); return <Stage look={glowLook} dur={dur} focusTarget={v ? [0, 2.4, -1.4] : undefined} cam={v ? push([0.9, 5.6, 12.5], [0, 2.2, -2.2], 0.16, 38) : push([0.9, 3.4, 6.6], [0, 2.0, 0], 0.2, 38)}><Studio />{v ? <Engine pos={[-0.6, 0, -4.8]} heat={0.9} /> : null}<Bearing pos={[0, 2.0, 0]} heat={1} oil={(t) => 1 - 0.5 * ramp(t, 0.4, S(dur))} burnt={(t) => ramp(t, S(dur) * 0.4, S(dur))} /></Stage>; },
   113: ({ dur, lang }) => <>
     <Road dur={dur}><Guy pos={React.useContext(VerticalCtx) ? [2.0, 0, 1.2] : [3.2, 0, 0.4]} pose={{ face: "happy", armR: "show", look: -0.6 }} /></Road>
     <Num dur={dur} lang={lang} from={0} to={60} suffix=" s" a={0.3} b={0.8} label={lang === "es" ? "al ralentí" : "idling"} />

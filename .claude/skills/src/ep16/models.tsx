@@ -3,8 +3,8 @@
 // cars from real side profiles (BMW 2002 · Porsche 930 · Oldsmobile Jetfire · Corvair · Saab 99 · modern hatch),
 // the 1977 turbo F1 car, B-17 / P-47 / LUSAC biplane, a 1918 truck with a Liberty V12, a two-funnel liner, and a cut-away
 // inline-4 with a real crank/conrod/piston kinematics. Sizes in metres; cars ≈ 4.2–4.6 m long, wheels on the ground.
-import React, { useEffect, useMemo } from "react";
-import { useThree } from "@react-three/fiber";
+import React, { useEffect, useMemo, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import * as THREE from "three";
 import { Box, Cyl } from "../engine/kit";
@@ -26,8 +26,37 @@ const Chrome: React.FC = () => <meshPhysicalMaterial color="#f2f5f8" roughness={
 const GlassM: React.FC = () => <meshPhysicalMaterial color="#141c2c" roughness={0.02} metalness={0.2} clearcoat={1} envMapIntensity={1.3} />;
 const Rubber: React.FC = () => <meshPhysicalMaterial color="#26252e" roughness={0.78} envMapIntensity={0.3} />;
 // machined / polished metal (aluminium by default); `cast` = cast iron (rougher, darker)
-const Metal: React.FC<{ c?: string; glow?: number; side?: THREE.Side; rough?: number; metal?: number }> = ({ c = "#b9c0ca", glow = 0, side, rough = 0.24, metal = 0.92 }) =>
-  <meshPhysicalMaterial color={c} roughness={rough} metalness={metal} clearcoat={0.2} emissive={HOT} emissiveIntensity={glow} side={side} envMapIntensity={1.2} />;
+const Metal: React.FC<{ c?: string; glow?: number; side?: THREE.Side; rough?: number; metal?: number; surf?: string; clip?: THREE.Plane[] }> = ({ c = "#b9c0ca", glow = 0, side, rough = 0.24, metal = 0.92, surf, clip }) =>
+  <meshPhysicalMaterial color={c} roughness={rough} metalness={metal} clearcoat={surf === "cast" ? 0 : 0.2} emissive={HOT} emissiveIntensity={glow} side={side} envMapIntensity={1.2} userData={surf ? { surf } : {}} clippingPlanes={clip ?? null} clipShadows />;
+// a ring of hex-head bolts on a flange face (axis = local X), `face` = +1/-1 which side they stand on
+const BoltRing: React.FC<{ r: number; n: number; x: number; face?: 1 | -1; size?: number }> = ({ r, n, x, face = 1, size = 0.055 }) => (
+  <group>
+    {Array.from({ length: n }).map((_, i) => {
+      const a = (i / n) * TAU + 0.2;
+      return (
+        <group key={i} position={[x, r * Math.cos(a), r * Math.sin(a)]}>
+          <mesh position={[face * size * 0.45, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[size, size, size * 0.9, 6]} /><meshPhysicalMaterial color="#9aa1aa" roughness={0.35} metalness={0.95} userData={{ surf: "metal" }} /></mesh>
+          <mesh position={[face * size * 0.08, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[size * 1.45, size * 1.45, size * 0.16, 16]} /><meshPhysicalMaterial color="#b4bac2" roughness={0.3} metalness={0.95} /></mesh>
+        </group>
+      );
+    })}
+  </group>
+);
+// a world-space clipping plane that follows a local plane of a group (for the cut-away of a housing)
+const useClip = (ref: React.RefObject<THREE.Object3D>, nLocal: V3, on: boolean) => {
+  const plane = useMemo(() => new THREE.Plane(), []);
+  const { gl } = useThree();
+  useEffect(() => { gl.localClippingEnabled = true; }, [gl]);
+  useFrame(() => {
+    gl.localClippingEnabled = true;
+    const o = ref.current; if (!o) return;
+    o.updateWorldMatrix(true, false);
+    const p = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld);
+    const n = new THREE.Vector3(...nLocal).transformDirection(o.matrixWorld);
+    plane.setFromNormalAndCoplanarPoint(n, p);
+  });
+  return on ? [plane] : undefined;
+};
 
 // ---------- studio environment + set (product-render look) ----------
 // a procedural room HDR (three.js RoomEnvironment → PMREM), made in code, no downloaded image
@@ -207,6 +236,11 @@ export const Turbo: React.FC<{ pos?: V3; s?: number; rotY?: number; spin?: N; he
   const compVol = useMemo(() => voluteGeo(0.98, 0.16, 0.36, 0.9, 1), []);
   const turbVol = useMemo(() => voluteGeo(0.98, 0.18, 0.38, 0.7, -1), []);
   const cover = 1 - o;
+  // cut-away: when the inlet is open, the half of the compressor scroll that faces the inlet is cut off (clip plane), so the air is
+  // seen running INSIDE the scroll channel instead of through its walls
+  const compRef = useRef<THREE.Mesh>(null);
+  const cutOn = o > 0.5 && e < 0.05;
+  const compClip = useClip(compRef, [-1, 0, 0], cutOn);
   return (
     <group position={pos} rotation={[0, rotY, 0]} scale={s}>
       {/* CHRA: centre housing, oil in on top, oil drain below, coolant ports, V-band clamps */}
@@ -219,16 +253,18 @@ export const Turbo: React.FC<{ pos?: V3; s?: number; rotY?: number; spin?: N; he
       {/* TURBINE side (-X): cast-iron volute, glowing with heat */}
       <group position={[-1.05, 0, 0]}>
         <group position={[-1.9 * e, 0, 0]}>
-        <mesh geometry={turbVol} castShadow receiveShadow><Metal c={castCol} glow={h * 0.75} rough={0.55} metal={0.7} /></mesh>
-        <mesh position={[0.3, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[1.3, 1.3, 0.1, 44]} /><Metal c={mix(castCol, "#000000", 0.2)} glow={h * 0.4} rough={0.55} metal={0.7} /></mesh>
+        <mesh geometry={turbVol} castShadow receiveShadow><Metal c={castCol} glow={h * 0.75} rough={0.62} metal={0.6} surf="cast" /></mesh>
+        <mesh position={[0.3, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[1.3, 1.3, 0.1, 44]} /><Metal c={mix(castCol, "#000000", 0.2)} glow={h * 0.4} rough={0.6} metal={0.6} surf="cast" /></mesh>
+        <BoltRing r={1.18} n={10} x={0.24} face={-1} />
         </group>
         <group position={[-0.9 * e, 0, 0]}><TurboWheel kind="turb" color={mix(mix("#b9c0ca", "#ffb070", h), "#ff7a1e", cd)} glow={h} angle={ang} /></group>
         <group position={[-1.9 * e, 0, 0]}>
         {/* exhaust outlet bell + flange (removed when the cut-away opens) */}
         {cover > 0.02 ? (
           <group scale={[cover, 1, 1]}>
-            <mesh position={[-0.45, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.5, 0.62, 0.5, 36, 1, true]} /><Metal c={castCol} glow={h * 0.6} side={THREE.DoubleSide} /></mesh>
-            <mesh position={[-0.72, 0, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.52, 0.06, 10, 36]} /><Metal c={castCol} glow={h * 0.5} /></mesh>
+            <mesh position={[-0.45, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.5, 0.62, 0.5, 36, 1, true]} /><Metal c={castCol} glow={h * 0.6} side={THREE.DoubleSide} rough={0.6} metal={0.6} surf="cast" /></mesh>
+            <mesh position={[-0.72, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.78, 0.78, 0.08, 36, 1]} /><Metal c={mix(castCol, "#000000", 0.15)} glow={h * 0.5} rough={0.6} metal={0.6} surf="cast" /></mesh>
+            <BoltRing r={0.68} n={6} x={-0.76} face={-1} size={0.045} />
           </group>
         ) : null}
         {/* wastegate actuator on a bracket */}
@@ -242,15 +278,16 @@ export const Turbo: React.FC<{ pos?: V3; s?: number; rotY?: number; spin?: N; he
       {/* COMPRESSOR side (+X): aluminium volute, inlet bell, discharge */}
       <group position={[1.05, 0, 0]}>
         <group position={[1.9 * e, 0, 0]}>
-        <mesh geometry={compVol} castShadow receiveShadow><Metal c="#d4d9e0" rough={0.18} /></mesh>
-        <mesh position={[-0.3, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[1.3, 1.3, 0.1, 44]} /><Metal c="#c4cad2" /></mesh>
+        <mesh ref={compRef} geometry={compVol} castShadow receiveShadow><Metal c="#c9ced4" rough={0.5} metal={0.75} surf="cast" side={cutOn ? THREE.DoubleSide : THREE.FrontSide} clip={compClip} /></mesh>
+        <mesh position={[-0.3, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[1.3, 1.3, 0.1, 44]} /><Metal c="#b9bfc7" rough={0.48} metal={0.75} surf="cast" /></mesh>
+        <BoltRing r={1.18} n={10} x={-0.24} face={1} />
         </group>
         <group position={[0.9 * e, 0, 0]}><TurboWheel kind="comp" color={mix("#eef1f5", "#3a8cff", cd)} angle={-ang} /></group>
         <group position={[1.9 * e, 0, 0]}>
         {cover > 0.02 ? (
           <group scale={[cover, 1, 1]}>
-            <mesh position={[0.55, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.66, 0.5, 0.7, 40, 1, true]} /><Metal c="#c9cfd8" side={THREE.DoubleSide} /></mesh>
-            <mesh position={[0.92, 0, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.66, 0.06, 10, 40]} /><Metal c="#d8dde4" /></mesh>
+            <mesh position={[0.55, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.66, 0.5, 0.7, 40, 1, true]} /><Metal c="#c9cfd8" side={THREE.DoubleSide} rough={0.5} metal={0.75} surf="cast" /></mesh>
+            <mesh position={[0.92, 0, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.66, 0.06, 10, 40]} /><Metal c="#d8dde4" rough={0.3} /></mesh>
           </group>
         ) : null}
         </group>
@@ -258,8 +295,15 @@ export const Turbo: React.FC<{ pos?: V3; s?: number; rotY?: number; spin?: N; he
       {/* flows: hot gas spirals in through the turbine volute and out along -X; air is sucked in along +X and pushed out of the discharge */}
       <Stream on={f * (1 - e)} color={GAS} speed={0.9} n={30} size={0.05}
         path={(u) => { const k = u < 0.7 ? u / 0.7 : 1; const a2 = -(0.2 + (1 - k) * TAU * 0.9); const rr = 1.1 - 0.5 * k; return u < 0.7 ? [-1.05 + 0.1, rr * Math.cos(a2), rr * Math.sin(a2)] : [-1.05 - (u - 0.7) * 3, -0.4 - (u - 0.7) * 3, Math.cos(u * 40) * 0.2]; }} />
-      <Stream on={a * (1 - e)} color={AIR} speed={0.75} n={34} size={0.075}
-        path={(u) => { if (u < 0.4) return [4.0 - u * 7.2, Math.sin(u * 30) * 0.25, Math.cos(u * 30) * 0.25]; const k = (u - 0.4) / 0.6; const a2 = 0.2 + k * TAU * 0.92; const rr = 0.6 + 0.6 * k; return [1.05, rr * Math.cos(a2), rr * Math.sin(a2)]; }} />
+      <Stream on={a * (1 - e)} color={AIR} speed={0.55} n={44} size={0.06} jitter={0.04}
+        path={(u) => {
+          if (u < 0.3) { const k = u / 0.3; const r0 = 0.32 * (1 - k * 0.4); const sp = k * 5; return [3.4 - k * 2.25, r0 * Math.cos(sp), r0 * Math.sin(sp)]; }
+          if (u < 0.42) { const k = (u - 0.3) / 0.12; const a2 = 0.2 - (1 - k) * 0.9; const rr = 0.25 + 0.73 * k; return [1.06 - 0.08 * k, rr * Math.cos(a2), rr * Math.sin(a2)]; }
+          if (u < 0.88) { const k = (u - 0.42) / 0.46; const a2 = 0.2 + k * TAU * 0.92; const rr = 0.98 + 0.11 * k; return [0.98, rr * Math.cos(a2), rr * Math.sin(a2)]; }
+          const k = (u - 0.88) / 0.12; const aE = 0.2 + TAU * 0.92; const rr = 1.09;
+          const px = rr * Math.cos(aE), pz = rr * Math.sin(aE), tx = -Math.sin(aE), tz = Math.cos(aE);
+          return [0.98, px + tx * 0.9 * k, pz + tz * 0.9 * k];
+        }} />
     </group>
   );
 };
@@ -341,9 +385,9 @@ export const CarWheel: React.FC<{ r?: number; w?: number; spin?: number; spokes?
     <mesh position={[r * 0.45, w * 0.18, 0]}><boxGeometry args={[r * 0.25, 0.08, r * 0.5]} /><meshPhysicalMaterial color="#c0392b" roughness={0.3} clearcoat={1} /></mesh>
     <group rotation={[0, spin, 0]}>
       <mesh castShadow><cylinderGeometry args={[r, r, w, 40]} /><Rubber /></mesh>
-      <mesh><torusGeometry args={[r * 0.97, w * 0.45, 12, 40]} /><Rubber /></mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[r * 0.97, w * 0.45, 12, 40]} /><Rubber /></mesh>
       <mesh position={[0, w / 2 - 0.005, 0]}><cylinderGeometry args={[r * 0.72, r * 0.72, 0.02, 40]} /><Metal c="#3a3e48" rough={0.4} /></mesh>
-      <mesh position={[0, w / 2 + 0.005, 0]}><torusGeometry args={[r * 0.68, 0.018, 8, 40]} /><Metal c={rim} rough={0.12} /></mesh>
+      <mesh position={[0, w / 2 + 0.005, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[r * 0.68, 0.018, 8, 40]} /><Metal c={rim} rough={0.12} /></mesh>
       {Array.from({ length: spokes }).map((_, i) => (
         <mesh key={i} position={[Math.cos((i / spokes) * TAU) * r * 0.36, w / 2 + 0.02, Math.sin((i / spokes) * TAU) * r * 0.36]} rotation={[0, -(i / spokes) * TAU, 0]}>
           <boxGeometry args={[r * 0.6, 0.035, r * 0.07]} /><Metal c={rim} rough={0.15} />
@@ -649,9 +693,10 @@ export const LibertyV12: React.FC<{ pos?: V3; s?: number; turbo?: boolean; heat?
 );
 const SpokeWheel: React.FC<{ r?: number; w?: number }> = ({ r = 0.48, w = 0.14 }) => (
   <group rotation={[Math.PI / 2, 0, 0]}>
-    <mesh><torusGeometry args={[r - 0.05, 0.06, 10, 30]} /><Rubber /></mesh>
-    <mesh><torusGeometry args={[r - 0.12, 0.03, 8, 30]} /><meshStandardMaterial color="#5a3a26" /></mesh>
-    {Array.from({ length: 12 }).map((_, i) => <mesh key={i} rotation={[0, (i / 12) * TAU, 0]} position={[0, 0, 0]}><boxGeometry args={[r * 1.7, 0.03, 0.05]} /><meshStandardMaterial color="#6a4a2e" /></mesh>)}
+    {/* tyre + felloe: tori are built in XY, so pre-rotate them into XZ; the group then stands the whole wheel up (axle = Z) */}
+    <mesh rotation={[Math.PI / 2, 0, 0]} castShadow><torusGeometry args={[r - 0.05, 0.06, 10, 30]} /><Rubber /></mesh>
+    <mesh rotation={[Math.PI / 2, 0, 0]} castShadow><torusGeometry args={[r - 0.12, 0.03, 8, 30]} /><meshStandardMaterial color="#5a3a26" userData={{ surf: "wood" }} /></mesh>
+    {Array.from({ length: 12 }).map((_, i) => <mesh key={i} rotation={[0, (i / 12) * TAU, 0]} position={[0, 0, 0]}><boxGeometry args={[r * 1.7, 0.03, 0.05]} /><meshStandardMaterial color="#6a4a2e" userData={{ surf: "wood" }} /></mesh>)}
     <mesh><cylinderGeometry args={[0.09, 0.09, w, 16]} /><meshStandardMaterial color="#3a3f4a" /></mesh>
   </group>
 );

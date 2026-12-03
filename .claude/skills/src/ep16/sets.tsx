@@ -3,7 +3,7 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { Box, Cyl } from "../engine/kit";
-import { painted, brushed, signTex } from "../engine/tex";
+import { painted, brushed, signTex, isDark } from "../engine/tex";
 import type { V3 } from "../engine/Stage";
 import { LAYER_FX, LAYER_INK } from "../engine/Stage";
 import { useT } from "../ep6/sets";
@@ -34,14 +34,16 @@ export const Plaque: React.FC<{ text: string | string[]; pos: V3; w?: number; h?
   const t = useT();
   const k = ease(clamp(num(pop, t)));
   const lines = Array.isArray(text) ? text : [text];
-  const tex = useMemo(() => signTex(lines, bg, fg), [lines.join("|"), bg, fg]);
+  const tex = useMemo(() => signTex(lines, bg, fg, 1024, 1024 * (h / w)), [lines.join("|"), bg, fg, w, h]);
   if (k <= 0.01) return null;
+  const dark = isDark(bg);
+  // modern editorial panel: thin rounded slab + the panel face (same aspect as the texture, never stretched)
   return (
     <group position={pos} rotation={[0, rotY, 0]} scale={[0.01 + 0.99 * k, 0.01 + 0.99 * k, 1]}>
-      <Box size={[w + 0.14, h + 0.14, 0.1]} color="#2a2f44" rough={0.5} ink />
-      <mesh position={[0, 0, 0.056]} scale={[mirror ? -1 : 1, 1, 1]}>
+      <Box size={[w + 0.05, h + 0.05, 0.05]} color={dark ? "#0F172A" : "#CBD5E1"} rough={0.35} surf="gloss" />
+      <mesh position={[0, 0, 0.027]} scale={[mirror ? -1 : 1, 1, 1]}>
         <planeGeometry args={[w, h]} />
-        <meshStandardMaterial map={tex} roughness={0.6} side={THREE.DoubleSide} />
+        <meshStandardMaterial map={tex} roughness={0.45} transparent alphaTest={0.5} side={THREE.DoubleSide} userData={{ surf: "none" }} />
       </mesh>
     </group>
   );
@@ -53,8 +55,8 @@ export const Studio: React.FC = () => <group><Env intensity={0.55} /><WorkshopEn
 export const Hangar: React.FC<{ z?: number; bench?: boolean; warm?: boolean }> = () => <Studio />;
 
 // a stream of small spheres along a path p(u) (u 0..1), flowing at `speed`
-export const Stream: React.FC<{ path: (u: number) => V3; n?: number; color?: string; size?: number; speed?: number; on?: N; glow?: boolean }> = ({
-  path, n = 26, color = AIR, size = 0.07, speed = 0.6, on = 1, glow = true,
+export const Stream: React.FC<{ path: (u: number) => V3; n?: number; color?: string; size?: number; speed?: number; on?: N; glow?: boolean; jitter?: number }> = ({
+  path, n = 26, color = AIR, size = 0.07, speed = 0.6, on = 1, glow = true, jitter = 0.12,
 }) => {
   const t = useT();
   const k = clamp(num(on, t));
@@ -64,9 +66,9 @@ export const Stream: React.FC<{ path: (u: number) => V3; n?: number; color?: str
       {Array.from({ length: n }).map((_, i) => {
         const u = (t * speed + i / n + hash(i) * 0.03) % 1;
         const p = path(u);
-        const j = (hash(i + 7) - 0.5) * 0.12;
+        const j = (hash(i + 7) - 0.5) * jitter;
         return (
-          <mesh key={i} position={[p[0] + j, p[1] + (hash(i + 3) - 0.5) * 0.12, p[2] + j]} scale={size * (0.7 + hash(i + 1) * 0.6) * k} layers={LAYER_FX}>
+          <mesh key={i} position={[p[0] + j, p[1] + (hash(i + 3) - 0.5) * jitter, p[2] + j]} scale={size * (0.7 + hash(i + 1) * 0.6) * k} layers={LAYER_FX}>
             <sphereGeometry args={[1, 10, 8]} />
             {glow ? <meshBasicMaterial color={color} toneMapped={false} transparent opacity={0.9} /> : <meshStandardMaterial color={color} transparent opacity={0.85} />}
           </mesh>
@@ -186,9 +188,11 @@ export const OldCar: React.FC<{ pos?: V3; rotY?: number; color?: string; spoiler
             <Plaque text="turbo" pos={[0, 0, 0.09]} w={1.0} h={0.12} bg="#1e1e24" fg="#f2c14e" mirror />
           </group>
         ) : null}
-        {spoiler ? [0, 1, 2].flatMap((i) => [-1, 1].map((sd) => <mesh key={"s" + i + sd} position={[0.05, 0.56 - i * 0.045, sd * (S.W / 2) * 0.995]}><boxGeometry args={[S.L * 0.62, 0.032, 0.012]} /><Cel c={["#f2c14e", "#e0702a", "#c0392b"][i]} /></mesh>)) : null}
+        {/* side stripes: only on the doors, strictly between the front and rear wheel arches (never over arches or tyres) */}
+        {spoiler ? [0, 1, 2].flatMap((i) => [-1, 1].map((sd) => { const gap = S.r + 0.16, len = Math.max(0.4, S.wb - 2 * gap); return <mesh key={"s" + i + sd} position={[0, 0.56 - i * 0.045, sd * (S.W / 2) * 0.995]}><boxGeometry args={[len, 0.032, 0.012]} /><Cel c={["#f2c14e", "#e0702a", "#c0392b"][i]} k="gloss" /></mesh>; })) : null}
         {tank ? <group position={[1.3, 0.95, 0.45]}><Cyl r={0.16} h={0.36} color="#7fc8ff" rough={0.15} /><mesh scale={0.22} layers={LAYER_FX}><sphereGeometry args={[1, 12, 10]} /><meshBasicMaterial color="#7fc8ff" transparent opacity={0.35} toneMapped={false} /></mesh></group> : null}
-        {badge ? <Plaque text={badge} pos={[xR - 0.03, 0.74, 0]} rotY={-Math.PI / 2} w={0.5} h={0.17} bg="#d8dce4" fg="#1e1e24" /> : null}
+        {/* rear model badge: small, high on the boot lid, well clear of the number plate */}
+        {badge ? <Plaque text={badge} pos={[xR - 0.03, 0.78, 0.3]} rotY={-Math.PI / 2} w={0.3} h={0.1} bg="#F8FAFC" fg="#0F172A" /> : null}
       </Car>
     </group>
   );

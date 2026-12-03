@@ -7,7 +7,7 @@ import { useLoader } from "@react-three/fiber";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { bricks, painted, planks, roofSlate, signTex, rng, shade } from "./tex";
+import { bricks, painted, planks, roofSlate, signTex, rng, shade, isDark } from "./tex";
 import { LAYER_FX, V3 } from "./Stage";
 import type { SurfKind } from "./surface";
 // world pieces always live on layer 0 (no ink); kept as a constant so old `ink` props compile and do nothing
@@ -569,26 +569,20 @@ export const Sign: React.FC<{
   bg?: string;
   fg?: string;
   ink?: boolean;
-}> = ({ lines, pos, w = 2, h = 1, rotY = 0, bg, fg, ink = false }) => (
+}> = ({ lines, pos, w = 2, h = 1, rotY = 0, bg = "#1E293B", fg = "#F8FAFC" }) => (
+  // modern editorial sign: slim rounded slab, panel face with the exact aspect of the sign, two small standoffs
   <group position={pos} rotation={[0, rotY, 0]}>
-    <Box size={[w + 0.16, h + 0.16, 0.1]} color="#3a2416" rough={0.58} clearcoat={0.22} ink={ink} />
-    <mesh position={[0, 0, 0.056]} layers={ink ? LAYER_INK : 0} castShadow>
+    <Box size={[w + 0.06, h + 0.06, 0.06]} color={isDark(bg) ? "#0F172A" : "#CBD5E1"} rough={0.35} surf="gloss" />
+    <mesh position={[0, 0, 0.032]} castShadow>
       <planeGeometry args={[w, h]} />
-      <meshStandardMaterial map={signTex(lines, bg, fg)} roughness={0.72} />
+      <meshStandardMaterial map={signTex(lines, bg, fg, 1024, 1024 * (h / w))} roughness={0.45} transparent alphaTest={0.5} userData={{ surf: "none" }} />
     </mesh>
-    {[-1, 1].flatMap((sx) =>
-      [-1, 1].map((sy) => (
-        <mesh
-          key={`${sx}:${sy}`}
-          position={[sx * (w / 2 + 0.035), sy * (h / 2 + 0.035), 0.07]}
-          rotation={[Math.PI / 2, 0, 0]}
-          layers={ink ? LAYER_INK : 0}
-        >
-          <cylinderGeometry args={[0.026, 0.026, 0.018, 10]} />
-          <meshStandardMaterial color="#d4b982" roughness={0.32} metalness={0.55} />
-        </mesh>
-      ))
-    )}
+    {[-1, 1].map((sx) => (
+      <mesh key={sx} position={[sx * (w / 2 - Math.min(0.12, w * 0.08)), h / 2 + 0.02, -0.04]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.018, 0.018, 0.08, 10]} />
+        <meshStandardMaterial color="#94A3B8" roughness={0.3} metalness={0.8} />
+      </mesh>
+    ))}
   </group>
 );
 

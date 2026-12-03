@@ -5,41 +5,16 @@ import { Box, Cyl } from "../engine/kit";
 import type { V3 } from "../engine/Stage";
 import { LAYER_FX } from "../engine/Stage";
 
-const labelCache = new Map<string, THREE.CanvasTexture>();
-const labelTex = (lines: string[], bg: string, fg: string, ratio: number) => {
-  const key = `${bg}|${fg}|${ratio.toFixed(2)}|${lines.join("\n")}`;
-  const cached = labelCache.get(key);
-  if (cached) return cached;
-  const c = document.createElement("canvas");
-  c.width = 1024;
-  c.height = Math.max(150, Math.min(620, Math.round(1024 * ratio)));
-  const g = c.getContext("2d")!;
-  g.fillStyle = bg;
-  const r = Math.min(36, c.height / 5);
-  g.beginPath();
-  g.moveTo(r, 0); g.lineTo(c.width - r, 0); g.quadraticCurveTo(c.width, 0, c.width, r);
-  g.lineTo(c.width, c.height - r); g.quadraticCurveTo(c.width, c.height, c.width - r, c.height);
-  g.lineTo(r, c.height); g.quadraticCurveTo(0, c.height, 0, c.height - r);
-  g.lineTo(0, r); g.quadraticCurveTo(0, 0, r, 0); g.closePath(); g.fill();
-  g.strokeStyle = fg; g.lineWidth = 10; g.stroke();
-  let fs = Math.max(34, Math.min(118, Math.round(((c.height - 60) / lines.length) * 0.78)));
-  const font = () => { g.font = `900 ${fs}px "Trebuchet MS", "Segoe UI", Arial, sans-serif`; };
-  font();
-  while (fs > 26 && lines.some((l) => g.measureText(l).width > c.width - 110)) { fs -= 4; font(); }
-  g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = fg;
-  lines.forEach((l, i) => g.fillText(l, c.width / 2, ((i + 0.5) * c.height) / lines.length, c.width - 100));
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
-  labelCache.set(key, t);
-  return t;
-};
+import { signTex, isDark } from "../engine/tex";
+// modern editorial label (engine/tex.ts panelTex): exact aspect, no squashed text
+const labelTex = (lines: string[], bg: string, fg: string, ratio: number) => signTex(lines, bg, fg, 1024, 1024 * ratio);
 
 export const Card: React.FC<{ pos?: V3; lines: string[]; w?: number; h?: number; bg?: string; fg?: string; rot?: V3 }> = ({
   pos = [0, 5.4, 1.5], lines, w = 5.4, h = 1.5, bg = "#12384a", fg = "#ffe6ad", rot,
 }) => (
   <group position={pos} rotation={rot}>
-    <Box size={[w + 0.22, h + 0.22, 0.14]} color="#d9a23f" rough={0.55} shadow={false} />
-    <Box size={[w, h, 0.08]} pos={[0, 0, 0.11]} map={labelTex(lines, bg, fg, h / w)} shadow={false} />
+    <Box size={[w + 0.08, h + 0.08, 0.08]} color={isDark(bg) ? "#0F172A" : "#CBD5E1"} rough={0.35} surf="gloss" shadow={false} />
+    <mesh position={[0, 0, 0.045]}><planeGeometry args={[w, h]} /><meshStandardMaterial map={labelTex(lines, bg, fg, h / w)} roughness={0.45} transparent alphaTest={0.5} userData={{ surf: "none" }} /></mesh>
   </group>
 );
 

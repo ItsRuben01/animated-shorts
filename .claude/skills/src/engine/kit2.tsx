@@ -9,6 +9,7 @@ import type { V3 } from "./Stage";
 import { LAYER_FX } from "./Stage";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { SurfKind } from "./surface";
+import { plateTex } from "./tex";
 
 const TAU = Math.PI * 2;
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
@@ -96,19 +97,46 @@ export const SkyDome: React.FC<{ top?: string; horizon?: string; bottom?: string
     <mesh layers={LAYER_FX} position={[-r * 0.45, r * 0.55, -r * 0.6]} renderOrder={-9} onUpdate={(m) => m.lookAt(0, 0, 0)}><planeGeometry args={[r * 0.35, r * 0.35]} /><meshBasicMaterial map={halo} transparent depthWrite={false} fog={false} toneMapped={false} /></mesh>
   </>;
 };
-// stylised volumetric cloud: a cluster of soft cel puffs (FX layer: no ink)
-export const Cloud: React.FC<{ p: V3; s?: number; seed?: number; tint?: string }> = ({ p, s = 1, seed = 1, tint = "#ffffff" }) => (
-  <group position={p} scale={s}>
-    {Array.from({ length: 7 }).map((_, i) => {
-      const a = hash(seed * 13 + i), b = hash(seed * 7 + i * 3);
-      return (
-        <mesh key={i} position={[(i - 3) * 1.1 + (a - 0.5), (1 - Math.abs(i - 3) / 3) * 0.9 + b * 0.3, (b - 0.5) * 1.2]} scale={1.1 + (1 - Math.abs(i - 3) / 3) * 0.8 + a * 0.3} layers={LAYER_FX}>
-          <sphereGeometry args={[1, 18, 14]} /><Cel c={tint} steps={1} />
-        </mesh>
-      );
-    })}
-  </group>
-);
+// volumetric soft cloud (Blender "cotton" look): a flat-bottomed heap of lit puffs on the world layer, matte white with a
+// cool self-light standing in for scattering, a grey-blue underside and small puffs on top. No ink, no hard toon band.
+const cloudMats: Record<string, THREE.MeshStandardMaterial[]> = {};
+const cloudMat = (tint: string) => {
+  if (!cloudMats[tint]) {
+    const top = new THREE.MeshStandardMaterial({ color: tint, roughness: 1, metalness: 0, emissive: new THREE.Color("#c9d6ee"), emissiveIntensity: 0.32, envMapIntensity: 0.5 });
+    const base = new THREE.MeshStandardMaterial({ color: mixc(tint, "#9fb0c8", 0.45), roughness: 1, metalness: 0, emissive: new THREE.Color("#a9b8d4"), emissiveIntensity: 0.22, envMapIntensity: 0.4 });
+    [top, base].forEach((m) => { m.userData.surf = "none"; });
+    cloudMats[tint] = [top, base];
+  }
+  return cloudMats[tint];
+};
+const puffGeo = new THREE.SphereGeometry(1, 28, 18);
+export const Cloud: React.FC<{ p: V3; s?: number; seed?: number; tint?: string }> = ({ p, s = 1, seed = 1, tint = "#ffffff" }) => {
+  const [top, base] = cloudMat(tint);
+  const puffs = useMemo(() => {
+    const out: { p: V3; r: number; low: boolean }[] = [];
+    const n = 6;
+    for (let i = 0; i < n; i++) {
+      const a = hash(seed * 13 + i), b = hash(seed * 7 + i * 3), c = 1 - Math.abs(i - (n - 1) / 2) / ((n - 1) / 2);
+      out.push({ p: [(i - (n - 1) / 2) * 1.25 + (a - 0.5) * 0.5, 0.35 + c * 0.25, (b - 0.5) * 1.6], r: 0.9 + c * 0.6 + a * 0.25, low: true });
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = hash(seed * 31 + i), b = hash(seed * 17 + i * 5);
+      out.push({ p: [(i - 1.5) * 1.15 + (a - 0.5) * 0.6, 1.25 + b * 0.5, (b - 0.5) * 0.9], r: 0.85 + a * 0.55, low: false });
+    }
+    for (let i = 0; i < 5; i++) {
+      const a = hash(seed * 53 + i), b = hash(seed * 29 + i * 7);
+      out.push({ p: [(a - 0.5) * 5.6, 1.9 + b * 0.7, (b - 0.5) * 1.2], r: 0.45 + a * 0.35, low: false });
+    }
+    return out;
+  }, [seed]);
+  return (
+    <group position={p} scale={s}>
+      {puffs.map((q, i) => (
+        <mesh key={i} geometry={puffGeo} material={q.low ? base : top} position={q.p} scale={[q.r * 1.15, q.r * (q.low ? 0.62 : 0.9), q.r]} userData={{ noCast: true }} />
+      ))}
+    </group>
+  );
+};
 export const CloudField: React.FC<{ n?: number; y?: number; spread?: number; depth?: [number, number]; drift?: number; s?: number; seed?: number }> = ({ n = 10, y = 14, spread = 90, depth = [-40, -120], drift = 0.6, s = 2.2, seed = 3 }) => {
   const t = useSec();
   return <>{Array.from({ length: n }).map((_, i) => {
@@ -354,6 +382,47 @@ const strataGeo = (len: number, depth: number, h: number, seed: number) => {
   g.translate(0, 0, -depth / 2);
   return g;
 };
+// a mesa / butte: a 13-sided frustum whose walls are pushed in and out by noise (polygonal irregularity), with sharp
+// stepped ledges at each stratum, a slightly broken flat top and vertex colours per stratum (snow cap optional). Flat-shaded.
+const mesaCache: Record<string, THREE.BufferGeometry> = {};
+const MESA_COLS = ["#c26a40", "#d99a62", "#cc7d4e", "#e2b27a", "#b85a38", "#e0b070"];
+const mesaGeo = (seed: number, W: number, H: number, snow: boolean) => {
+  const key = [seed, W.toFixed(2), H.toFixed(2), snow].join(":");
+  if (mesaCache[key]) return mesaCache[key];
+  const bands = 5;
+  let g: THREE.BufferGeometry = new THREE.CylinderGeometry(W * 0.74, W * 1.3, H, 13, bands * 3, false);
+  g.translate(0, H / 2, 0);
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const r = Math.hypot(x, z);
+    const yn = y / H;
+    if (r > 1e-3) {
+      const a = Math.atan2(z, x);
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const n = vn2(ca * 1.6 + seed * 3.1, yn * 3 + sa * 1.6) * 0.6 + vn2(ca * 4 + 9 + seed, yn * 8 + sa * 4) * 0.4;
+      const band = yn * bands, f = band - Math.floor(band);
+      const ledge = f < 0.2 ? 0.07 : 0;              // each stratum ends in an overhanging cornice
+      const m = 0.82 + n * 0.36 + ledge;
+      pos.setX(i, x * m); pos.setZ(i, z * m);
+    }
+    if (yn > 0.999) pos.setY(i, y + (vn2(x * 0.3 + seed, z * 0.3) - 0.5) * 0.9);
+  }
+  g = g.toNonIndexed();
+  const p2 = g.attributes.position as THREE.BufferAttribute;
+  const col = new Float32Array(p2.count * 3);
+  const c = new THREE.Color();
+  for (let i = 0; i < p2.count; i += 3) {
+    // one colour per triangle (by its centroid height) so strata edges stay crisp
+    const yc = (p2.getY(i) + p2.getY(i + 1) + p2.getY(i + 2)) / 3 / H;
+    const b = Math.min(bands - 1, Math.floor(yc * bands));
+    c.set(snow && yc > 0.86 ? "#f2f5fa" : MESA_COLS[(b + seed) % MESA_COLS.length]).multiplyScalar(0.9 + hash(i * 0.37 + seed) * 0.18);
+    for (let k = 0; k < 3; k++) col.set([c.r, c.g, c.b], (i + k) * 3);
+  }
+  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  return (mesaCache[key] = g);
+};
 export const CanyonEnv: React.FC<{ snow?: boolean; river?: boolean; bridge?: boolean; wallZ?: number }> = ({ snow = false, river = true, bridge = true, wallZ = -26 }) => {
   const layers = useMemo(() => Array.from({ length: 6 }).map((_, i) => strataGeo(170, 7 - i * 0.7, 1.7, i * 31)), []);
   const t = useSec();
@@ -370,18 +439,13 @@ export const CanyonEnv: React.FC<{ snow?: boolean; river?: boolean; bridge?: boo
       {/* boulders + shrubs on the ledge */}
       {Array.from({ length: 16 }).map((_, i) => <mesh key={"bo" + i} position={[-70 + i * 9 + hash(i) * 4, 0.25, -4.5 - hash(i + 3) * 3]} scale={[0.6 + hash(i) * 0.9, 0.4 + hash(i + 1) * 0.6, 0.6 + hash(i + 2) * 0.6]} castShadow receiveShadow><dodecahedronGeometry args={[1, 0]} /><Cel k="stone" c={["#b5734a", "#c98a5a", "#a8673e"][i % 3]} /></mesh>)}
       {Array.from({ length: 20 }).map((_, i) => <mesh key={"sh" + i} position={[-75 + i * 7.5 + hash(i + 8) * 3, 0.35, -3.2 - hash(i + 5) * 4]} scale={0.35 + hash(i) * 0.3} castShadow><icosahedronGeometry args={[1, 0]} /><Cel c={snow ? "#5f8a5a" : "#7a9a4a"} /></mesh>)}
-      {/* far mesas / buttes: stacked irregular frustums (sloped walls) in strata colours */}
+      {/* far mesas / buttes: faceted, noise-displaced rock with strata ledges (no smooth cylinders) */}
       {Array.from({ length: 6 }).map((_, i) => {
         const W = 9 + hash(i) * 6, H = 14 + hash(i + 3) * 12;
         return (
-          <group key={"m" + i} position={[-70 + i * 28, 0, -70 - hash(i) * 30]} rotation={[0, hash(i + 9) * 3, 0]} scale={[1.6, 1, 1]}>
-            {Array.from({ length: 5 }).map((_, k) => {
-              const r0 = W * (1.25 - k * 0.12), r1 = W * (1.25 - (k + 1) * 0.12) * (k === 4 ? 0.96 : 1), h = H / 5;
-              return <mesh key={k} position={[(hash(i + k) - 0.5) * 0.8, h * (k + 0.5), 0]} castShadow receiveShadow>
-                <cylinderGeometry args={[r1, r0, h, 7, 1]} /><Cel k="stone" c={snow && k === 4 ? "#f2f5fa" : ["#d99a62", "#cc7d4e", "#e2b27a", "#c26a40", "#e0b070"][(i + k) % 5]} />
-              </mesh>;
-            })}
-          </group>
+          <mesh key={"m" + i} geometry={mesaGeo(i, W, H, snow)} position={[-70 + i * 28, 0, -70 - hash(i) * 30]} rotation={[0, hash(i + 9) * 3, 0]} scale={[1.6, 1, 1]} castShadow receiveShadow>
+            <meshStandardMaterial vertexColors flatShading roughness={0.92} userData={{ surf: "stone" }} />
+          </mesh>
         );
       })}
       {/* the drop in front + river far below with foam */}
@@ -523,7 +587,8 @@ export const WorkshopEnv: React.FC<{ back?: number }> = ({ back = -9 }) => (
       {[0, 1, 2].map((k2) => <CBox key={k2} s={[1.0 - k2 * 0.2, 0.06, 0.02]} p={[0, -0.5 - k2 * 0.13, 0.02]} c="#9aa2ae" />)}
     </group>)}
     {/* ceiling beams + hanging lamps */}
-    {[-8, 0, 8].map((x) => <CBox key={x} s={[0.4, 0.5, 30]} p={[x, 8.6, back + 15]} c="#5a6474" />)}
+    {/* no beam on the centre line: in 9:16 it read as a dark post dropping into the subject */}
+    {[-9, 9].map((x) => <CBox key={x} s={[0.4, 0.5, 30]} p={[x, 8.6, back + 15]} c="#5a6474" k="metal" />)}
     {[-6, 6].map((x) => <group key={"lamp" + x} position={[x, 7.2, back + 6]}><CCyl r={0.02} h={1.6} p={[0, 0.8, 0]} c="#2a2a30" /><mesh rotation={[Math.PI, 0, 0]}><coneGeometry args={[0.55, 0.45, 20, 1, true]} /><Cel c="#3f6fae" side={THREE.DoubleSide} k="metal" /></mesh><GlowBulb p={[0, -0.12, 0]} r={0.16} intensity={16} dist={13} /></group>)}
     {/* middle ground: a hatchback up on the lift, tool trolley, pallets + crates, cones, a hose on the floor */}
     <Car pos={[0, 0.62, back + 5.5]} rotY={Math.PI / 2} model="hatch" color="#3f6fae" />
@@ -557,19 +622,135 @@ export const SeaEnv: React.FC<{ coast?: boolean }> = ({ coast = true }) => {
   );
 };
 // 5) open sky (for aircraft): sky dome, cloud decks below and above, patchwork fields far below
+// value noise for terrain (JS side)
+const vn2 = (x: number, z: number) => {
+  const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi;
+  const h = (a: number, b: number) => hash(a * 157.31 + b * 311.7 + 0.5);
+  const u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
+  return (h(xi, zi) * (1 - u) + h(xi + 1, zi) * u) * (1 - v) + (h(xi, zi + 1) * (1 - u) + h(xi + 1, zi + 1) * u) * v;
+};
+const fbm2 = (x: number, z: number) => vn2(x, z) * 0.55 + vn2(x * 2.1 + 5, z * 2.1 + 3) * 0.28 + vn2(x * 4.3 + 9, z * 4.3 + 1) * 0.17;
+/** gentle rolling relief (metres above groundY) */
+export const terrainH = (x: number, z: number) => (fbm2(x / 70, z / 70) - 0.5) * 16 + (fbm2(x / 22 + 40, z / 22) - 0.5) * 3;
+const PLOT_ROT = 0.17, PLOT_W = 34, PLOT_D = 26;
+const plotOf = (x: number, z: number) => {
+  const c = Math.cos(PLOT_ROT), sn = Math.sin(PLOT_ROT);
+  const u = x * c - z * sn, v = x * sn + z * c;
+  const iu = Math.floor(u / PLOT_W), iv = Math.floor(v / PLOT_D);
+  const fu = u / PLOT_W - iu, fv = v / PLOT_D - iv;
+  const edge = Math.min(fu, 1 - fu) * PLOT_W < 0.9 || Math.min(fv, 1 - fv) * PLOT_D < 0.9;
+  const r = hash(iu * 91 + iv * 37 + 3);
+  const kind = r < 0.22 ? "forest" : r < 0.4 ? "wheat" : r < 0.55 ? "plough" : r < 0.72 ? "green" : r < 0.86 ? "meadow" : "rape";
+  return { kind, edge, u, v, r };
+};
+const PLOT_COL: Record<string, [string, string]> = {
+  forest: ["#2f5a2a", "#3a6630"], wheat: ["#d6b860", "#c9a64a"], plough: ["#8a6a4a", "#755a3c"],
+  green: ["#6fa844", "#5f9a38"], meadow: ["#8fbf5a", "#7cb04e"], rape: ["#d9cf4a", "#c8c042"],
+};
+export const ReliefTerrain: React.FC<{ y?: number; w?: number; d?: number; z0?: number }> = ({ y = -80, w = 420, d = 300, z0 = -70 }) => {
+  const { geo, pines, broad, farms } = useMemo(() => {
+    const g = new THREE.PlaneGeometry(w, d, 200, 150);
+    g.rotateX(-Math.PI / 2);
+    g.translate(0, 0, z0);
+    const pos = g.attributes.position as THREE.BufferAttribute;
+    const col = new Float32Array(pos.count * 3);
+    const c = new THREE.Color(), c2 = new THREE.Color(), hedge = new THREE.Color("#2f5a2a");
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i);
+      const P = plotOf(x, z);
+      pos.setY(i, terrainH(x, z) + (P.edge ? 0.6 : 0));
+      const [a, b] = PLOT_COL[P.kind];
+      c.set(a); c2.set(b);
+      // crop rows / mowing stripes inside each plot = the plot "texture"
+      const rows = P.kind === "forest" ? fbm2(x / 3, z / 3) : 0.5 + 0.5 * Math.sin((P.r > 0.5 ? P.u : P.v) * (P.kind === "plough" ? 2.6 : 1.4));
+      c.lerp(c2, rows * 0.8);
+      c.multiplyScalar(0.92 + fbm2(x / 9, z / 9) * 0.16);
+      if (P.edge) c.copy(hedge);
+      col.set([c.r, c.g, c.b], i * 3);
+    }
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    g.computeVertexNormals();
+    // trees: dense pine stands in the forest plots, a few broadleaf trees along the hedges
+    const pines: [number, number, number, number][] = [], broad: [number, number, number, number][] = [];
+    for (let i = 0; i < 5200 && pines.length < 1400; i++) {
+      const x = (hash(i * 3 + 1) - 0.5) * w * 0.96, z = z0 + (hash(i * 7 + 2) - 0.5) * d * 0.96;
+      const P = plotOf(x, z);
+      if (P.kind === "forest" && !P.edge) pines.push([x, terrainH(x, z), z, 0.8 + hash(i + 11) * 0.7]);
+    }
+    for (let i = 0; i < 9000 && broad.length < 260; i++) {
+      const x = (hash(i * 5 + 3) - 0.5) * w * 0.96, z = z0 + (hash(i * 11 + 4) - 0.5) * d * 0.96;
+      const P = plotOf(x, z);
+      if (P.edge && P.kind !== "forest" && hash(i + 77) < 0.5) broad.push([x, terrainH(x, z) + 0.6, z, 0.7 + hash(i + 13) * 0.6]);
+    }
+    const farms: [number, number, number, number][] = [];
+    for (let i = 0; i < 400 && farms.length < 12; i++) {
+      const x = (hash(i + 40) - 0.5) * w * 0.8, z = z0 + (hash(i + 41) - 0.5) * d * 0.8;
+      const P = plotOf(x, z);
+      if (P.kind === "meadow" && !P.edge) farms.push([x, terrainH(x, z), z, hash(i + 3) * TAU]);
+    }
+    return { geo: g, pines, broad, farms };
+  }, [w, d, z0]);
+  return (
+    <group position={[0, y, 0]}>
+      <mesh geometry={geo} receiveShadow userData={{ noCast: true }}><meshStandardMaterial vertexColors roughness={0.95} userData={{ surf: "ground" }} /></mesh>
+      <Pines list={pines} />
+      <BroadTrees list={broad} />
+      {farms.map(([x, h, z, r], i) => (
+        <group key={i} position={[x, h, z]} rotation={[0, r, 0]}>
+          <CBox s={[6, 4, 9]} p={[0, 2, 0]} c="#e8dcc4" k="plaster" />
+          <mesh position={[0, 4, 0]} geometry={farmRoof()} castShadow><Cel c="#b5442e" k="paint" /></mesh>
+          <CBox s={[4, 3, 5]} p={[6, 1.5, 2]} c="#8a6a4a" k="wood" />
+        </group>
+      ))}
+    </group>
+  );
+};
+let _farmRoof: THREE.BufferGeometry | null = null;
+const farmRoof = () => (_farmRoof ??= gableGeo(6, 9, 2.4, 0.4));
+// instanced stylised pines: trunk + two stacked cones, varied height / tint
+const Pines: React.FC<{ list: [number, number, number, number][] }> = ({ list }) => {
+  const meshes = useMemo(() => {
+    const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.3, 2.2, 6).translate(0, 1.1, 0), new THREE.MeshStandardMaterial({ color: "#5a3e2a", roughness: 0.9 }), list.length);
+    const low = new THREE.InstancedMesh(new THREE.ConeGeometry(2.3, 4.6, 8).translate(0, 3.9, 0), new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.85 }), list.length);
+    const high = new THREE.InstancedMesh(new THREE.ConeGeometry(1.6, 3.6, 8).translate(0, 6.6, 0), new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.85 }), list.length);
+    (low.material as THREE.MeshStandardMaterial).userData.surf = "fabric";
+    (high.material as THREE.MeshStandardMaterial).userData.surf = "fabric";
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
+    list.forEach(([x, y, z, s], i) => {
+      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash(i) * TAU);
+      m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, s * (0.9 + hash(i + 5) * 0.4), s));
+      trunk.setMatrixAt(i, m); low.setMatrixAt(i, m); high.setMatrixAt(i, m);
+      c.set(["#2f6a34", "#26582c", "#3a7a3c", "#2c5f3a"][i % 4]).multiplyScalar(0.85 + hash(i + 9) * 0.3);
+      low.setColorAt(i, c); high.setColorAt(i, c.clone().multiplyScalar(1.12));
+    });
+    [trunk, low, high].forEach((x) => { x.castShadow = true; x.receiveShadow = true; x.frustumCulled = false; });
+    return [trunk, low, high];
+  }, [list]);
+  return <>{meshes.map((x, i) => <primitive key={i} object={x} />)}</>;
+};
+const BroadTrees: React.FC<{ list: [number, number, number, number][] }> = ({ list }) => {
+  const meshes = useMemo(() => {
+    const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.25, 0.35, 2.4, 6).translate(0, 1.2, 0), new THREE.MeshStandardMaterial({ color: "#5a3e2a", roughness: 0.9 }), list.length);
+    const crown = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2.4, 1).translate(0, 3.8, 0), new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.9, flatShading: true }), list.length);
+    (crown.material as THREE.MeshStandardMaterial).userData.surf = "fabric";
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
+    list.forEach(([x, y, z, s], i) => {
+      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash(i) * TAU);
+      m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, s, s));
+      trunk.setMatrixAt(i, m); crown.setMatrixAt(i, m);
+      crown.setColorAt(i, c.set(["#4f8a3c", "#5f9a40", "#3f7a34"][i % 3]));
+    });
+    [trunk, crown].forEach((x) => { x.castShadow = true; x.receiveShadow = true; x.frustumCulled = false; });
+    return [trunk, crown];
+  }, [list]);
+  return <>{meshes.map((x, i) => <primitive key={i} object={x} />)}</>;
+};
 export const SkyEnv: React.FC<{ groundY?: number }> = ({ groundY = -80 }) => (
   <group>
     <SkyDome top="#1f6fd6" horizon="#d8ecfb" bottom="#cfe0d0" />
-    <CloudField n={14} y={-12} spread={140} depth={[-10, -90]} drift={2.2} s={3.6} seed={5} />
-    <CloudField n={6} y={20} spread={140} depth={[-30, -120]} drift={1.2} s={2.6} seed={11} />
-    {Array.from({ length: 40 }).map((_, i) => (
-      <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[(i % 8 - 4) * 40, groundY, -Math.floor(i / 8) * 40 + 40]} receiveShadow><planeGeometry args={[39.4, 39.4]} /><Cel c={["#6fa844", "#c9a94e", "#5f9a38", "#b4bc5e", "#7cb64e"][i % 5]} k="ground" /></mesh>
-    ))}
-    {/* patchwork detail seen from the plane: hedgerows on the field edges, copses of trees, farm roofs */}
-    {Array.from({ length: 9 }).map((_, i) => <CBox key={"hx" + i} s={[320, 1.6, 1.4]} p={[0, groundY + 0.8, 60 - i * 40]} c="#3f7a34" k="fabric" />)}
-    {Array.from({ length: 9 }).map((_, i) => <CBox key={"hz" + i} s={[1.4, 1.6, 200]} p={[-180 + i * 40, groundY + 0.8, -40]} c="#3f7a34" k="fabric" />)}
-    {Array.from({ length: 70 }).map((_, i) => <mesh key={"tr" + i} position={[(hash(i) - 0.5) * 300, groundY + 2.5, 50 - hash(i + 5) * 190]} scale={2.2 + hash(i + 2) * 2.5} castShadow><icosahedronGeometry args={[1, 1]} /><Cel c={["#3f7a34", "#4f8a3c", "#356a2c"][i % 3]} k="fabric" /></mesh>)}
-    {Array.from({ length: 10 }).map((_, i) => <group key={"fm" + i} position={[(hash(i + 40) - 0.5) * 260, groundY, 40 - hash(i + 41) * 170]}><CBox s={[6, 4, 9]} p={[0, 2, 0]} c="#e8dcc4" k="plaster" /><CBox s={[6.6, 0.6, 9.6]} p={[0, 4.3, 0]} c="#b5442e" /></group>)}
+    <CloudField n={12} y={-14} spread={150} depth={[-12, -110]} drift={2.2} s={3.4} seed={5} />
+    <CloudField n={6} y={18} spread={150} depth={[-30, -130]} drift={1.2} s={2.6} seed={11} />
+    <ReliefTerrain y={groundY} />
   </group>
 );
 
@@ -752,9 +933,28 @@ const carGeo = (S: CarSpec) => {
 };
 // a full car: lofted body, arches wrapping the tyres (tyres inside the body line), glass with interior, framed lamps,
 // grille, bumpers with relief, mirrors, door lines; `hood` / `trunk` 0..1 open them.
-export const Car: React.FC<{ pos?: V3; rotY?: number; color?: string; model?: CarModel; spin?: number; hood?: N; trunk?: N; roll?: number; children?: React.ReactNode }> = ({
-  pos = [0, 0, 0], rotY = 0, color = "#c0392b", model = "hatch", spin = 0, hood = 0, trunk = 0, roll = 0, children,
+// deterministic Spanish-style plate per car (4 digits + 3 consonants), e.g. "4829 KLP"
+export const plateFor = (seed: string) => {
+  let h = 2166136261;
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const L = "BCDFGHJKLMNPRSTVWXYZ";
+  const d = String(1000 + (h % 9000));
+  return d + " " + L[(h >>> 8) % 20] + L[(h >>> 13) % 20] + L[(h >>> 18) % 20];
+};
+// a real 3D European number plate: thin dark/chrome frame, reflective white plate with the EU band and legible text
+export const NumberPlate: React.FC<{ text: string; w?: number }> = ({ text, w = 0.52 }) => {
+  const h = w * (110 / 520);
+  return (
+    <group>
+      <mesh position={[0, 0, -0.004]}><boxGeometry args={[w + 0.024, h + 0.024, 0.012]} /><meshPhysicalMaterial color="#1f2329" metalness={0.85} roughness={0.25} userData={{ surf: "none" }} /></mesh>
+      <mesh position={[0, 0, 0.0035]}><planeGeometry args={[w, h]} /><meshPhysicalMaterial map={plateTex(text)} roughness={0.22} metalness={0.15} clearcoat={0.8} clearcoatRoughness={0.15} transparent alphaTest={0.5} userData={{ surf: "none" }} /></mesh>
+    </group>
+  );
+};
+export const Car: React.FC<{ pos?: V3; rotY?: number; color?: string; model?: CarModel; spin?: number; hood?: N; trunk?: N; roll?: number; plate?: string; children?: React.ReactNode }> = ({
+  pos = [0, 0, 0], rotY = 0, color = "#c0392b", model = "hatch", spin = 0, hood = 0, trunk = 0, roll = 0, plate, children,
 }) => {
+  const plateText = plate ?? plateFor(model + color);
   const t = useSec();
   const S = CAR_SPECS[model];
   const G = useMemo(() => carGeo(S), [model]);
@@ -803,10 +1003,9 @@ export const Car: React.FC<{ pos?: V3; rotY?: number; color?: string; model?: Ca
       {S.chrome ? [-1, 1].map((sd) => <mesh key={"belt" + sd} position={[(S.gh[0][0] + S.gh[3][0]) / 2, belt((S.gh[0][0] + S.gh[3][0]) / 2) - 0.012, sd * Math.min(ghW, G.hwAt(0) * 0.9) * 1.0]}><boxGeometry args={[S.gh[3][0] - S.gh[0][0] - 0.2, 0.018, 0.012]} /><Cel c="#e8ecf2" /></mesh>) : null}
       {/* door handles */}
       {[-1, 1].flatMap((sd) => [S.gh[3][0] - 0.35, (S.bpillar ?? 0) - 0.35].map((x) => <mesh key={"h" + sd + x} position={[x, belt(x) - 0.12, sd * G.hwAt(x) * 0.985]}><boxGeometry args={[0.16, 0.035, 0.03]} /><Cel c={S.chrome ? "#e8ecf2" : "#2a2c34"} /></mesh>))}
-      {/* blank number plates front + rear (no text) */}
-      {[[G.xF, 1], [G.xR, -1]].map(([x, d]) => <group key={"pl" + d} position={[(x as number) + (d as number) * 0.006, G.botAt(x as number) + 0.27, 0]} rotation={[0, (d as number) > 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
-        <mesh><planeGeometry args={[0.5, 0.12]} /><Cel c="#1a1c22" /></mesh>
-        <mesh position={[0, 0, 0.003]}><planeGeometry args={[0.46, 0.09]} /><Cel c="#f2f2ee" /></mesh>
+      {/* European number plates front + rear, centred in the plate recess */}
+      {[[G.xF, 1], [G.xR, -1]].map(([x, d]) => <group key={"pl" + d} position={[(x as number) + (d as number) * 0.012, G.botAt(x as number) + 0.27, 0]} rotation={[0, (d as number) > 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
+        <NumberPlate text={plateText} />
       </group>)}
       {/* door lines + mirrors on stalks */}
       {[-1, 1].flatMap((sd) => [S.gh[3][0] - 0.05, S.bpillar ?? (S.gh[0][0] + S.gh[3][0]) / 2].map((x) => (
@@ -973,6 +1172,8 @@ const Gear: React.FC<{ p: V3; h?: number; r?: number }> = ({ p, h = 0.9, r = 0.2
     <group position={[0, -h, 0]} rotation={[0, Math.PI / 2, 0]}><CarWheel r={r} w={0.16} hubcap /></group>
   </group>
 );
+/** cockpit rim centre of the biplane (aircraft space): seat a pilot at this point (feet ≈ 0.45 below it) */
+export const BIPLANE_COCKPIT: V3 = [-0.45, 0.37, 0];
 export const Aircraft: React.FC<{ pos?: V3; rot?: V3; s?: number; kind?: "bomber" | "fighter" | "biplane"; color?: string; accent?: string; gear?: boolean; turbo?: N }> = ({
   pos = [0, 0, 0], rot = [0, 0, 0], s = 1, kind = "bomber", color = "#b9c0c8", accent = "#2f4e8a", gear = false, turbo = 0,
 }) => {
@@ -1038,6 +1239,18 @@ export const Aircraft: React.FC<{ pos?: V3; rot?: V3; s?: number; kind?: "bomber
       {kind === "biplane" ? <>
         {[-2.6, -1.2, 1.2, 2.6].flatMap((z) => [0.35, 1.0].map((x) => <CCyl key={z + ":" + x} r={0.025} h={0.97} p={[x, 0.07, z]} c="#5a4a3a" />))}
         <CBox s={[0.3, 0.5, 0.6]} p={[1.9, 0.05, 0]} c="#3a3f4a" />
+        {/* open cockpit behind the upper wing: dark well, padded leather coaming, seat back, small windscreen */}
+        <group position={BIPLANE_COCKPIT}>
+          <mesh position={[0, -0.02, 0]} scale={[1.35, 1, 1]}><cylinderGeometry args={[0.29, 0.25, 0.06, 32]} /><meshStandardMaterial color="#121014" roughness={0.9} userData={{ surf: "none" }} /></mesh>
+          <mesh position={[0, 0.02, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.35, 1, 1]} castShadow><torusGeometry args={[0.3, 0.05, 12, 40]} /><Cel c="#5a3422" k="fabric" rough={0.6} /></mesh>
+          <CBox s={[0.08, 0.34, 0.44]} p={[-0.36, 0.12, 0]} r={[0, 0, 0.18]} c="#6a3e26" k="fabric" />
+          <group position={[0.42, 0.06, 0]} rotation={[0, 0, 0.5]}>
+            <mesh position={[0, 0.11, 0]}><boxGeometry args={[0.015, 0.22, 0.4]} /><meshPhysicalMaterial color="#d8ecff" roughness={0.04} transparent opacity={0.32} clearcoat={1} depthWrite={false} userData={{ surf: "none" }} /></mesh>
+            <CBox s={[0.03, 0.03, 0.42]} p={[0, 0.22, 0]} c="#2a2a30" metal={0.8} rough={0.3} />
+            <CBox s={[0.03, 0.22, 0.03]} p={[0, 0.11, 0.2]} c="#2a2a30" metal={0.8} rough={0.3} />
+            <CBox s={[0.03, 0.22, 0.03]} p={[0, 0.11, -0.2]} c="#2a2a30" metal={0.8} rough={0.3} />
+          </group>
+        </group>
         <group position={[2.18, 0, 0]}><Propeller r={1.0} n={2} spin={spin} hub="#8a6a4a" /></group>
         <mesh position={[0.6, 0.0, 0.32]} scale={0.18} layers={LAYER_FX}><sphereGeometry args={[1, 12, 10]} /><meshBasicMaterial color="#ff5a1e" toneMapped={false} transparent opacity={0.15 + 0.85 * g} /></mesh>
       </> : null}

@@ -12,7 +12,7 @@
 import * as THREE from "three";
 
 export type SurfKind =
-  | "paint" | "plaster" | "concrete" | "wood" | "metal" | "gloss" | "stone" | "rubber" | "fabric" | "ground" | "mapped" | "none";
+  | "paint" | "plaster" | "concrete" | "wood" | "metal" | "gloss" | "stone" | "rubber" | "fabric" | "ground" | "cast" | "mapped" | "none";
 
 // per kind: scale (features per metre), colour variation, grime, roughness swing, bump strength, pattern id
 const K: Record<Exclude<SurfKind, "none">, [number, number, number, number, number, number]> = {
@@ -22,10 +22,11 @@ const K: Record<Exclude<SurfKind, "none">, [number, number, number, number, numb
   wood:     [1.0, 0.22, 0.10, 0.20, 0.70, 2],
   metal:    [1.2, 0.025, 0.06, 0.07, 0.07, 3],
   gloss:    [2.0, 0.03, 0.04, 0.06, 0.12, 0],
-  stone:    [1.4, 0.18, 0.22, 0.24, 1.30, 1],
+  stone:    [1.3, 0.16, 0.16, 0.24, 1.20, 6],
   rubber:   [6.0, 0.05, 0.06, 0.08, 0.40, 1],
   fabric:   [9.0, 0.08, 0.06, 0.10, 0.50, 4],
   ground:   [1.1, 0.12, 0.16, 0.20, 1.00, 1],
+  cast:     [16.0, 0.07, 0.06, 0.16, 0.55, 5],   // sand-cast iron / aluminium: fine pitted grain
   mapped:   [2.5, 0.05, 0.12, 0.16, 0.30, 0],
 };
 
@@ -59,6 +60,18 @@ vec3 surfSample(vec3 p) {
 #elif SURF_PATTERN == 4
   float wv = sin(q.x * 6.2832) * sin(q.y * 6.2832);
   h = wv * 0.35 + 0.5 + (fine - 0.5) * 0.5;
+#elif SURF_PATTERN == 5
+  // sand-cast grain: dense fine speckle + rare tiny pits, no large blobs
+  float grain = sNoise(q * 2.7 + 4.0);
+  float pit = smoothstep(0.80, 0.9, sNoise(q * 1.9 + 7.0));
+  h = grain * 0.55 + fine * 0.35 + n * 0.1 - pit * 0.25;
+#elif SURF_PATTERN == 6
+  // weathered rock: sediment streaks (warped bands), crack ridges, mineral grain
+  float wv = sFbm(q * vec3(0.5, 0.15, 0.5) + 2.0) * 3.0;
+  float bands = sin(q.y * 9.0 + wv * 4.0) * 0.5 + 0.5;
+  float cr = 1.0 - abs(sNoise(q * 0.9 + 5.0) * 2.0 - 1.0);
+  float crack = pow(cr, 10.0);
+  h = n * 0.45 + bands * 0.25 + fine * 0.3 - crack * 0.6;
 #endif
   float albedo = 1.0 + (h - 0.5) * SURF_VAR * 2.0 - smoothstep(0.45, 0.85, big) * SURF_GRIME;
   float rough = (h - 0.5) * SURF_ROUGH * 2.0 + smoothstep(0.45, 0.85, big) * SURF_ROUGH * 0.6;

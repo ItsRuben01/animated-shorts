@@ -282,14 +282,78 @@ export const sky = (top: string, mid: string, bottom: string, clouds: string, ni
     g.globalAlpha = 1;
   });
 
-export const signTex = (lines: string[], bg = "#163b2c", fg = "#f3e7c4", w = 1024, h = 512) =>
-  make("sign" + lines.join("|") + bg + fg, w, h, (g) => {
-    g.fillStyle = bg; g.fillRect(0, 0, w, h);
-    g.strokeStyle = fg; g.lineWidth = 10; g.strokeRect(18, 18, w - 36, h - 36);
-    g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle";
-    const fs = Math.min(110, (h - 80) / lines.length * 0.75);
-    g.font = `800 ${fs}px Georgia, serif`;
-    lines.forEach((l, i) => g.fillText(l, w / 2, h / 2 + (i - (lines.length - 1) / 2) * fs * 1.2));
+// ---------- modern editorial panels (signs, labels, plaques, badges) ----------
+// Clean rounded panel, contemporary palette (off-white #F8FAFC or slate #1E293B, accents orange #F97316 / cobalt #2563EB),
+// bold modern sans (Inter / Segoe UI), generous margins. The canvas always has the SAME aspect as the 3D panel and the font
+// shrinks to fit, so text is never stretched or squashed (also when mirrored).
+export const UI = { light: "#F8FAFC", dark: "#1E293B", ink: "#0F172A", orange: "#F97316", cobalt: "#2563EB", muted: "#94A3B8" };
+export const UI_FONT = '"Inter", "Segoe UI", "Montserrat", "Helvetica Neue", Arial, sans-serif';
+export const isDark = (c: string) => { const k = new THREE.Color(c); return 0.2126 * k.r + 0.7152 * k.g + 0.0722 * k.b < 0.35; };
+export const panelTex = (lines: string[], opts: { aspect?: number; theme?: "light" | "dark"; accent?: string; text?: string; bar?: boolean } = {}) => {
+  const aspect = Math.max(0.25, opts.aspect ?? 2);
+  const theme = opts.theme ?? "dark";
+  const accent = opts.accent ?? (theme === "dark" ? UI.orange : UI.cobalt);
+  const text = opts.text ?? (theme === "dark" ? UI.light : UI.ink);
+  const W = aspect >= 4 ? 2048 : 1024;
+  const H = Math.max(96, Math.round(W / aspect));
+  const key = ["panel", lines.join("|"), theme, accent, text, opts.bar ?? true, W, H].join("~");
+  return make(key, W, H, (g) => {
+    const r = Math.min(H * 0.24, W * 0.06, 64);
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = theme === "dark" ? UI.dark : UI.light;
+    g.beginPath(); g.roundRect(0, 0, W, H, r); g.fill();
+    // soft inner highlight on top + hairline border
+    const hl = g.createLinearGradient(0, 0, 0, H);
+    hl.addColorStop(0, theme === "dark" ? "rgba(255,255,255,0.07)" : "rgba(255,255,255,0.6)");
+    hl.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = hl; g.beginPath(); g.roundRect(0, 0, W, H, r); g.fill();
+    g.strokeStyle = theme === "dark" ? "rgba(148,163,184,0.35)" : "rgba(15,23,42,0.14)";
+    g.lineWidth = Math.max(2, H * 0.012); g.beginPath(); g.roundRect(g.lineWidth, g.lineWidth, W - g.lineWidth * 2, H - g.lineWidth * 2, r); g.stroke();
+    const bar = opts.bar ?? true;
+    const padX = Math.max(W * 0.07, H * 0.22);
+    if (bar) { // accent pill on the left
+      const bw = Math.max(8, Math.min(W * 0.018, H * 0.1));
+      g.fillStyle = accent; g.beginPath(); g.roundRect(padX * 0.45, H * 0.22, bw, H * 0.56, bw / 2); g.fill();
+    }
+    const maxW = W - padX * 2;
+    const rowH = (H * 0.72) / lines.length;
+    let fs = Math.floor(rowH * 0.86);
+    g.font = `800 ${fs}px ${UI_FONT}`;
+    while (fs > 10 && lines.some((l) => g.measureText(l).width > maxW)) { fs -= 2; g.font = `800 ${fs}px ${UI_FONT}`; }
+    g.fillStyle = text; g.textAlign = "center"; g.textBaseline = "middle";
+    lines.forEach((l, i) => g.fillText(l, W / 2 + (bar ? padX * 0.12 : 0), H / 2 + (i - (lines.length - 1) / 2) * rowH));
+  });
+};
+
+// Back-compatible: old calls pass a background/foreground; they now get the modern panel (dark bg → slate theme,
+// light bg → off-white theme; a saturated fg becomes the text accent). w/h are only used for the aspect.
+export const signTex = (lines: string[], bg = "#163b2c", fg = "#f3e7c4", w = 1024, h = 512) => {
+  const theme = isDark(bg) ? "dark" : "light";
+  const f = new THREE.Color(fg); const hsl = { h: 0, s: 0, l: 0 }; f.getHSL(hsl);
+  const saturated = hsl.s > 0.45 && hsl.l > 0.3 && hsl.l < 0.8;
+  return panelTex(lines, { aspect: w / h, theme, text: saturated ? (theme === "dark" ? UI.orange : UI.cobalt) : undefined });
+};
+
+// European number plate: reflective white plate, blue EU band on the left (circle of stars + country letter),
+// dark modern lettering, thin black border. Real proportion 520 × 110 mm.
+export const plateTex = (text: string, country = "E") =>
+  make("plate~" + text + country, 2080, 440, (g) => {
+    const W = 2080, H = 440, r = 36;
+    g.fillStyle = "#111827"; g.beginPath(); g.roundRect(0, 0, W, H, r); g.fill();
+    g.fillStyle = "#FBFCFD"; g.beginPath(); g.roundRect(14, 14, W - 28, H - 28, r - 10); g.fill();
+    const sheen = g.createLinearGradient(0, 0, 0, H);
+    sheen.addColorStop(0, "rgba(255,255,255,0.0)"); sheen.addColorStop(0.5, "rgba(220,228,240,0.35)"); sheen.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = sheen; g.fillRect(14, 14, W - 28, H - 28);
+    const bw = 230;
+    g.fillStyle = "#1D4ED8"; g.beginPath(); g.roundRect(14, 14, bw, H - 28, [r - 10, 0, 0, r - 10]); g.fill();
+    g.fillStyle = "#FACC15";
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; g.beginPath(); g.arc(14 + bw / 2 + Math.cos(a) * 58, 150 + Math.sin(a) * 58, 11, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = "#FFFFFF"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `800 130px ${UI_FONT}`;
+    g.fillText(country, 14 + bw / 2, 330);
+    let fs = 300; g.font = `800 ${fs}px ${UI_FONT}`;
+    const maxW = W - bw - 160;
+    while (g.measureText(text).width > maxW) { fs -= 6; g.font = `800 ${fs}px ${UI_FONT}`; }
+    g.fillStyle = "#111827"; g.fillText(text, bw + (W - bw) / 2, H / 2 + 8);
   });
 
 // ---------- Blender-maquette base textures (pair them with `surf` so the bump/roughness follow the joints) ----------
