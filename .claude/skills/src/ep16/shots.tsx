@@ -273,7 +273,7 @@ export const SHOTS: Record<number, React.FC<P>> = {
   39: ({ dur }) => <Paper dur={dur} c={orbit([2.2, 2.6, 7.4], [0, 2.0, 0], -1.6)} />,
 
   // ===== 3 — 1905–1945 =====
-  40: ({ dur }) => <><Paper dur={dur}><Plaque text="1905" pos={[3.4, 4.2, -0.5]} w={1.8} h={0.8} pop={(t) => ramp(t, 0.2, 0.6)} /></Paper><Cards flips={[S(dur) * 0.6]} active={0} /></>,
+  40: ({ dur }) => <><Paper dur={dur}><Plaque text="1905" pos={[2.85, 3.15, -0.3]} w={1.8} h={0.8} pop={(t) => ramp(t, 0.2, 0.6)} /></Paper><Cards flips={[S(dur) * 0.6]} active={0} /></>,
   41: ({ dur }) => <Paper dur={dur} c={push([0.6, 2.4, 4.4], [0.6, 2.2, 0], 0.12, 36)} who={false} />,
   42: ({ dur }) => <Hero dur={dur} look={glowLook} c={turbineClose(0.16)} open={1} heat={1} spin={(t) => 26 + Math.sin(t * 13) * 6} />,
   43: ({ dur }) => <Stage look={paperLook} dur={dur} cam={orbit([3, 2.6, 8], [0, 1.6, 0], -2)}>
@@ -364,7 +364,7 @@ export const SHOTS: Record<number, React.FC<P>> = {
     <Garage dur={dur} c={push([3.2, 1.4, 4.4], [1.4, 0.6, 0], 0.1, 38)}><OldCar pos={[0, 0, 0]} rotY={0.6} color="#b8bec8" spoiler /><Guy spec={driver} pos={[-2.6, 0, 1.2]} pose={{ face: "laugh" }} /></Garage>
     <Num dur={dur} lang={lang} from={0} to={1672} a={0.4} b={0.85} label={lang === "es" ? "unidades" : "built"} />
   </>,
-  75: ({ dur }) => <Hero dur={dur} c={push([0, 3.0, 7.0], [0, 2.6, 0], 0.18)} heat={0.2} spin={4} flow={0.1}><Plaque text="?" pos={[0, 5.0, -0.6]} w={0.8} h={0.8} pop={(t) => ramp(t, 0.3, 0.7)} /></Hero>,
+  75: ({ dur }) => <Hero dur={dur} c={push([0, 3.0, 7.0], [0, 2.6, 0], 0.18)} heat={0.2} spin={4} flow={0.1}><Plaque text="?" pos={[2.9, 4.0, -1.2]} w={0.8} h={0.8} mount="hang" pop={(t) => ramp(t, 0.3, 0.7)} /></Hero>,
   76: ({ dur }) => <Hero dur={dur} c={turbineClose(0.08)} open={1} heat={0.2} spin={3} flow={0.15} air={0.1} />,
   77: ({ dur }) => <>
     <Stage look={seventiesLook} dur={dur} cam={push([0, 3.0, 7.5], [0, 2.6, 0], 0.06)}><Hangar bench={false} warm clear /><LagBars pos={[0, 2.8, 0]} t0={S(dur) * 0.15} lag={S(dur) * 0.7} /></Stage>
@@ -388,14 +388,14 @@ export const SHOTS: Record<number, React.FC<P>> = {
   </Hero>,
   85: ({ dur }) => <Road dur={dur} color="#2f5a3a" model="saab"><Guy pos={[3.2, 0, 0.4]} pose={{ face: "happy", armR: "wave", look: -0.6 }} /></Road>,
   86: ({ dur }) => <Pit dur={dur} />,
-  87: ({ dur }) => <Pit dur={dur} smoke={1}><Plaque text="1977" pos={[-4, 3.6, -2]} w={1.8} h={0.8} pop={(t) => ramp(t, 0.2, 0.6)} /></Pit>,
+  87: ({ dur }) => <Pit dur={dur} smoke={1}><Plaque text="1977" pos={[-6.2, 3.6, -2]} w={1.8} h={0.8} pop={(t) => ramp(t, 0.2, 0.6)} /></Pit>,
   88: ({ dur }) => <Pit dur={dur} c={orbit([3, 2.4, 9], [0, 1.2, 0], -1.4)}><Podium pos={[-5.6, 0, -6]} pop={(t) => ramp(t, 0.3, 0.9)} /><Plaque text="1979" pos={[3.6, 3.4, -2]} w={1.8} h={0.8} pop={(t) => ramp(t, 0.2, 0.6)} /></Pit>,
   89: ({ dur, lang }) => <>
     <Pit dur={dur} c={push([0, 1.6, 7], [0, 0.8, 0], 0.14)}><F1Car pos={[-4, 0, -3]} rotY={0.2} color="#e8e4da" /><F1Car pos={[4, 0, -3]} rotY={0.2} color="#c0392b" /></Pit>
     <Num dur={dur} lang={lang} from={500} to={1000} prefix="> " suffix={lang === "es" ? " CV" : " hp"} a={0.35} b={0.8} />
   </>,
   90: ({ dur }) => <Pit dur={dur} c={push([0, 2.6, 8], [0, 1.4, -2], 0.12)}><Podium pos={[-4.8, 0, -6]} /><Plaque text="1983" pos={[3.2, 3.6, -2]} w={1.8} h={0.8} pop={(t) => ramp(t, 0.2, 0.6)} /></Pit>,
-  91: ({ dur }) => <Pit dur={dur}><Plaque text="1989 ✕" pos={[0, 3.4, -2]} w={2.2} h={0.9} fg="#ff6a5a" pop={(t) => ramp(t, S(dur) * 0.5, S(dur) * 0.7)} /></Pit>,
+  91: ({ dur }) => <Pit dur={dur}><Plaque text="1989 ✕" pos={[-7.2, 3.0, -2]} w={2.8} h={1.1} fg="#ff6a5a" pop={(t) => ramp(t, S(dur) * 0.5, S(dur) * 0.7)} /></Pit>,
   92: ({ dur }) => <Bench dur={dur} turbo heat={0.6} guy={{ face: "smirk", armR: "point" }} />,
 
   // ===== 5 — today =====

@@ -77,8 +77,8 @@ export const TowBanner: React.FC<{ text: string; from: V3; w?: number; h?: numbe
   );
 };
 
-export const Plaque: React.FC<{ text: string | string[]; pos: V3; w?: number; h?: number; rotY?: number; bg?: string; fg?: string; pop?: N; mirror?: boolean; wall?: boolean; mount?: "stand" | "none"; ground?: number }> = ({
-  text, pos, w = 2.2, h = 1.0, rotY = 0, bg = "#1c2340", fg = "#f2c14e", pop = 1, mirror = false, wall = false, mount = "stand", ground = 0,
+export const Plaque: React.FC<{ text: string | string[]; pos: V3; w?: number; h?: number; rotY?: number; bg?: string; fg?: string; pop?: N; mirror?: boolean; wall?: boolean; mount?: "stand" | "hang" | "none"; ground?: number; ceiling?: number }> = ({
+  text, pos, w = 2.2, h = 1.0, rotY = 0, bg = "#1c2340", fg = "#f2c14e", pop = 1, mirror = false, wall = false, mount = "stand", ground = 0, ceiling,
 }) => {
   const t = useT();
   const k = ease(clamp(num(pop, t)));
@@ -114,13 +114,25 @@ export const Plaque: React.FC<{ text: string | string[]; pos: V3; w?: number; h?
     {stand ? <group position={[pos[0], ground, pos[2]]} rotation={[0, rotY, 0]}>
       {[-1, 1].map((sd) => (
         <group key={sd} position={[sd * postX, 0, -0.06]}>
-          <mesh position={[0, (lift + h * 0.9) * k / 2, 0]} castShadow><cylinderGeometry args={[0.035, 0.04, (lift + h * 0.9) * k, 12]} /><meshPhysicalMaterial color="#5c636e" roughness={0.35} metalness={0.9} /></mesh>
+          <mesh position={[0, (lift + h * 0.5) / 2, 0]} castShadow><cylinderGeometry args={[0.035, 0.04, lift + h * 0.5, 12]} /><meshPhysicalMaterial color="#5c636e" roughness={0.35} metalness={0.9} /></mesh>
           <mesh position={[0, 0.015, 0]} castShadow receiveShadow><boxGeometry args={[0.32, 0.03, 0.32]} /><meshPhysicalMaterial color="#4a5058" roughness={0.45} metalness={0.85} /></mesh>
           {[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([bx, bz], i) => <mesh key={i} position={[bx * 0.12, 0.04, bz * 0.12]}><cylinderGeometry args={[0.018, 0.018, 0.025, 6]} /><meshPhysicalMaterial color="#b9c0ca" roughness={0.3} metalness={1} /></mesh>)}
         </group>
       ))}
-      <mesh position={[0, lift * k, -0.06]}><boxGeometry args={[postX * 2 + 0.08, 0.05, 0.05]} /><meshPhysicalMaterial color="#5c636e" roughness={0.35} metalness={0.9} /></mesh>
+      <mesh position={[0, lift + h * 0.5 - 0.02, -0.06]}><boxGeometry args={[postX * 2 + 0.08, 0.05, 0.05]} /><meshPhysicalMaterial color="#5c636e" roughness={0.35} metalness={0.9} /></mesh>
     </group> : null}
+    {mount === "hang" ? (() => {
+      // hung from the roof truss: two steel cables + ceiling clamps (for signs above machinery, where posts would cross it)
+      const top = ceiling ?? pos[1] + 4;
+      const L = top - (pos[1] + h / 2 * k);
+      return <group position={[pos[0], pos[1] + h / 2 * k, pos[2]]} rotation={[0, rotY, 0]}>
+        {[-1, 1].map((sd) => <group key={sd} position={[sd * (w / 2 - 0.1), 0, 0]}>
+          <mesh position={[0, L / 2, 0]}><cylinderGeometry args={[0.008, 0.008, L, 5]} /><meshPhysicalMaterial color="#8a919c" roughness={0.3} metalness={1} /></mesh>
+          <mesh position={[0, 0.03, 0]}><boxGeometry args={[0.08, 0.06, 0.08]} /><meshPhysicalMaterial color="#5c636e" roughness={0.35} metalness={0.9} /></mesh>
+          <mesh position={[0, L, 0]}><boxGeometry args={[0.16, 0.06, 0.16]} /><meshPhysicalMaterial color="#5c636e" roughness={0.35} metalness={0.9} /></mesh>
+        </group>)}
+      </group>;
+    })() : null}
     <group position={pos} rotation={[0, rotY, 0]} scale={[0.01 + 0.99 * k, 0.01 + 0.99 * k, 1]}>
       <Box size={[w + 0.05, h + 0.05, 0.05]} color={dark ? "#0F172A" : "#CBD5E1"} rough={0.35} surf="gloss" />
       <mesh position={[0, 0, 0.027]} scale={[mirror ? -1 : 1, 1, 1]}>
