@@ -324,6 +324,7 @@ export const Turbo: React.FC<{ pos?: V3; s?: number; rotY?: number; spin?: N; he
   const e = clamp(num(explode, t)), cd = clamp(num(cad, t));
   const castCol = mix(mix("#5f5d63", "#5a4038", h), "#8c5a3a", cd * 0.5);
   const compVol = useMemo(() => voluteGeo(0.98, 0.16, 0.36, EXIT_C, 1), []);
+  const compVolCut = useMemo(() => voluteGeo(0.98, 0.16, 0.36, 0.001, 1), []);
   const turbVol = useMemo(() => voluteGeo(0.98, 0.18, 0.38, EXIT_T, -1), []);
   const turbEnd = TURB_END;
   const compEnd = useMemo(() => voluteEnd(0.98, 0.16, 0.36, EXIT_C, 1), []);
@@ -381,9 +382,10 @@ export const Turbo: React.FC<{ pos?: V3; s?: number; rotY?: number; spin?: N; he
       {/* COMPRESSOR side (+X): aluminium volute, inlet bell, discharge */}
       <group position={[1.05, 0, 0]}>
         <group position={[1.9 * e, 0, 0]}>
-        <mesh ref={compRef} geometry={compVol} castShadow receiveShadow><Metal c="#cdd2d9" rough={0.3} metal={0.95} surf="metal" side={cutOn ? THREE.DoubleSide : THREE.FrontSide} clip={compClip} /></mesh>
+        <mesh ref={compRef} geometry={cutOn ? compVolCut : compVol} castShadow receiveShadow><Metal c="#cdd2d9" rough={0.3} metal={0.95} surf="metal" side={cutOn ? THREE.DoubleSide : THREE.FrontSide} clip={compClip} /></mesh>
         <mesh geometry={plateGeo()} position={[-0.3, 0, 0]} castShadow receiveShadow><Metal c="#b9bfc7" rough={0.28} metal={0.95} surf="metal" side={THREE.DoubleSide} /></mesh>
-        <PipeFlange p={compEnd.p} d={compEnd.d} r={0.36} />
+        {/* in the cut-away the half discharge pipe seen edge-on read as a stray line: the scroll ends at the tongue */}
+        {!cutOn && <PipeFlange p={compEnd.p} d={compEnd.d} r={0.36} />}
         <BoltRing r={1.52} n={12} x={-0.25} face={1} size={0.05} />
         </group>
         <group position={[0.9 * e, 0, 0]}><TurboWheel kind="comp" color={mix("#eef1f5", "#3a8cff", cd)} angle={-ang} /></group>
