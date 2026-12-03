@@ -11,7 +11,7 @@ import { Counter, ProgressCards } from "../engine/Hud";
 import type { Lang } from "../engine/Hud";
 import { CommentCTA } from "../engine/CommentCTA";
 import { Box } from "../engine/kit";
-import { Cel, CBox, CanyonEnv, BIPLANE_COCKPIT, TechStage } from "../engine/kit2";
+import { Cel, CBox, CanyonEnv, BIPLANE_COCKPIT, TechStage, Buoy, Gulls } from "../engine/kit2";
 import * as THREE from "three";
 import { guide, buchi, moss, pilot, driver } from "./cast";
 import {
@@ -124,7 +124,9 @@ const MountainScene: React.FC<{ dur: number; c?: ReturnType<typeof cam>; turbo?:
   </Stage>
 );
 const SeaScene: React.FC<{ dur: number; c?: ReturnType<typeof cam>; children?: React.ReactNode }> = ({ dur, c, children }) => (
-  <Stage look={seaLook} dur={dur} cam={c ?? orbit([6, 4, 18], [0, 2, 0], -2)}><Sea /><Liner pos={[0, 0, 0]} />{children}</Stage>
+  <Stage look={seaLook} dur={dur} cam={c ?? orbit([6, 4, 18], [0, 2, 0], -2)}><Sea /><Liner pos={[0, 0, 0]} />
+    {/* foreground: a channel buoy just off the bow side + gulls circling the funnels */}
+    <Buoy p={[7.5, -0.2, 9]} /><Gulls c={[0, 9, 2]} />{children}</Stage>
 );
 const SkyScene: React.FC<{ dur: number; c?: ReturnType<typeof cam>; kind?: "bomber" | "fighter" | "biplane"; turbo?: number | ((t: number) => number); xray?: boolean; banner?: React.ReactNode; children?: React.ReactNode }> = ({ dur, c, kind = "bomber", turbo = 0.6, xray = false, banner, children }) => {
   const t = useT();

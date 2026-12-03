@@ -143,7 +143,7 @@ const coreTex = (() => {
   const g = c.getContext("2d")!;
   const grd = g.createRadialGradient(64, 64, 2, 64, 64, 62);
   grd.addColorStop(0, "rgba(14,11,20,0.85)");
-  grd.addColorStop(0.35, "rgba(14,11,20,0.55)");
+  grd.addColorStop(0.4, "rgba(14,11,20,0.62)");
   grd.addColorStop(1, "rgba(14,11,20,0)");
   g.fillStyle = grd;
   g.fillRect(0, 0, 128, 128);
@@ -157,7 +157,20 @@ export const ContactShadow: React.FC<{ pos?: V3; size?: number; opacity?: number
   opacity = 0.65,
 }) => {
   const lobe = useRef<THREE.Group>(null);
+  const root = useRef<THREE.Group>(null);
+  const rc = useMemo(() => { const r = new THREE.Raycaster(); r.layers.set(0); r.far = 2.2; return r; }, []);
   useFrame(({ scene }) => {
+    // sit on whatever world surface is really under the feet (road, kerb, plinth): a ray straight down from just above;
+    // the drawn characters and FX are on other layers so they are never hit
+    const r0 = root.current;
+    if (r0 && r0.parent) {
+      r0.position.set(pos[0], pos[1], pos[2]);
+      r0.updateWorldMatrix(true, false);
+      const w = new THREE.Vector3().setFromMatrixPosition(r0.matrixWorld);
+      rc.set(w.clone().add(new THREE.Vector3(0, 1.0, 0)), new THREE.Vector3(0, -1, 0));
+      const hit = rc.intersectObjects(scene.children, true).find((h) => h.object.visible && (h.object as THREE.Mesh).isMesh && h.point.y <= w.y + 0.35);
+      if (hit && hit.point.y > w.y - 0.6) { w.y = hit.point.y + 0.012; r0.position.copy(r0.parent.worldToLocal(w)); }
+    }
     const g = lobe.current; if (!g) return;
     const sd = scene.userData.sunDir as V3 | undefined;
     if (!sd) { g.rotation.y = 0; g.scale.set(1, 1, 1); g.position.set(0, 0, 0); return; }
@@ -168,16 +181,16 @@ export const ContactShadow: React.FC<{ pos?: V3; size?: number; opacity?: number
     g.position.set((-sd[0] / (hz || 1)) * size * 0.12 * k, 0, (-sd[2] / (hz || 1)) * size * 0.12 * k);
   });
   return (
-    <group position={pos}>
+    <group ref={root} position={pos}>
       <group ref={lobe}>
         <mesh rotation={[-Math.PI / 2, 0, 0]} layers={LAYER_FX}>
           <planeGeometry args={[size * 0.86, size * 0.72]} />
-          <meshBasicMaterial map={shadowTex} transparent opacity={opacity * 0.85} depthWrite={false} fog={false} toneMapped={false} />
+          <meshBasicMaterial map={shadowTex} transparent opacity={Math.min(1, opacity * 1.1)} depthWrite={false} fog={false} toneMapped={false} />
         </mesh>
       </group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]} layers={LAYER_FX}>
-        <planeGeometry args={[size * 0.46, size * 0.26]} />
-        <meshBasicMaterial map={coreTex} transparent opacity={opacity} depthWrite={false} fog={false} toneMapped={false} />
+        <planeGeometry args={[size * 0.62, size * 0.36]} />
+        <meshBasicMaterial map={coreTex} transparent opacity={Math.min(1, opacity * 1.25)} depthWrite={false} fog={false} toneMapped={false} />
       </mesh>
     </group>
   );

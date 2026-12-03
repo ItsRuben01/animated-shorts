@@ -591,6 +591,40 @@ export const TrussBridge: React.FC<{ p: V3; len?: number; rotY?: number }> = ({ 
   );
 };
 // 3) workshop interior: skirting, door, stairs + mezzanine, shelves with tins, pegboard with tools, benches, daylight
+// the view out of the workshop windows (background depth plane): sky, a hazy hill line, rooftops, a brick chimney and
+// trees, painted once into a wide strip; each window shows its own slice of it
+const outsideTex = (() => { let t: THREE.CanvasTexture | null = null; return () => t ?? (t = (() => {
+  const W = 1024, H = 256, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d")!;
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#7fb2e6"); sky.addColorStop(0.62, "#d6e6f2"); sky.addColorStop(1, "#e9eef0");
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  let sd = 7; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  g.fillStyle = "rgba(255,255,255,0.75)";
+  for (let i = 0; i < 7; i++) { const x = r() * W, y = 20 + r() * 50; for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse(x + k * 16, y - Math.sin(k) * 6, 26, 12, 0, 0, Math.PI * 2); g.fill(); } }
+  g.fillStyle = "#b9cbc4"; g.beginPath(); g.moveTo(0, H * 0.66); for (let x = 0; x <= W; x += 16) g.lineTo(x, H * 0.62 - Math.sin(x * 0.009) * 14 - Math.sin(x * 0.023) * 6); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+  for (let x = -10; x < W; x += 34 + r() * 40) {   // rooftops
+    const w = 40 + r() * 60, h = 30 + r() * 46, y = H - h;
+    g.fillStyle = ["#a9b4bf", "#b8b0a4", "#9eaab6", "#c2b6a2"][Math.floor(r() * 4)]; g.fillRect(x, y, w, h);
+    g.fillStyle = ["#8a5a4a", "#7a8590", "#94604c"][Math.floor(r() * 3)];
+    g.beginPath(); g.moveTo(x - 4, y); g.lineTo(x + w / 2, y - 14 - r() * 10); g.lineTo(x + w + 4, y); g.fill();
+    g.fillStyle = "rgba(60,70,90,0.35)"; for (let k = 0; k < 3; k++) g.fillRect(x + 6 + k * (w / 3), y + 10, 7, 9);
+  }
+  g.fillStyle = "#9a5a44"; g.fillRect(610, 60, 16, 140); g.fillStyle = "#7a4636"; g.fillRect(606, 56, 24, 8);   // brick chimney
+  g.fillStyle = "rgba(230,230,235,0.7)"; for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse(632 + k * 14, 46 - k * 6, 12 + k * 3, 8 + k * 2, 0, 0, Math.PI * 2); g.fill(); }
+  for (let x = 20; x < W; x += 70 + r() * 90) {   // trees in front of the houses
+    g.fillStyle = ["#6f9a5a", "#5f8a4e", "#7aa364"][Math.floor(r() * 3)];
+    const y = H - 18 - r() * 16; g.beginPath(); g.ellipse(x, y, 18 + r() * 10, 22 + r() * 10, 0, 0, Math.PI * 2); g.fill();
+  }
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; tx.wrapS = THREE.RepeatWrapping; return tx;
+})()); })();
+const WindowView: React.FC<{ i: number }> = ({ i }) => {
+  const tex = useMemo(() => { const t = outsideTex().clone(); t.needsUpdate = true; t.repeat.set(0.25, 1); t.offset.set(i * 0.25, 0); return t; }, [i]);
+  return <>
+    <mesh position={[0, 0, 0.0]}><planeGeometry args={[3.4, 3.0]} /><meshBasicMaterial map={tex} fog={false} /></mesh>
+    {/* faint sheen of the glass over the view */}
+    <mesh position={[0, 0, 0.012]} layers={LAYER_FX}><planeGeometry args={[3.4, 3.0]} /><meshBasicMaterial color="#e8f3ff" transparent opacity={0.12} depthWrite={false} fog={false} /></mesh>
+  </>;
+};
 export const WorkshopEnv: React.FC<{ back?: number; clearCentre?: boolean; tidy?: boolean }> = ({ back = -9, clearCentre = false, tidy = false }) => (
   <group>
     <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[60, 40]} /><Cel c="#8c867c" k="concrete" rough={0.78} /></mesh>
@@ -601,9 +635,9 @@ export const WorkshopEnv: React.FC<{ back?: number; clearCentre?: boolean; tidy?
     {/* back wall with skirting, windows + daylight shafts */}
     <CBox s={[40, 9, 0.4]} p={[0, 4.5, back]} c="#ddd2bd" k="plaster" />
     <CBox s={[40, 1.0, 0.5]} p={[0, 0.5, back + 0.05]} c="#6b7a8a" />
-    {[-10, -4, 2, 8].map((x) => (
+    {[-10, -4, 2, 8].map((x, wi) => (
       <group key={x} position={[x, 5.2, back + 0.22]}>
-        <CBox s={[3.4, 3.0, 0.1]} c="#8fc4ee" e="#9fd0f4" ei={0.35} />
+        <WindowView i={wi} />
         {[-0.85, 0.85].map((mx) => <CBox key={mx} s={[0.08, 3.0, 0.14]} p={[mx, 0, 0.02]} c="#f4efe2" />)}
         <CBox s={[3.4, 0.08, 0.14]} p={[0, 0.5, 0.02]} c="#f4efe2" />
         <CBox s={[3.6, 0.15, 0.2]} p={[0, -1.55, 0.05]} c="#f4efe2" />
@@ -724,6 +758,63 @@ export const WorkshopEnv: React.FC<{ back?: number; clearCentre?: boolean; tidy?
   </group>
 );
 // 4) the sea: bright water with sparkle + foam, a far coast
+// ---- sea depth planes: far headland + lighthouse and islands (background), sail boats (middle), buoy + gulls (foreground)
+const seaRockGeo = (() => { let g: THREE.BufferGeometry | null = null; return () => g ?? (g = (() => {
+  const geo = new THREE.SphereGeometry(1, 48, 24, 0, TAU, 0, Math.PI / 2);
+  const p = geo.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const n = 1 + 0.16 * Math.sin(x * 5.1 + z * 3.3) + 0.09 * Math.sin(x * 11.7 - z * 8.2) + 0.05 * Math.sin(y * 17 + x * 9);
+    p.setXYZ(i, x * n, y * (0.85 + 0.3 * Math.max(0, n - 1) * 3), z * n);
+  }
+  geo.computeVertexNormals(); return geo; })()); })();
+const Headland: React.FC<{ p: V3; s: V3; c?: string; grass?: string; light?: boolean }> = ({ p, s, c = "#8d7a66", grass = "#7fa05e", light = false }) => (
+  <group position={p}>
+    <mesh geometry={seaRockGeo()} scale={s} receiveShadow castShadow><Cel c={c} k="stone" /></mesh>
+    <mesh geometry={seaRockGeo()} scale={[s[0] * 0.86, s[1] * 0.18, s[2] * 0.86]} position={[0, s[1] * 0.86, 0]}><Cel c={grass} k="paint" /></mesh>
+    {light ? <group position={[s[0] * 0.3, s[1] * 0.92, 0]}>
+      {[0, 1, 2, 3].map((i) => <CCyl key={i} r={1.05 - i * 0.07} r2={0.98 - i * 0.07} h={1.6} p={[0, 0.8 + i * 1.6, 0]} c={i % 2 ? "#c0392b" : "#f4f2ea"} />)}
+      <CCyl r={0.8} h={0.9} p={[0, 7.0, 0]} c="#f6e6a8" e="#ffe9a0" ei={0.6} />
+      <mesh position={[0, 7.9, 0]}><coneGeometry args={[0.95, 0.9, 16]} /><Cel c="#2f3440" /></mesh>
+      <CBox s={[3.2, 1.6, 2.2]} p={[-2.2, 0.8, 0.4]} c="#f1e9d8" />
+      <mesh position={[-2.2, 1.9, 0.4]} rotation={[0, 0, 0]}><coneGeometry args={[2.0, 0.8, 4]} /><Cel c="#a8483a" /></mesh>
+    </group> : null}
+  </group>
+);
+const SailBoat: React.FC<{ p: V3; s?: number; rotY?: number; sail?: string; hull?: string; ph?: number }> = ({ p, s = 1, rotY = 0, sail = "#f4f2ea", hull = "#f4f2ea", ph = 0 }) => {
+  const t = useSec();
+  return (
+    <group position={[p[0], p[1] + Math.sin(t * 1.3 + ph) * 0.06, p[2]]} rotation={[Math.sin(t * 1.1 + ph) * 0.04, rotY, Math.sin(t * 0.9 + ph) * 0.05]} scale={s}>
+      <mesh position={[0, 0.25, 0]} scale={[2.2, 0.5, 0.7]} castShadow><sphereGeometry args={[1, 20, 10, 0, TAU, Math.PI / 2, Math.PI / 2]} /><Cel c={hull} k="gloss" /></mesh>
+      <CBox s={[4.2, 0.08, 1.2]} p={[0, 0.27, 0]} c="#b98a5a" k="wood" />
+      <CCyl r={0.05} h={5.2} p={[0.2, 2.8, 0]} c="#d8dce4" metal={0.8} />
+      <mesh position={[0.25, 2.9, 0]}><shapeGeometry args={[(() => { const sh = new THREE.Shape(); sh.moveTo(0, -2.3); sh.lineTo(0, 2.4); sh.quadraticCurveTo(-1.0, 0, -1.9, -2.3); sh.closePath(); return sh; })()]} /><Cel c={sail} side={THREE.DoubleSide} /></mesh>
+      <mesh position={[0.15, 2.4, 0]}><shapeGeometry args={[(() => { const sh = new THREE.Shape(); sh.moveTo(0, 2.6); sh.lineTo(1.7, -1.9); sh.lineTo(0, -1.7); sh.closePath(); return sh; })()]} /><Cel c={sail} side={THREE.DoubleSide} /></mesh>
+    </group>
+  );
+};
+export const Buoy: React.FC<{ p: V3; c?: string }> = ({ p, c = "#d0322a" }) => {
+  const t = useSec();
+  return (
+    <group position={[p[0], p[1] + Math.sin(t * 1.7) * 0.08, p[2]]} rotation={[Math.sin(t * 1.3) * 0.08, 0, Math.sin(t * 1.1 + 1) * 0.1]}>
+      <mesh position={[0, 0, 0]}><sphereGeometry args={[0.75, 24, 12, 0, TAU, 0, Math.PI / 2]} /><Cel c={c} k="paint" /></mesh>
+      <CCyl r={0.5} r2={0.2} h={1.6} p={[0, 1.0, 0]} c={c} k="paint" />
+      <CCyl r={0.36} h={0.24} p={[0, 0.9, 0]} c="#f4f2ea" />
+      <CCyl r={0.12} h={0.3} p={[0, 1.95, 0]} c="#ffe08a" e="#ffd060" ei={0.5} />
+      <mesh position={[0, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} layers={LAYER_FX}><ringGeometry args={[0.78, 1.15 + Math.sin(t * 2) * 0.08, 32]} /><meshBasicMaterial color="#e8f4ff" transparent opacity={0.6} /></mesh>
+    </group>
+  );
+};
+export const Gulls: React.FC<{ c: V3; n?: number; r?: number }> = ({ c, n = 4, r = 5 }) => {
+  const t = useSec();
+  return <>{Array.from({ length: n }).map((_, i) => {
+    const a = t * (0.35 + hash(i) * 0.15) + i * 1.7, fl = Math.sin(t * 7 + i * 2) * 0.5;
+    return <group key={i} position={[c[0] + Math.cos(a) * r * (0.7 + hash(i + 3) * 0.6), c[1] + Math.sin(t * 0.8 + i) * 0.6 + hash(i + 5) * 2, c[2] + Math.sin(a) * r * 0.5]} rotation={[0, -a, 0]} scale={1.0}>
+      <CBox s={[0.7, 0.16, 0.16]} c="#f4f4f2" />
+      {[-1, 1].map((sd) => <mesh key={sd} position={[0, 0.05, sd * 0.45]} rotation={[sd * (0.3 + fl), 0, 0]}><boxGeometry args={[0.32, 0.03, 0.9]} /><Cel c="#e8eaee" /></mesh>)}
+    </group>;
+  })}</>;
+};
 export const SeaEnv: React.FC<{ coast?: boolean }> = ({ coast = true }) => {
   const t = useSec();
   return (
@@ -733,6 +824,16 @@ export const SeaEnv: React.FC<{ coast?: boolean }> = ({ coast = true }) => {
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.25, 0]} receiveShadow><planeGeometry args={[600, 600]} /><Cel c="#2f86c4" /></mesh>
       {Array.from({ length: 60 }).map((_, i) => <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[(hash(i) - 0.5) * 120 + Math.sin(t * 0.5 + i) * 0.6, -0.2, -4 - hash(i + 3) * 80]} layers={LAYER_FX}><planeGeometry args={[1.2 + hash(i + 9) * 2.5, 0.09]} /><meshBasicMaterial color={i % 3 ? "#e8f4ff" : "#9fd0f4"} /></mesh>)}
       {coast ? <Hills z={-160} n={10} colors={["#8fb87a", "#a7c48e", "#9cb8a8"]} y={-0.25} /> : null}
+      {/* background: a headland with a lighthouse and two islands, close enough to read through the haze */}
+      {coast ? <>
+        <Headland p={[-46, -0.6, -92]} s={[30, 14, 16]} light />
+        <Headland p={[38, -0.6, -118]} s={[24, 9, 12]} c="#94826c" />
+        <Headland p={[6, -0.6, -150]} s={[40, 7, 14]} c="#9a8a78" grass="#8aa874" />
+      </> : null}
+      {/* middle: a few sail boats between the liner and the coast */}
+      <SailBoat p={[-22, -0.2, -38]} s={1.1} rotY={0.4} ph={0} />
+      <SailBoat p={[18, -0.2, -52]} s={1.0} rotY={-0.6} sail="#f2c14e" ph={1.3} />
+      <SailBoat p={[-6, -0.2, -64]} s={0.9} rotY={2.6} sail="#e8f0f8" hull="#2f6fbf" ph={2.1} />
     </group>
   );
 };
