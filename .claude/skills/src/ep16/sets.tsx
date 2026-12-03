@@ -250,7 +250,7 @@ export const Bearing: React.FC<{ pos?: V3; s?: number; heat?: N; oil?: N; burnt?
       <mesh rotation={[0, 0, Math.PI / 2]} layers={LAYER_FX}>{half(1.08, 2.5)}<meshBasicMaterial color={oilC} transparent opacity={0.85 * o} side={THREE.DoubleSide} toneMapped={false} /></mesh>
       {/* shaft: bright steel with dark marks so the spin reads; glows when the oil is gone */}
       <group rotation={[t * 30, 0, 0]}>
-        <mesh rotation={[0, 0, Math.PI / 2]} castShadow layers={LAYER_INK}><cylinderGeometry args={[0.85, 0.85, 4.2, 40]} /><Cel c="#dfe3ea" emissive={HOT} ei={Math.max(0, h - 0.6) * 1.2 + b * 0.5} /></mesh>
+        <mesh rotation={[0, 0, Math.PI / 2]} castShadow layers={LAYER_INK}><cylinderGeometry args={[0.85, 0.85, 4.2, 40]} /><Cel c="#aeb6c2" k="metal" rough={0.32} emissive={HOT} ei={Math.max(0, h - 0.6) * 1.2 + b * 0.5} /></mesh>
         {[0, 1, 2].map((k2) => <mesh key={k2} rotation={[(k2 / 3) * Math.PI * 2, 0, 0]} position={[0, 0, 0]}><boxGeometry args={[4.22, 0.12, 1.72]} /><Cel c="#9aa2ae" /></mesh>)}
       </group>
       {/* oil droplets carried round by the shaft */}

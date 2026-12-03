@@ -76,7 +76,7 @@ const MountainScene: React.FC<{ dur: number; c?: ReturnType<typeof cam>; turbo?:
   <Stage look={mountainLook} dur={dur} cam={c ?? orbit([5, 3.2, 11], [0, 1.6, 0], -1.4)}>
     <Mountain />
     <Truck pos={[0, 0, 0]} rotY={0.25} turbo={turbo} smoke={smoke} />
-    {people ? <Guy spec={moss} pos={[3.6, 0, 2.2]} pose={{ armR: "point", look: -0.7 }} seed={5} /> : null}
+    {people ? <Guy spec={moss} pos={React.useContext(VerticalCtx) ? [1.5, 0, 3.6] : [3.6, 0, 2.2]} pose={{ armR: "point", look: -0.7 }} seed={5} /> : null}
     {children}
   </Stage>
 );
@@ -122,12 +122,12 @@ const Paper: React.FC<{ dur: number; c?: ReturnType<typeof cam>; who?: boolean; 
   </Stage>
 );
 const CtaShot: React.FC<P & { short?: boolean }> = ({ dur, lang, short = false }) => { const v = React.useContext(VerticalCtx); return (
-  <Stage look={hangarLook} dur={dur} cam={cam([0.4, 2.75, 6.6], [0.4, 2.75, 0.8], 40, [0.4, 2.7, 6.1], [0.4, 2.75, 0.8])}>
+  <Stage look={hangarLook} dur={dur} cam={v ? cam([-0.15, 2.75, 6.6], [-0.15, 2.75, 0.8], 40, [-0.15, 2.7, 6.1], [-0.15, 2.75, 0.8]) : cam([0.4, 2.75, 6.6], [0.4, 2.75, 0.8], 40, [0.4, 2.7, 6.1], [0.4, 2.75, 0.8])}>
     <Hangar />
     <Box size={[2.4, 0.9, 1.4]} pos={[0.4, 0.45, 0.8]} color="#8a5a3a" rough={0.55} surf="wood" />
     <CommentCTA keyword="TURBO" reply={short ? (lang === "es" ? "¡Aquí tienes el documental del turbo!" : "Here's the full turbo documentary!") : (lang === "es" ? "¡Aquí tienes las 5 costumbres del turbo!" : "Here are the 5 turbo habits!")} channel="nebuu3d" mode="both" lang={lang} position={[0.4, 2.08, 0.8]} />
-    <Guy pos={v ? [-0.78, 0, -0.15] : [-1.9, 0, 1.4]} h={v ? 2.3 : 2.4} pose={{ armR: "point", look: 0.8, face: "happy" }} />
-    <Turbo pos={v ? [1.3, 1.22, 1.25] : [3.0, 1.4, 0.4]} s={v ? 0.24 : 0.45} heat={0.5} spin={20} />
+    <Guy pos={v ? [-1.12, 0, 1.15] : [-1.9, 0, 1.4]} h={v ? 1.85 : 2.4} pose={{ armR: "point", look: 0.8, face: "happy" }} />
+    <Turbo pos={v ? [0.92, 1.2, 1.4] : [3.0, 1.4, 0.4]} s={v ? 0.24 : 0.45} heat={0.5} spin={20} />
     {/* series sign (numbers only): episode #1 of the series */}
     <Plaque text="#1" pos={[-1.9, 3.6, -0.6]} w={1.0} h={0.7} />
   </Stage>
