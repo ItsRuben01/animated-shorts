@@ -12,7 +12,7 @@
 import * as THREE from "three";
 
 export type SurfKind =
-  | "paint" | "plaster" | "concrete" | "wood" | "metal" | "gloss" | "stone" | "rubber" | "fabric" | "ground" | "cast" | "mapped" | "none";
+  | "paint" | "plaster" | "concrete" | "wood" | "metal" | "gloss" | "stone" | "rubber" | "fabric" | "ground" | "cast" | "panel" | "asphalt" | "mapped" | "none";
 
 // per kind: scale (features per metre), colour variation, grime, roughness swing, bump strength, pattern id
 const K: Record<Exclude<SurfKind, "none">, [number, number, number, number, number, number]> = {
@@ -26,7 +26,9 @@ const K: Record<Exclude<SurfKind, "none">, [number, number, number, number, numb
   rubber:   [6.0, 0.05, 0.06, 0.08, 0.40, 1],
   fabric:   [9.0, 0.08, 0.06, 0.10, 0.50, 4],
   ground:   [1.1, 0.12, 0.16, 0.20, 1.00, 1],
-  cast:     [16.0, 0.07, 0.06, 0.16, 0.55, 5],   // sand-cast iron / aluminium: fine pitted grain
+  asphalt:  [26.0, 0.16, 0.10, 0.18, 0.6, 5],   // road: fine aggregate grain, tar patches
+  panel:    [1.0, 0.05, 0.05, 0.12, 0.7, 7],    // riveted sheet-metal panels (aircraft skins)
+  cast:     [16.0, 0.045, 0.05, 0.14, 0.5, 5],   // sand-cast iron / aluminium: fine pitted grain
   mapped:   [2.5, 0.05, 0.12, 0.16, 0.30, 0],
 };
 
@@ -65,6 +67,18 @@ vec3 surfSample(vec3 p) {
   float grain = sNoise(q * 2.7 + 4.0);
   float pit = smoothstep(0.80, 0.9, sNoise(q * 1.9 + 7.0));
   h = grain * 0.55 + fine * 0.35 + n * 0.1 - pit * 0.25;
+#elif SURF_PATTERN == 7
+  // riveted aluminium skin: panel seams (rings every ~0.6 m, longitudinal every ~0.36 m), a row of domed rivets beside
+  // each seam, and a slightly different tint/roughness per panel
+  vec3 gp = p * vec3(1.6, 2.8, 2.8);
+  vec3 f3 = abs(fract(gp) - 0.5) * 2.0;
+  float seam = max(smoothstep(0.955, 0.99, f3.x), smoothstep(0.965, 0.995, max(f3.y, f3.z)));
+  float bx = smoothstep(0.86, 0.885, f3.x) * (1.0 - smoothstep(0.905, 0.93, f3.x));
+  float byz = smoothstep(0.88, 0.9, max(f3.y, f3.z)) * (1.0 - smoothstep(0.92, 0.94, max(f3.y, f3.z)));
+  float rvx = 1.0 - smoothstep(0.14, 0.3, length(fract(p.yz * 18.0) - 0.5));
+  float rvy = 1.0 - smoothstep(0.14, 0.3, length(fract(p.xz * 18.0) - 0.5));
+  float pid = sHash(floor(gp) + 3.1);
+  h = 0.55 - seam * 0.55 + (rvx * bx + rvy * byz) * 0.45 + (pid - 0.5) * 0.12 + (fine - 0.5) * 0.05;
 #elif SURF_PATTERN == 6
   // weathered rock: sediment streaks (warped bands), crack ridges, mineral grain
   float wv = sFbm(q * vec3(0.5, 0.15, 0.5) + 2.0) * 3.0;
@@ -124,6 +138,14 @@ const patch = (mat: THREE.MeshStandardMaterial, kind: Exclude<SurfKind, "none">)
   float surfH = surfS.z * SURF_BUMP * surfFade;
   ${mapped ? "#ifdef USE_MAP\n  surfH += dot(texture2D(map, vMapUv).rgb, vec3(0.299, 0.587, 0.114)) * 0.02 * surfFade;\n#endif" : ""}
   normal = surfPerturb(-vViewPosition, normal, surfH, faceDirection);`
+      )
+      .replace(
+        "#include <emissivemap_fragment>",
+        `#include <emissivemap_fragment>
+#if SURF_PATTERN == 5
+  // hot cast iron glows unevenly: the grain modulates the heat glow (no flat "plastic" orange)
+  totalEmissiveRadiance *= mix(0.7, 1.22, smoothstep(0.2, 0.8, surfS.z));
+#endif`
       );
   };
   const prevKey = mat.customProgramCacheKey?.bind(mat);

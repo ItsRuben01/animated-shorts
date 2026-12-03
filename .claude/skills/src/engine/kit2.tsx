@@ -9,7 +9,7 @@ import type { V3 } from "./Stage";
 import { LAYER_FX } from "./Stage";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { SurfKind } from "./surface";
-import { plateTex } from "./tex";
+import { plateTex, bricks } from "./tex";
 
 const TAU = Math.PI * 2;
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
@@ -179,6 +179,12 @@ const gableFill = (w: number, d: number, h: number) => {
   const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(0, h - 0.1); s.lineTo(w / 2, 0); s.closePath();
   const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2); return g;
 };
+const brickCache: Record<string, THREE.Texture> = {};
+const brickFor = (w: number) => {
+  const k = w.toFixed(1);
+  if (!brickCache[k]) { const t = bricks("#a0523a").clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w / 1.7, 1.2 / 1.8); t.needsUpdate = true; brickCache[k] = t; }
+  return brickCache[k];
+};
 export const House2: React.FC<{ p: V3; rotY?: number; w?: number; d?: number; h?: number; floors?: number; wall?: string; roof?: string; shutter?: string; seed?: number }> = ({
   p, rotY = 0, w = 7, d = 6, h = 3, floors = 2, wall = "#f1e2c6", roof = "#b9543a", shutter = "#3f7a5a", seed = 1,
 }) => {
@@ -188,8 +194,10 @@ export const House2: React.FC<{ p: V3; rotY?: number; w?: number; d?: number; h?
   const cols = Math.max(2, Math.round(w / 2.2));
   return (
     <group position={p} rotation={[0, rotY, 0]}>
-      <CBox s={[w, H, d]} p={[0, H / 2, 0]} c={wall} />
-      <CBox s={[w + 0.08, 0.5, d + 0.08]} p={[0, 0.25, 0]} c={mixc(wall, "#5a4a3a", 0.45)} />
+      <CBox s={[w, H, d]} p={[0, H / 2, 0]} c={wall} k="plaster" />
+      {seed % 2
+        ? <mesh position={[0, 0.6, 0]} castShadow receiveShadow><boxGeometry args={[w + 0.1, 1.2, d + 0.1]} /><meshStandardMaterial map={brickFor(w)} roughness={0.85} userData={{ surf: "mapped" }} /></mesh>
+        : <CBox s={[w + 0.08, 0.5, d + 0.08]} p={[0, 0.25, 0]} c={mixc(wall, "#5a4a3a", 0.45)} k="stone" />}
       <mesh geometry={fillG} position={[0, H, 0]} castShadow receiveShadow><Cel c={wall} /></mesh>
       <mesh geometry={roofG} position={[0, H, 0]} castShadow receiveShadow><Cel c={roof} /></mesh>
       <CBox s={[0.6, 1.6, 0.6]} p={[w * 0.25, H + rh * 0.7, -d * 0.15]} c={mixc(wall, "#7a5a4a", 0.4)} />
@@ -203,10 +211,18 @@ export const House2: React.FC<{ p: V3; rotY?: number; w?: number; d?: number; h?
           </group>
         ) : (
           <group key={f + ":" + c} position={[x, y, d / 2 + 0.02]}>
-            <CBox s={[1.0, 1.2, 0.06]} c="#2f4b6e" />
-            <CBox s={[1.16, 0.12, 0.14]} p={[0, -0.62, 0.04]} c="#f4efe2" />
-            <CBox s={[0.06, 1.2, 0.08]} p={[0, 0, 0.02]} c="#f4efe2" />
-            {[-0.78, 0.78].map((sx) => <CBox key={sx} s={[0.5, 1.26, 0.06]} p={[sx, 0, 0.03]} c={shutter} />)}
+            {/* deep window: stone surround, reveals, glass set back with reflections, mullions, sill + lintel, shutters */}
+            <mesh position={[0, 0, 0.005]}><planeGeometry args={[1.0, 1.2]} /><meshPhysicalMaterial color="#25384f" roughness={0.04} metalness={0.4} clearcoat={1} envMapIntensity={1.5} userData={{ surf: "none" }} /></mesh>
+            <mesh position={[0.12, -0.15, 0.003]}><planeGeometry args={[0.7, 0.7]} /><meshStandardMaterial color="#e8dcc4" roughness={0.9} transparent opacity={0.25} userData={{ surf: "none" }} /></mesh>
+            {[[-0.55, 0], [0.55, 0]].map(([sx], k2) => <CBox key={"rv" + k2} s={[0.1, 1.3, 0.16]} p={[sx, 0, 0.08]} c={mixc(wall, "#d8d0c0", 0.5)} k="stone" />)}
+            <CBox s={[1.2, 0.1, 0.16]} p={[0, 0.65, 0.08]} c={mixc(wall, "#d8d0c0", 0.5)} k="stone" />
+            <CBox s={[1.3, 0.09, 0.24]} p={[0, -0.65, 0.12]} c="#e8e2d4" k="stone" />
+            <CBox s={[0.04, 1.2, 0.04]} p={[0, 0, 0.03]} c="#f4efe2" />
+            <CBox s={[1.0, 0.04, 0.04]} p={[0, 0.15, 0.03]} c="#f4efe2" />
+            {[-0.86, 0.86].map((sx) => <group key={sx}>
+              <CBox s={[0.5, 1.26, 0.05]} p={[sx, 0, 0.05]} c={shutter} k="wood" />
+              {[-0.4, -0.2, 0, 0.2, 0.4].map((ly) => <mesh key={ly} position={[sx, ly, 0.078]}><boxGeometry args={[0.44, 0.03, 0.01]} /><meshStandardMaterial color={mixc(shutter, "#000000", 0.25)} roughness={0.7} /></mesh>)}
+            </group>)}
           </group>
         );
       }))}
@@ -223,22 +239,40 @@ export const StoneWall: React.FC<{ p: V3; len?: number; rotY?: number; h?: numbe
 );
 export const LampPost: React.FC<{ p: V3 }> = ({ p }) => (
   <group position={p}>
-    <CCyl r={0.07} h={4.2} p={[0, 2.1, 0]} c="#3a4250" />
-    <CBox s={[0.9, 0.08, 0.08]} p={[0.4, 4.15, 0]} c="#3a4250" />
-    <CBox s={[0.36, 0.18, 0.28]} p={[0.8, 4.05, 0]} c="#3a4250" />
+    <CCyl r={0.16} r2={0.2} h={0.5} p={[0, 0.25, 0]} c="#2e3440" k="metal" metal={0.7} rough={0.45} />
+    <CCyl r={0.06} r2={0.09} h={4.0} p={[0, 2.2, 0]} c="#2e3440" k="metal" metal={0.7} rough={0.45} />
+    <CBox s={[0.9, 0.06, 0.06]} p={[0.4, 4.15, 0]} c="#2e3440" k="metal" metal={0.7} rough={0.45} />
+    {/* lantern: dark cap, warm glowing glass, small halo */}
+    <mesh position={[0.82, 4.12, 0]}><coneGeometry args={[0.26, 0.16, 4]} /><meshPhysicalMaterial color="#2e3440" roughness={0.45} metalness={0.7} /></mesh>
+    <mesh position={[0.82, 3.94, 0]}><cylinderGeometry args={[0.13, 0.09, 0.22, 4]} /><meshStandardMaterial color="#ffd89a" emissive="#ffc46a" emissiveIntensity={2.2} toneMapped={false} userData={{ surf: "none" }} /></mesh>
+    <mesh position={[0.82, 3.92, 0]} layers={LAYER_FX}><sphereGeometry args={[0.32, 16, 12]} /><meshBasicMaterial color="#ffc87a" transparent opacity={0.16} depthWrite={false} toneMapped={false} /></mesh>
+  </group>
+);
+// sidewalk planter: concrete trough, soil, a rounded shrub with small flowers
+export const Planter: React.FC<{ p: V3; flower?: string }> = ({ p, flower = "#e8546a" }) => (
+  <group position={p}>
+    <CBox s={[1.4, 0.5, 0.6]} p={[0, 0.25, 0]} c="#b9b2a6" k="concrete" />
+    <CBox s={[1.3, 0.05, 0.5]} p={[0, 0.48, 0]} c="#4a3626" k="ground" />
+    {[-0.4, 0, 0.4].map((x, i) => <mesh key={x} position={[x, 0.72, 0]} scale={[0.32, 0.28, 0.26]} castShadow><icosahedronGeometry args={[1, 1]} /><Cel c={["#3f7a34", "#4f8a3c", "#3a6e30"][i]} k="fabric" /></mesh>)}
+    {Array.from({ length: 9 }).map((_, i) => <mesh key={"f" + i} position={[-0.5 + i * 0.125, 0.86 + hash(i) * 0.12, (hash(i + 3) - 0.5) * 0.3]}><sphereGeometry args={[0.04, 8, 6]} /><Cel c={i % 3 ? flower : "#f4f0e0"} /></mesh>)}
   </group>
 );
 // a road along X: asphalt, light shoulders, solid edge lines, dashed centre line, kerbs + sidewalks
 export const Road: React.FC<{ len?: number; w?: number; centre?: "dash" | "solid" | "none"; sidewalk?: boolean; z?: number }> = ({ len = 120, w = 7.5, centre = "dash", sidewalk = true, z = 0 }) => (
   <group position={[0, 0, z]}>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]} receiveShadow><planeGeometry args={[len, w]} /><Cel c="#7d8088" /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]} receiveShadow><planeGeometry args={[len, w]} /><Cel c="#6f727a" k="asphalt" rough={0.85} /></mesh>
+    {/* tar-sealed cracks + a repaired patch */}
+    {Array.from({ length: 14 }).map((_, i) => <mesh key={"cr" + i} rotation={[-Math.PI / 2, 0, hash(i + 3) * 3]} position={[-len / 2 + 4 + i * (len / 14), 0.012, (hash(i) - 0.5) * w * 0.7]} layers={LAYER_FX}><planeGeometry args={[1.2 + hash(i + 1) * 1.5, 0.03]} /><meshBasicMaterial color="#3a3c42" transparent opacity={0.7} /></mesh>)}
     {[-1, 1].map((sd) => <mesh key={sd} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, sd * (w / 2 - 0.35)]} layers={LAYER_FX}><planeGeometry args={[len, 0.14]} /><meshBasicMaterial color="#f6f6f2" /></mesh>)}
     {centre === "dash" ? Array.from({ length: Math.round(len / 6) }).map((_, i) => <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[-len / 2 + i * 6 + 1.5, 0.015, 0]} layers={LAYER_FX}><planeGeometry args={[3, 0.14]} /><meshBasicMaterial color="#f6f6f2" /></mesh>) : null}
     {centre === "solid" ? <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]} layers={LAYER_FX}><planeGeometry args={[len, 0.14]} /><meshBasicMaterial color="#f2c230" /></mesh> : null}
     {sidewalk ? [-1, 1].map((sd) => (
       <group key={"s" + sd}>
-        <CBox s={[len, 0.18, 0.25]} p={[0, 0.09, sd * (w / 2 + 0.12)]} c="#c9c6bf" />
-        <CBox s={[len, 0.16, 2.6]} p={[0, 0.08, sd * (w / 2 + 1.55)]} c="#d8d2c6" />
+        <CBox s={[len, 0.18, 0.25]} p={[0, 0.09, sd * (w / 2 + 0.12)]} c="#b9b6b0" k="stone" />
+        <CBox s={[len, 0.16, 2.6]} p={[0, 0.08, sd * (w / 2 + 1.55)]} c="#d8d2c6" k="concrete" />
+        {/* paving slab joints */}
+        {Array.from({ length: Math.round(len / 1.2) }).map((_, i) => <mesh key={"j" + i} rotation={[-Math.PI / 2, 0, 0]} position={[-len / 2 + i * 1.2, 0.162, sd * (w / 2 + 1.55)]} layers={LAYER_FX}><planeGeometry args={[0.025, 2.6]} /><meshBasicMaterial color="#a49d90" /></mesh>)}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.162, sd * (w / 2 + 1.55)]} layers={LAYER_FX}><planeGeometry args={[len, 0.025]} /><meshBasicMaterial color="#a49d90" /></mesh>
       </group>
     )) : [-1, 1].map((sd) => <mesh key={"h" + sd} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, sd * (w / 2 + 1.0)]}><planeGeometry args={[len, 2]} /><Cel c="#a89a80" /></mesh>)}
   </group>
@@ -368,6 +402,7 @@ export const TownEnv: React.FC<{ track?: boolean; roadZ?: number; seed?: number 
       {Array.from({ length: 6 }).map((_, i) => <StoneWall key={"w" + i} p={[-40 + i * 16, 0.16, roadZ - 5.3]} len={9} h={0.7} />)}
       {Array.from({ length: 10 }).map((_, i) => <Tree key={"tr" + i} p={[-50 + i * 11 + hash(i + 5) * 4, 0, roadZ - 8.5 - hash(i + 2) * 2]} s={0.9 + hash(i) * 0.5} kind={i % 3 === 0 ? "pine" : "round"} seed={i} />)}
       {Array.from({ length: 7 }).map((_, i) => <LampPost key={"l" + i} p={[-36 + i * 12, 0.16, roadZ - 4.6]} />)}
+      {Array.from({ length: 6 }).map((_, i) => <Planter key={"pt" + i} p={[-33 + i * 12, 0.16, roadZ - 5.0]} flower={["#e8546a", "#f2c230", "#8a5ad0"][i % 3]} />)}
     </>}
   </group>
 );
@@ -381,6 +416,58 @@ const strataGeo = (len: number, depth: number, h: number, seed: number) => {
   const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false });
   g.translate(0, 0, -depth / 2);
   return g;
+};
+// the cliff wall behind the road: ONE faceted rock face (no uniform bands): noise-pushed depth, overhanging ledges, a
+// jagged skyline, strata colours that undulate and break, and a cool blue-violet tint in the recesses (sky light in the
+// cracks). Flat-shaded, vertex-coloured.
+const wallCache: Record<string, THREE.BufferGeometry> = {};
+const cliffGeo = (len: number, H: number, seed: number, snow: boolean, cols: string[]) => {
+  const key = [len, H, seed, snow].join(":");
+  if (wallCache[key]) return wallCache[key];
+  const nx = 64, ny = 11;
+  let g: THREE.BufferGeometry = new THREE.PlaneGeometry(len, H, nx, ny);
+  g.translate(0, H / 2, 0);
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  const cw = len / nx, ch = H / ny;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i), y = pos.getY(i);
+    // jitter the grid so facets are irregular (no sawtooth rows), keep the borders straight
+    if (Math.abs(x) < len / 2 - 0.01) x += (hash(i * 1.7 + seed) - 0.5) * cw * 0.8;
+    if (y > 0.01 && y < H - 0.01) y += (hash(i * 2.3 + seed + 5) - 0.5) * ch * 0.7;
+    pos.setX(i, x); pos.setY(i, y);
+    const yn = y / H;
+    // big buttresses + vertical gullies (low-frequency in x), mid detail, a few strata ledges
+    const butt = vn2(x / 7 + seed, 0.5), gully = Math.pow(Math.abs(vn2(x / 4.3 + 11, seed) - 0.5) * 2, 0.5);
+    const n2 = vn2(x / 2.4 + 7, yn * 5 + seed);
+    const band = yn * 4 + (vn2(x / 18, 3 + seed) - 0.5) * 1.2 + x * 0.012;
+    const f = band - Math.floor(band);
+    const ledge = f < 0.22 ? 0.7 : 0;
+    const d = -yn * 6 + (butt - 0.5) * 4.5 + (gully - 1) * 1.6 + (n2 - 0.5) * 1.0 + ledge;
+    pos.setZ(i, d);
+    if (yn > 0.999) pos.setY(i, y + (vn2(x / 6 + seed, 1) - 0.5) * 5 + (vn2(x / 1.7, 2) - 0.5) * 1.2);
+  }
+  g = g.toNonIndexed();
+  const p2 = g.attributes.position as THREE.BufferAttribute;
+  const col = new Float32Array(p2.count * 3);
+  const c = new THREE.Color(), c2 = new THREE.Color(), cool = new THREE.Color("#6f78b8");
+  for (let i = 0; i < p2.count; i += 3) {
+    const cx = (p2.getX(i) + p2.getX(i + 1) + p2.getX(i + 2)) / 3, cy = (p2.getY(i) + p2.getY(i + 1) + p2.getY(i + 2)) / 3;
+    const cz = (p2.getZ(i) + p2.getZ(i + 1) + p2.getZ(i + 2)) / 3;
+    const yn = cy / H;
+    const bf = yn * 4 + (vn2(cx / 18, 3 + seed) - 0.5) * 1.2 + cx * 0.012 + (vn2(cx / 3, yn * 6) - 0.5) * 0.5;
+    const b0 = Math.floor(bf), fr = bf - b0;
+    const ci = (b: number) => cols[((b % cols.length) + cols.length) % cols.length];
+    c.set(ci(b0)).lerp(c2.set(ci(b0 + 1)), Math.max(0, (fr - 0.7) / 0.3) * 0.6);   // soft transition, no hard stripes
+    if (snow && yn > 0.82) c.lerp(c2.set("#eef3f8"), Math.min(1, (yn - 0.82) / 0.08));
+    c.multiplyScalar(0.9 + hash(i * 0.13 + seed) * 0.14);
+    c.lerp(c2.set("#8a5a3a"), (vn2(cx / 5 + 3, yn * 3) - 0.5) * 0.5 + 0.1);          // mineral staining
+    const recess = Math.max(0, Math.min(1, -(cz + yn * 6) / 2.4));   // gullies / overhangs = bluish shadow
+    c.lerp(cool, recess * 0.5);
+    for (let k = 0; k < 3; k++) col.set([c.r, c.g, c.b], (i + k) * 3);
+  }
+  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  return (wallCache[key] = g);
 };
 // a mesa / butte: a 13-sided frustum whose walls are pushed in and out by noise (polygonal irregularity), with sharp
 // stepped ledges at each stratum, a slightly broken flat top and vertex colours per stratum (snow cap optional). Flat-shaded.
@@ -424,7 +511,6 @@ const mesaGeo = (seed: number, W: number, H: number, snow: boolean) => {
   return (mesaCache[key] = g);
 };
 export const CanyonEnv: React.FC<{ snow?: boolean; river?: boolean; bridge?: boolean; wallZ?: number }> = ({ snow = false, river = true, bridge = true, wallZ = -26 }) => {
-  const layers = useMemo(() => Array.from({ length: 6 }).map((_, i) => strataGeo(170, 7 - i * 0.7, 1.7, i * 31)), []);
   const t = useSec();
   const cols = ["#c8643c", "#d98c4e", "#e3b878", "#c26a40", "#d9a05b", "#b85a38", "#e0b070"];
   return (
@@ -435,10 +521,15 @@ export const CanyonEnv: React.FC<{ snow?: boolean; river?: boolean; bridge?: boo
       <CBox s={[160, 1, 12]} p={[0, -0.5, 0]} c="#b98256" k="ground" />
       <Road w={6.5} sidewalk={false} z={1.5} />
       {/* the cliff wall behind: stacked strata, each set back a little */}
-      {layers.map((g, i) => <mesh key={i} geometry={g} position={[(i % 2) * 3, i * 1.3, wallZ - i * 1.1]} castShadow receiveShadow><Cel c={snow && i >= 4 ? "#eef3f8" : cols[i]} k="stone" /></mesh>)}
+      <mesh geometry={cliffGeo(170, 13, 3, snow, cols)} position={[0, -0.2, wallZ + 1.2]} castShadow receiveShadow><meshStandardMaterial vertexColors flatShading roughness={0.92} userData={{ surf: "stone" }} /></mesh>
+      {/* loose rocks on the ledge + at the foot of the wall */}
+      {Array.from({ length: 40 }).map((_, i) => <mesh key={"lr" + i} position={[-78 + i * 4 + hash(i + 31) * 3, 0.12, -6 - hash(i + 33) * 8]} rotation={[hash(i) * 3, hash(i + 1) * 3, 0]} scale={0.15 + hash(i + 35) * 0.35} castShadow receiveShadow><dodecahedronGeometry args={[1, 0]} /><Cel k="stone" c={["#b5734a", "#a8673e", "#c98a5a", "#8f5a3a"][i % 4]} /></mesh>)}
       {/* boulders + shrubs on the ledge */}
       {Array.from({ length: 16 }).map((_, i) => <mesh key={"bo" + i} position={[-70 + i * 9 + hash(i) * 4, 0.25, -4.5 - hash(i + 3) * 3]} scale={[0.6 + hash(i) * 0.9, 0.4 + hash(i + 1) * 0.6, 0.6 + hash(i + 2) * 0.6]} castShadow receiveShadow><dodecahedronGeometry args={[1, 0]} /><Cel k="stone" c={["#b5734a", "#c98a5a", "#a8673e"][i % 3]} /></mesh>)}
-      {Array.from({ length: 20 }).map((_, i) => <mesh key={"sh" + i} position={[-75 + i * 7.5 + hash(i + 8) * 3, 0.35, -3.2 - hash(i + 5) * 4]} scale={0.35 + hash(i) * 0.3} castShadow><icosahedronGeometry args={[1, 0]} /><Cel c={snow ? "#5f8a5a" : "#7a9a4a"} /></mesh>)}
+      {/* dry desert shrubs: clumps of small faceted tufts in olive / straw tones */}
+      {Array.from({ length: 26 }).map((_, i) => <group key={"sh" + i} position={[-75 + i * 5.8 + hash(i + 8) * 3, 0.05, -3.2 - hash(i + 5) * 5]} scale={0.3 + hash(i) * 0.3}>
+        {[0, 1, 2, 3].map((k2) => <mesh key={k2} position={[(hash(i * 4 + k2) - 0.5) * 1.2, 0.35 + hash(i + k2) * 0.25, (hash(i * 7 + k2) - 0.5) * 1.2]} scale={[0.55, 0.45 + hash(k2 + i) * 0.3, 0.55]} castShadow><icosahedronGeometry args={[1, 0]} /><Cel c={snow ? "#5f8a5a" : ["#9a8a52", "#8a7a46", "#a89a60", "#7a7040"][(i + k2) % 4]} k="fabric" /></mesh>)}
+      </group>)}
       {/* far mesas / buttes: faceted, noise-displaced rock with strata ledges (no smooth cylinders) */}
       {Array.from({ length: 6 }).map((_, i) => {
         const W = 9 + hash(i) * 6, H = 14 + hash(i + 3) * 12;
@@ -481,7 +572,7 @@ export const TrussBridge: React.FC<{ p: V3; len?: number; rotY?: number }> = ({ 
   );
 };
 // 3) workshop interior: skirting, door, stairs + mezzanine, shelves with tins, pegboard with tools, benches, daylight
-export const WorkshopEnv: React.FC<{ back?: number }> = ({ back = -9 }) => (
+export const WorkshopEnv: React.FC<{ back?: number; clearCentre?: boolean }> = ({ back = -9, clearCentre = false }) => (
   <group>
     <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[60, 40]} /><Cel c="#8c867c" k="concrete" rough={0.78} /></mesh>
     {[-4, 4].map((x) => <mesh key={x} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.005, 0]} layers={LAYER_FX}><planeGeometry args={[0.15, 30]} /><meshBasicMaterial color="#f2c230" /></mesh>)}
@@ -553,6 +644,7 @@ export const WorkshopEnv: React.FC<{ back?: number }> = ({ back = -9 }) => (
       {Array.from({ length: 6 }).map((_, i) => <CBox key={i} s={[4.6, 0.12, 0.2]} p={[0, 4.75 + i * 0.13, 0]} c="#9aa2ae" />)}
       {[-2.3, 2.3].map((x) => <CBox key={x} s={[0.25, 5.4, 0.3]} p={[x, 2.7, 0]} c="#6b7a8a" />)}
     </group>
+    {clearCentre ? null : <>
     {/* two-post car lift: posts, solid top beam, swing arms with rubber pads */}
     <group position={[0, 0, back + 5.5]}>
       {[-2.2, 2.2].map((x) => <group key={x}>
@@ -568,6 +660,7 @@ export const WorkshopEnv: React.FC<{ back?: number }> = ({ back = -9 }) => (
       <CBox s={[4.9, 0.42, 0.46]} p={[0, 4.2, 0]} c="#2f6fbf" />
       <CBox s={[4.2, 0.08, 0.1]} p={[0, 3.9, 0.2]} c="#1e1e24" />
     </group>
+    </>}
     {/* red tool cabinet, tyre stack, oil drums, compressor + hose reel, wall clock, posters */}
     <group position={[-3.2, 0, back + 1.0]}>
       <CBox s={[1.6, 1.1, 0.7]} p={[0, 0.65, 0]} c="#c0392b" />
@@ -591,7 +684,7 @@ export const WorkshopEnv: React.FC<{ back?: number }> = ({ back = -9 }) => (
     {[-9, 9].map((x) => <CBox key={x} s={[0.4, 0.5, 30]} p={[x, 8.6, back + 15]} c="#5a6474" k="metal" />)}
     {[-6, 6].map((x) => <group key={"lamp" + x} position={[x, 7.2, back + 6]}><CCyl r={0.02} h={1.6} p={[0, 0.8, 0]} c="#2a2a30" /><mesh rotation={[Math.PI, 0, 0]}><coneGeometry args={[0.55, 0.45, 20, 1, true]} /><Cel c="#3f6fae" side={THREE.DoubleSide} k="metal" /></mesh><GlowBulb p={[0, -0.12, 0]} r={0.16} intensity={16} dist={13} /></group>)}
     {/* middle ground: a hatchback up on the lift, tool trolley, pallets + crates, cones, a hose on the floor */}
-    <Car pos={[0, 0.62, back + 5.5]} rotY={Math.PI / 2} model="hatch" color="#3f6fae" />
+    {clearCentre ? null : <Car pos={[0, 0.62, back + 5.5]} rotY={Math.PI / 2} model="hatch" color="#3f6fae" />}
     <group position={[4.6, 0, back + 8.2]} rotation={[0, -0.4, 0]}>
       <CBox s={[1.2, 0.9, 0.6]} p={[0, 0.65, 0]} c="#c0392b" />
       {[0.4, 0.62, 0.84].map((y) => <CBox key={y} s={[1.1, 0.03, 0.02]} p={[0, y, 0.31]} c="#d8dce4" k="metal" />)}
@@ -632,16 +725,29 @@ const vn2 = (x: number, z: number) => {
 const fbm2 = (x: number, z: number) => vn2(x, z) * 0.55 + vn2(x * 2.1 + 5, z * 2.1 + 3) * 0.28 + vn2(x * 4.3 + 9, z * 4.3 + 1) * 0.17;
 /** gentle rolling relief (metres above groundY) */
 export const terrainH = (x: number, z: number) => (fbm2(x / 70, z / 70) - 0.5) * 16 + (fbm2(x / 22 + 40, z / 22) - 0.5) * 3;
-const PLOT_ROT = 0.17, PLOT_W = 34, PLOT_D = 26;
+// organic field pattern: Voronoi cells on a domain-warped plane (irregular, curved hedgerows, no chessboard), a sinuous
+// river and two dirt farm tracks. Every query is pure JS so trees / farms can be placed against it.
+const FIELD = 30;
+export const riverX = (z: number) => 34 * Math.sin(z / 55 + 0.6) + 12 * Math.sin(z / 21 + 2.0) - 18;
+const trackZ = (x: number) => -40 + 18 * Math.sin(x / 47 + 1.3) + 6 * Math.sin(x / 17);
+const trackX = (z: number) => 70 + 14 * Math.sin(z / 39 + 0.4);
 const plotOf = (x: number, z: number) => {
-  const c = Math.cos(PLOT_ROT), sn = Math.sin(PLOT_ROT);
-  const u = x * c - z * sn, v = x * sn + z * c;
-  const iu = Math.floor(u / PLOT_W), iv = Math.floor(v / PLOT_D);
-  const fu = u / PLOT_W - iu, fv = v / PLOT_D - iv;
-  const edge = Math.min(fu, 1 - fu) * PLOT_W < 0.9 || Math.min(fv, 1 - fv) * PLOT_D < 0.9;
-  const r = hash(iu * 91 + iv * 37 + 3);
-  const kind = r < 0.22 ? "forest" : r < 0.4 ? "wheat" : r < 0.55 ? "plough" : r < 0.72 ? "green" : r < 0.86 ? "meadow" : "rape";
-  return { kind, edge, u, v, r };
+  const wx = x + (fbm2(x / 40 + 11, z / 40) - 0.5) * 22, wz = z + (fbm2(x / 40, z / 40 + 7) - 0.5) * 22;
+  const gx = Math.floor(wx / FIELD), gz = Math.floor(wz / FIELD);
+  let d1 = 1e9, d2 = 1e9, id = 0;
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+    const cx = gx + i, cz = gz + j;
+    const px = (cx + 0.15 + hash(cx * 71 + cz * 13) * 0.7) * FIELD, pz = (cz + 0.15 + hash(cx * 29 + cz * 53 + 7) * 0.7) * FIELD;
+    const d = Math.hypot(wx - px, wz - pz);
+    if (d < d1) { d2 = d1; d1 = d; id = cx * 1000 + cz; } else if (d < d2) d2 = d;
+  }
+  const r = hash(id * 0.37 + 3);
+  const river = Math.abs(x - riverX(z));
+  const track = Math.min(Math.abs(z - trackZ(x)), Math.abs(x - trackX(z)));
+  const edge = d2 - d1 < 1.6;
+  const kind = r < 0.2 ? "forest" : r < 0.36 ? "wheat" : r < 0.5 ? "plough" : r < 0.68 ? "green" : r < 0.86 ? "meadow" : "rape";
+  const ang = hash(id + 9) * Math.PI;
+  return { kind, edge, u: x * Math.cos(ang) + z * Math.sin(ang), v: -x * Math.sin(ang) + z * Math.cos(ang), r, river, track };
 };
 const PLOT_COL: Record<string, [string, string]> = {
   forest: ["#2f5a2a", "#3a6630"], wheat: ["#d6b860", "#c9a64a"], plough: ["#8a6a4a", "#755a3c"],
@@ -658,14 +764,17 @@ export const ReliefTerrain: React.FC<{ y?: number; w?: number; d?: number; z0?: 
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), z = pos.getZ(i);
       const P = plotOf(x, z);
-      pos.setY(i, terrainH(x, z) + (P.edge ? 0.6 : 0));
+      const carve = 2.6 * (1 - Math.min(1, Math.max(0, (P.river - 4) / 6)));
+      pos.setY(i, terrainH(x, z) - carve + (P.edge && P.river > 9 && P.track > 2.5 ? 0.6 : 0) - (P.track < 2 ? 0.15 : 0));
       const [a, b] = PLOT_COL[P.kind];
       c.set(a); c2.set(b);
-      // crop rows / mowing stripes inside each plot = the plot "texture"
-      const rows = P.kind === "forest" ? fbm2(x / 3, z / 3) : 0.5 + 0.5 * Math.sin((P.r > 0.5 ? P.u : P.v) * (P.kind === "plough" ? 2.6 : 1.4));
-      c.lerp(c2, rows * 0.8);
-      c.multiplyScalar(0.92 + fbm2(x / 9, z / 9) * 0.16);
+      // crop rows / mowing stripes inside each plot, at each field's own angle = the plot "texture"
+      const rows = P.kind === "forest" ? fbm2(x / 3, z / 3) : 0.5 + 0.5 * Math.sin(P.u * (P.kind === "plough" ? 2.6 : 1.3));
+      c.lerp(c2, rows * 0.75);
+      c.multiplyScalar(0.9 + fbm2(x / 9, z / 9) * 0.2);
       if (P.edge) c.copy(hedge);
+      if (P.track < 2.2) c.set("#b49a6c").multiplyScalar(0.92 + fbm2(x / 2, z / 2) * 0.16);
+      if (P.river < 9) c.lerp(new THREE.Color("#6f7a4a"), Math.min(1, (9 - P.river) / 4));   // muddy banks
       col.set([c.r, c.g, c.b], i * 3);
     }
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
@@ -675,24 +784,25 @@ export const ReliefTerrain: React.FC<{ y?: number; w?: number; d?: number; z0?: 
     for (let i = 0; i < 5200 && pines.length < 1400; i++) {
       const x = (hash(i * 3 + 1) - 0.5) * w * 0.96, z = z0 + (hash(i * 7 + 2) - 0.5) * d * 0.96;
       const P = plotOf(x, z);
-      if (P.kind === "forest" && !P.edge) pines.push([x, terrainH(x, z), z, 0.8 + hash(i + 11) * 0.7]);
+      if (P.kind === "forest" && !P.edge && P.river > 10 && P.track > 3) pines.push([x, terrainH(x, z), z, 0.5 + hash(i + 11) * 1.3]);
     }
     for (let i = 0; i < 9000 && broad.length < 260; i++) {
       const x = (hash(i * 5 + 3) - 0.5) * w * 0.96, z = z0 + (hash(i * 11 + 4) - 0.5) * d * 0.96;
       const P = plotOf(x, z);
-      if (P.edge && P.kind !== "forest" && hash(i + 77) < 0.5) broad.push([x, terrainH(x, z) + 0.6, z, 0.7 + hash(i + 13) * 0.6]);
+      if ((P.edge || (P.river > 7 && P.river < 11)) && P.kind !== "forest" && P.track > 3 && hash(i + 77) < 0.5) broad.push([x, terrainH(x, z) + 0.6, z, 0.5 + hash(i + 13) * 0.9]);
     }
     const farms: [number, number, number, number][] = [];
     for (let i = 0; i < 400 && farms.length < 12; i++) {
       const x = (hash(i + 40) - 0.5) * w * 0.8, z = z0 + (hash(i + 41) - 0.5) * d * 0.8;
       const P = plotOf(x, z);
-      if (P.kind === "meadow" && !P.edge) farms.push([x, terrainH(x, z), z, hash(i + 3) * TAU]);
+      if (P.kind === "meadow" && !P.edge && P.river > 14 && P.track > 6) farms.push([x, terrainH(x, z), z, hash(i + 3) * TAU]);
     }
     return { geo: g, pines, broad, farms };
   }, [w, d, z0]);
   return (
     <group position={[0, y, 0]}>
       <mesh geometry={geo} receiveShadow userData={{ noCast: true }}><meshStandardMaterial vertexColors roughness={0.95} userData={{ surf: "ground" }} /></mesh>
+      <River z0={z0} d={d} />
       <Pines list={pines} />
       <BroadTrees list={broad} />
       {farms.map(([x, h, z, r], i) => (
@@ -704,6 +814,23 @@ export const ReliefTerrain: React.FC<{ y?: number; w?: number; d?: number; z0?: 
       ))}
     </group>
   );
+};
+// river: a ribbon following riverX(z) just under the bank tops, glossy water with a sky reflection
+const River: React.FC<{ z0: number; d: number }> = ({ z0, d }) => {
+  const geo = useMemo(() => {
+    const n = 160, pos: number[] = [], idx: number[] = [];
+    for (let i = 0; i <= n; i++) {
+      const z = z0 - d / 2 + (d * i) / n, x = riverX(z);
+      const y = terrainH(x, z) - 1.6;
+      const dx = riverX(z + 0.5) - riverX(z - 0.5), L = Math.hypot(dx, 1), nx = 1 / L, nz = -dx / L;
+      const w = 5.2 + 1.2 * Math.sin(z / 13);
+      pos.push(x - nx * w, y, z - nz * w, x + nx * w, y, z + nz * w);
+      if (i < n) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    return g;
+  }, [z0, d]);
+  return <mesh geometry={geo} receiveShadow userData={{ noCast: true }}><meshPhysicalMaterial color="#3f86b8" roughness={0.06} metalness={0.15} clearcoat={1} envMapIntensity={1.6} side={THREE.DoubleSide} userData={{ surf: "none" }} /></mesh>;
 };
 let _farmRoof: THREE.BufferGeometry | null = null;
 const farmRoof = () => (_farmRoof ??= gableGeo(6, 9, 2.4, 0.4));
@@ -750,6 +877,7 @@ export const SkyEnv: React.FC<{ groundY?: number }> = ({ groundY = -80 }) => (
     <SkyDome top="#1f6fd6" horizon="#d8ecfb" bottom="#cfe0d0" />
     <CloudField n={12} y={-14} spread={150} depth={[-12, -110]} drift={2.2} s={3.4} seed={5} />
     <CloudField n={6} y={18} spread={150} depth={[-30, -130]} drift={1.2} s={2.6} seed={11} />
+    <CloudField n={9} y={-40} spread={180} depth={[-20, -140]} drift={1.6} s={1.8} seed={23} />
     <ReliefTerrain y={groundY} />
   </group>
 );
@@ -814,7 +942,7 @@ export const CAR_SPECS: Record<CarModel, CarSpec> = {
     top: [[-2.15, 0.34], [-2.18, 0.76], [-1.75, 0.9], [0.9, 0.92], [1.8, 0.8], [2.15, 0.68], [2.16, 0.34]],
     gh: [[-1.85, 0.9], [-0.9, 1.42], [0.25, 1.43], [0.92, 0.92]], bpillar: -0.25,
     lamps: [{ y: 0.58, z: 0.52, w: 0.4, h: 0.16 }], tail: [{ y: 0.66, z: 0.55, w: 0.3, h: 0.16 }], grille: { y: 0.56, w: 0.5, h: 0.12 } },
-  hatch: { L: 4.28, W: 1.79, Wg: 1.5, r: 0.33, tw: 0.22, wb: 2.63, bottom: 0.32, n: 3.4, chrome: false,
+  hatch: { L: 4.28, W: 1.79, Wg: 1.5, r: 0.33, tw: 0.22, wb: 2.63, bottom: 0.32, n: 5.5, chrome: false,
     top: [[-2.12, 0.38], [-2.15, 0.96], [-1.6, 1.0], [0.9, 0.93], [1.95, 0.8], [2.12, 0.64], [2.13, 0.36]],
     gh: [[-2.05, 0.98], [-1.85, 1.43], [-0.1, 1.47], [0.96, 0.94]], bpillar: -0.55,
     lamps: [{ y: 0.74, z: 0.58, w: 0.42, h: 0.12 }], tail: [{ y: 0.98, z: 0.56, w: 0.36, h: 0.12 }], grille: { y: 0.5, w: 0.9, h: 0.2 } },
@@ -867,7 +995,7 @@ const carGeo = (S: CarSpec) => {
   const top = smooth(xs.map((x) => interp(S.top, x)), 4);
   const R = S.r + 0.08;
   const bot = smooth(xs.map((x) => { let y = S.bottom; for (const xw of [S.wb / 2, -S.wb / 2]) if (Math.abs(x - xw) < R) y = Math.max(y, S.r + Math.sqrt(R * R - (x - xw) ** 2) - 0.03); return y; }), 1);
-  const hwAt = (x: number) => { const u = Math.abs((2 * (x - xR)) / (xF - xR) - 1); const k = Math.max(0, (u - 0.86) / 0.14); return (S.W / 2) * Math.sqrt(Math.max(0.56, 1 - 0.44 * k * k)); };
+  const hwAt = (x: number) => { const u = Math.abs((2 * (x - xR)) / (xF - xR) - 1); const k = Math.max(0, (u - 0.9) / 0.1); return (S.W / 2) * Math.sqrt(Math.max(0.8, 1 - 0.2 * k * k)); };
   const body = loftGeo(xs.map((x, i) => ({ x, b: Math.min(bot[i], top[i] - 0.06), t: top[i], wb: hwAt(x) * 0.97, wt: hwAt(x) * 0.92 })), S.n);
   const g0 = S.gh[0][0], g3 = S.gh[3][0], M = 50;
   const gx = Array.from({ length: M + 1 }, (_, i) => g0 + ((g3 - g0) * i) / M);
@@ -1018,7 +1146,14 @@ export const Car: React.FC<{ pos?: V3; rotY?: number; color?: string; model?: Ca
       </group>; })}
       {/* bumpers with relief */}
       {[G.xF, G.xR].map((x, i) => { const by = G.botAt(x) + 0.11, half = Math.max(0.2, G.zAt(x, by) - 0.02); return <group key={"bp" + i} position={[x + (i ? 0.02 : -0.02), by, 0]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]} castShadow><capsuleGeometry args={[0.085, half * 2 - 0.17, 6, 14]} /><Cel c={S.chrome ? trim : mixc(col, "#2a2c34", 0.45)} /></mesh>
+        {S.chrome
+          ? <mesh rotation={[Math.PI / 2, 0, 0]} castShadow><capsuleGeometry args={[0.085, half * 2 - 0.17, 6, 14]} /><Cel c={trim} /></mesh>
+          : <>
+            <CBox s={[0.2, 0.2, half * 2]} c={col} />
+            <mesh position={[i ? -0.101 : 0.101, 0.05, 0]} rotation={[0, i ? -Math.PI / 2 : Math.PI / 2, 0]}><planeGeometry args={[half * 1.6, 0.022]} /><meshPhysicalMaterial color="#eef1f5" roughness={0.06} metalness={1} /></mesh>
+            <CBox s={[0.16, 0.08, half * 1.7]} p={[i ? -0.02 : 0.02, -0.12, 0]} c="#1a1c22" k="rubber" />
+            {i ? [-1, 1].map((sd) => <mesh key={sd} position={[-0.102, -0.03, sd * half * 0.78]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[0.12, 0.03]} /><meshPhysicalMaterial color="#b01a14" roughness={0.2} clearcoat={1} /></mesh>) : null}
+          </>}
         {S.chrome ? [-1, 1].map((sd) => <CBox key={sd} s={[0.12, 0.2, 0.07]} p={[i ? -0.03 : 0.03, 0.05, sd * half * 0.55]} c={trim} />) : null}
       </group>; })}
       {/* lamps: framed round lamps (classics) or LED units, inner reflector + lens */}
@@ -1044,9 +1179,34 @@ export const Car: React.FC<{ pos?: V3; rotY?: number; color?: string; model?: Ca
         const w = l.z === 0 ? Math.min(l.w, room * 2) : Math.min(l.w, room * 0.7), z = l.z === 0 ? 0 : Math.min(l.z, room - w / 2);
         return (
         <group key={"t" + i + sd} position={[G.xR - 0.004, l.y, sd * z]} rotation={[0, -Math.PI / 2, 0]}>
-          <mesh><planeGeometry args={[w + 0.03, l.h + 0.03]} /><Cel c="#1a1c22" /></mesh>
-          <mesh position={[0, 0, 0.004]}><planeGeometry args={[w, l.h]} /><Glow c="#ff3a2a" /></mesh>
+          {/* 3D lamp: black housing, chrome reflector cups behind a translucent red lens, white reversing segment */}
+          <mesh position={[0, 0, 0.012]}><boxGeometry args={[w + 0.03, l.h + 0.03, 0.03]} /><meshStandardMaterial color="#121318" roughness={0.6} /></mesh>
+          {Array.from({ length: Math.max(1, Math.round(w / 0.1)) }).map((_, k, arr) => <mesh key={k} position={[-w / 2 + (k + 0.5) * (w / arr.length), 0, 0.022]} rotation={[-Math.PI / 2, 0, 0]}><cylinderGeometry args={[Math.min(l.h * 0.38, w / arr.length * 0.4), Math.min(l.h * 0.2, 0.02), 0.02, 18]} /><meshPhysicalMaterial color="#f2f4f7" roughness={0.08} metalness={1} /></mesh>)}
+          <mesh position={[-w * 0.12, 0, 0.038]}><boxGeometry args={[w * 0.76, l.h, 0.024]} /><meshPhysicalMaterial color="#d0201a" emissive="#ff2a1a" emissiveIntensity={0.55} roughness={0.08} clearcoat={1} transparent opacity={0.82} userData={{ surf: "none" }} /></mesh>
+          <mesh position={[w * 0.38, 0, 0.038]}><boxGeometry args={[w * 0.24, l.h, 0.024]} /><meshPhysicalMaterial color="#e8ecf2" roughness={0.06} clearcoat={1} transparent opacity={0.75} userData={{ surf: "none" }} /></mesh>
         </group>); }))}
+      {/* rear detail: tailgate shut lines, rear window rubber frame, exhaust */}
+      {(() => {
+        const yb = G.botAt(G.xR) + 0.26, yt = G.topAt(G.xR) - 0.06, hz = Math.max(0.3, G.zAt(G.xR, (yb + yt) / 2) - 0.1);
+        const [r0, r1] = [S.gh[0], S.gh[1]];
+        const sl = Math.hypot(r1[0] - r0[0], r1[1] - r0[1]), sa = Math.atan2(r1[1] - r0[1], r1[0] - r0[0]);
+        return <>
+          {[[0, yb, hz * 2, 0.008], [0, yt, hz * 2, 0.008]].map(([z, y, w, h], k) => <mesh key={"sl" + k} position={[G.xR - 0.003, y, z]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[w, h]} /><meshBasicMaterial color="#121318" /></mesh>)}
+          {[-1, 1].map((sd) => <mesh key={"sv" + sd} position={[G.xR - 0.003, (yb + yt) / 2, sd * hz]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[0.008, yt - yb]} /><meshBasicMaterial color="#121318" /></mesh>)}
+          <group position={[(r0[0] + r1[0]) / 2 - 0.012, (r0[1] + r1[1]) / 2, 0]} rotation={[0, 0, sa - Math.PI / 2]}>
+            <mesh rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[ghW * 1.42, sl * 0.88]} /><meshStandardMaterial color="#111216" roughness={0.7} side={THREE.DoubleSide} userData={{ surf: "none" }} /></mesh>
+            <mesh position={[-0.003, 0, 0]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[ghW * 1.3, sl * 0.76]} /><meshPhysicalMaterial color="#3d5470" roughness={0.03} metalness={0.15} clearcoat={1} envMapIntensity={1.8} side={THREE.DoubleSide} userData={{ surf: "none" }} /></mesh>
+            {/* sky reflection streaks, rear headrests seen through the glass, high-level brake light */}
+            {[[-0.12, 0.09], [0.1, 0.05]].map(([o, wd], k) => <mesh key={"rs" + k} position={[-0.006, 0, ghW * o * 3]} rotation={[0.5, -Math.PI / 2, 0]} layers={LAYER_FX}><planeGeometry args={[wd, sl * 0.7]} /><meshBasicMaterial color="#eef4ff" transparent opacity={0.22} depthWrite={false} /></mesh>)}
+            {[-1, 1].map((sd) => <mesh key={"hr" + sd} position={[0.02, -sl * 0.2, sd * ghW * 0.42]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[ghW * 0.36, sl * 0.2]} /><meshBasicMaterial color="#1a222e" transparent opacity={0.55} /></mesh>)}
+            <mesh position={[-0.008, sl * 0.4, 0]} rotation={[0, -Math.PI / 2, 0]}><planeGeometry args={[ghW * 0.5, 0.025]} /><meshStandardMaterial color="#c0201a" emissive="#ff2a1a" emissiveIntensity={0.6} userData={{ surf: "none" }} /></mesh>
+          </group>
+          <group position={[G.xR - 0.06, G.botAt(G.xR) + 0.06, -hz * 0.75]} rotation={[0, 0, Math.PI / 2]}>
+            <mesh><cylinderGeometry args={[0.04, 0.04, 0.2, 18, 1, true]} /><meshPhysicalMaterial color="#e8ecf0" roughness={0.12} metalness={1} side={THREE.DoubleSide} /></mesh>
+            <mesh position={[0, 0.099, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.036, 16]} /><meshBasicMaterial color="#0a0a0c" side={THREE.DoubleSide} /></mesh>
+          </group>
+        </>;
+      })()}
       {/* grille: frame + horizontal slats */}
       {S.grille ? (S.grille.kidney
         ? [-1, 1].map((sd) => <group key={"k" + sd} position={[G.xF + 0.004, S.grille!.y, sd * 0.09]} rotation={[0, Math.PI / 2, 0]}>
@@ -1152,8 +1312,10 @@ export const wingGeo = (span: number, root: number, tip: number, sweep = 0.2, di
 const latheX = (prof: P2[], seg = 40) => { const g = new THREE.LatheGeometry(prof.map(([x, r]) => new THREE.Vector2(Math.max(0.001, r), x)), seg); g.rotateZ(-Math.PI / 2); return g; };
 const Propeller: React.FC<{ r: number; n?: number; spin: number; hub?: string }> = ({ r, n = 3, spin, hub = "#d8dce4" }) => (
   <group rotation={[spin, 0, 0]}>
-    <mesh rotation={[0, 0, -Math.PI / 2]} position={[r * 0.08, 0, 0]} castShadow><coneGeometry args={[r * 0.15, r * 0.42, 24]} /><Cel c={hub} /></mesh>
-    <mesh rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[r * 0.15, r * 0.15, r * 0.12, 24]} /><Cel c={hub} /></mesh>
+    {/* polished chrome spinner (cone + back plate), the old hub colour stays as a thin ring */}
+    <mesh rotation={[0, 0, -Math.PI / 2]} position={[r * 0.08, 0, 0]} castShadow><coneGeometry args={[r * 0.15, r * 0.42, 32]} /><meshPhysicalMaterial color="#eef1f5" roughness={0.05} metalness={1} clearcoat={1} envMapIntensity={1.4} /></mesh>
+    <mesh rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[r * 0.15, r * 0.15, r * 0.12, 32]} /><meshPhysicalMaterial color="#d8dde4" roughness={0.08} metalness={1} /></mesh>
+    <mesh rotation={[0, 0, Math.PI / 2]} position={[-r * 0.07, 0, 0]}><cylinderGeometry args={[r * 0.155, r * 0.155, r * 0.02, 32]} /><Cel c={hub} /></mesh>
     {Array.from({ length: n }).map((_, i) => (
       // the blade runs along +Y from the hub; its only rotation is the pitch about that same axis (no bend at the tip)
       <group key={i} rotation={[(i / n) * TAU, 0, 0]}>
@@ -1182,29 +1344,49 @@ export const Aircraft: React.FC<{ pos?: V3; rot?: V3; s?: number; kind?: "bomber
   const spin = t * 50;
   const G = useMemo(() => {
     if (kind === "bomber") return {
-      fus: latheX([[-4.6, 0.04], [-4.2, 0.2], [-3.0, 0.44], [-1.0, 0.64], [1.0, 0.68], [3.0, 0.62], [3.7, 0.53]]),
+      fusProf: [[-4.4, 0.18], [-3.0, 0.44], [-1.0, 0.64], [1.0, 0.68], [3.0, 0.62], [3.6, 0.54]], fus: latheX([[-4.6, 0.04], [-4.2, 0.2], [-3.0, 0.44], [-1.0, 0.64], [1.0, 0.68], [3.0, 0.62], [3.7, 0.53]]),
       nose: latheX([[3.69, 0.535], [3.9, 0.48], [4.1, 0.4], [4.28, 0.27], [4.38, 0.14], [4.42, 0.02]]),
-      wing: wingGeo(6.0, 2.4, 1.0, 0.45, 0.07, 0.2), tail: wingGeo(2.1, 1.1, 0.5, 0.3, 0.02, 0.12), fin: wingGeo(2.3, 2.2, 0.8, 1.1, 0, 0.12),
+      wa: [6.0, 2.4, 1.0, 0.45, 0.07], wing: wingGeo(6.0, 2.4, 1.0, 0.45, 0.07, 0.2), tail: wingGeo(2.1, 1.1, 0.5, 0.3, 0.02, 0.12), fin: wingGeo(2.3, 2.2, 0.8, 1.1, 0, 0.12),
       wingY: -0.12, wingX: 0.6, tailX: -3.7, finX: -3.5,
     };
     if (kind === "fighter") return {
-      fus: latheX([[-2.6, 0.05], [-2.2, 0.22], [-1.0, 0.52], [0.4, 0.68], [1.6, 0.7], [2.3, 0.64], [2.45, 0.42], [2.52, 0.05]]),
-      wing: wingGeo(3.0, 1.5, 0.7, 0.15, 0.09, 0.14), tail: wingGeo(1.05, 0.7, 0.35, 0.15, 0.02, 0.1), fin: wingGeo(1.2, 1.0, 0.45, 0.5, 0, 0.1),
+      fusProf: [[-2.1, 0.25], [-1.0, 0.52], [0.4, 0.68], [1.6, 0.7], [2.3, 0.64]], fus: latheX([[-2.6, 0.05], [-2.2, 0.22], [-1.0, 0.52], [0.4, 0.68], [1.6, 0.7], [2.3, 0.64], [2.45, 0.42], [2.52, 0.05]]),
+      wa: [3.0, 1.5, 0.7, 0.15, 0.09], wing: wingGeo(3.0, 1.5, 0.7, 0.15, 0.09, 0.14), tail: wingGeo(1.05, 0.7, 0.35, 0.15, 0.02, 0.1), fin: wingGeo(1.2, 1.0, 0.45, 0.5, 0, 0.1),
       wingY: -0.38, wingX: 0.55, tailX: -2.05, finX: -1.95,
     };
-    return { fus: latheX([[-2.2, 0.07], [-1.4, 0.28], [0.2, 0.44], [1.6, 0.48], [2.0, 0.42], [2.12, 0.06]], 8),
-      wing: wingGeo(3.8, 1.1, 1.1, 0, 0.02, 0.12), tail: wingGeo(1.2, 0.6, 0.4, 0.1, 0, 0.1), fin: wingGeo(1.0, 0.7, 0.35, 0.3, 0, 0.1),
+    return { fusProf: [[-1.35, 0.29], [0.2, 0.44], [1.6, 0.48], [1.95, 0.43]], fus: latheX([[-2.2, 0.07], [-1.4, 0.28], [0.2, 0.44], [1.6, 0.48], [2.0, 0.42], [2.12, 0.06]], 40),
+      wa: [3.8, 1.1, 1.1, 0, 0.02], wing: wingGeo(3.8, 1.1, 1.1, 0, 0.02, 0.12), tail: wingGeo(1.2, 0.6, 0.4, 0.1, 0, 0.1), fin: wingGeo(1.0, 0.7, 0.35, 0.3, 0, 0.1),
       wingY: 0.55, wingX: 0.75, tailX: -1.65, finX: -1.75 };
   }, [kind]);
-  const Wings: React.FC<{ y: number; x: number }> = ({ y, x }) => <>
-    <mesh geometry={G.wing} position={[x, y, 0]} castShadow receiveShadow><Cel c={color} /></mesh>
-    <mesh geometry={G.wing} position={[x, y, 0]} scale={[1, 1, -1]} castShadow receiveShadow><Cel c={color} side={THREE.DoubleSide} /></mesh>
+  // control surfaces cut into the trailing edge: ailerons on the outer span (slightly deflected), flaps inboard, dark hinge lines
+  const ctrl = (x: number, y: number, s0: number, s1: number, defl: number, key: string) => {
+    const [span, root, tip, sweep, dih] = G.wa as number[];
+    const sm = (s0 + s1) / 2, c = root + (tip - root) * sm, xTE = -sweep * sm * span - 0.75 * c, len = 0.24 * c;
+    const zc = sm * span, yy = Math.tan(dih) * zc, L = (s1 - s0) * span;
+    return [-1, 1].map((sd) => <group key={key + sd} position={[x + xTE + len / 2, y + yy + 0.012, sd * zc]}>
+      <group position={[len / 2, 0, 0]} rotation={[0, 0, -defl]}><mesh position={[-len / 2, 0, 0]} castShadow><boxGeometry args={[len, 0.022, L - 0.04]} /><Cel c={mixc(color, "#000000", 0.06)} k="panel" metal={0.35} rough={0.42} /></mesh></group>
+      <mesh position={[len / 2 + 0.006, 0.018, 0]}><boxGeometry args={[0.012, 0.012, L]} /><meshBasicMaterial color="#1a1c22" /></mesh>
+      {[-1, 1].map((e) => <mesh key={e} position={[0, 0.012, e * (L / 2 - 0.02)]}><boxGeometry args={[len, 0.014, 0.01]} /><meshBasicMaterial color="#1a1c22" /></mesh>)}
+    </group>);
+  };
+  const Wings: React.FC<{ y: number; x: number; ail?: boolean; flap?: boolean }> = ({ y, x, ail = true, flap = true }) => <>
+    <mesh geometry={G.wing} position={[x, y, 0]} castShadow receiveShadow><Cel c={color} k="panel" metal={0.35} rough={0.4} /></mesh>
+    <mesh geometry={G.wing} position={[x, y, 0]} scale={[1, 1, -1]} castShadow receiveShadow><Cel c={color} side={THREE.DoubleSide} k="panel" metal={0.35} rough={0.4} /></mesh>
+    {ail ? ctrl(x, y, 0.58, 0.95, 0.1, "ail") : null}
+    {flap ? ctrl(x, y, kind === "biplane" ? 0.16 : 0.2, 0.52, 0.05, "flap") : null}
   </>;
+  // two-tone "cheat line" stripes running along both sides of the fuselage
+  const stripes = useMemo(() => {
+    const prof = G.fusProf as P2[];
+    const mk = (a: number, l: number) => { const g = new THREE.LatheGeometry(prof.map(([x, r]) => new THREE.Vector2(Math.max(0.001, r * 1.012), x)), 6, a, l); g.rotateZ(-Math.PI / 2); return g; };
+    return [mk(-0.07, 0.12), mk(Math.PI - 0.05, 0.12), mk(0.08, 0.035), mk(Math.PI + 0.1, 0.035)];
+  }, [kind]);
   return (
     <group position={pos} rotation={rot} scale={s}>
-      <mesh geometry={G.fus} castShadow receiveShadow><Cel c={color} /></mesh>
-      <Wings y={G.wingY} x={G.wingX} />
-      {kind === "biplane" ? <Wings y={-0.42} x={0.75} /> : null}
+      <mesh geometry={G.fus} castShadow receiveShadow><Cel c={color} k="panel" metal={0.35} rough={0.4} /></mesh>
+      {stripes.map((g2, i) => <mesh key={"st" + i} geometry={g2}><Cel c={i < 2 ? accent : "#f4f1e8"} k="gloss" rough={0.3} /></mesh>)}
+      <Wings y={G.wingY} x={G.wingX} flap={kind !== "biplane"} />
+      {kind === "biplane" ? <Wings y={-0.42} x={0.75} ail={false} /> : null}
       <mesh geometry={G.tail} position={[G.tailX, 0.15, 0]} castShadow><Cel c={color} /></mesh>
       <mesh geometry={G.tail} position={[G.tailX, 0.15, 0]} scale={[1, 1, -1]} castShadow><Cel c={color} side={THREE.DoubleSide} /></mesh>
       <mesh geometry={G.fin} position={[G.finX, 0.2, 0]} rotation={[-Math.PI / 2, 0, 0]} castShadow><Cel c={color} side={THREE.DoubleSide} /></mesh>
@@ -1239,16 +1421,48 @@ export const Aircraft: React.FC<{ pos?: V3; rot?: V3; s?: number; kind?: "bomber
       {kind === "biplane" ? <>
         {[-2.6, -1.2, 1.2, 2.6].flatMap((z) => [0.35, 1.0].map((x) => <CCyl key={z + ":" + x} r={0.025} h={0.97} p={[x, 0.07, z]} c="#5a4a3a" />))}
         <CBox s={[0.3, 0.5, 0.6]} p={[1.9, 0.05, 0]} c="#3a3f4a" />
+        {/* side exhausts: three short stacks per side merging into a pipe running aft */}
+        {[-1, 1].map((sd) => <group key={"ex" + sd}>
+          {[1.35, 1.55, 1.75].map((x) => <mesh key={x} position={[x, -0.08, sd * 0.47]} rotation={[sd * 0.5, 0, 0]}><cylinderGeometry args={[0.035, 0.04, 0.16, 12]} /><meshPhysicalMaterial color="#5a4a40" roughness={0.55} metalness={0.8} userData={{ surf: "cast" }} /></mesh>)}
+          <mesh position={[1.05, -0.12, sd * 0.53]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.045, 0.05, 0.95, 14]} /><meshPhysicalMaterial color="#4a3c34" roughness={0.6} metalness={0.8} userData={{ surf: "cast" }} /></mesh>
+          <mesh position={[0.56, -0.12, sd * 0.53]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.03, 0.045, 0.06, 14, 1, true]} /><meshBasicMaterial color="#120c0a" side={THREE.DoubleSide} /></mesh>
+        </group>)}
+        {/* fixed main gear: V struts with oleo shock absorbers, axle, treaded tyres; tail skid */}
+        {[-1, 1].map((sd) => <group key={"mg" + sd}>
+          {[[0.55, 0.32], [1.15, 0.32]].map(([x0], k2) => { const a: V3 = [x0, -0.42, sd * 0.28], b: V3 = [0.85, -1.08, sd * 0.72]; const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const L = d.length(); const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); return <group key={k2} position={[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]} quaternion={q}>
+            <mesh><cylinderGeometry args={[0.025, 0.025, L, 10]} /><meshPhysicalMaterial color="#3a3f4a" roughness={0.4} metalness={0.8} /></mesh>
+            {k2 === 0 ? <><mesh position={[0, -L * 0.12, 0]}><cylinderGeometry args={[0.05, 0.05, L * 0.34, 14]} /><meshPhysicalMaterial color="#eef1f5" roughness={0.08} metalness={1} /></mesh>
+              <mesh position={[0, L * 0.1, 0]}><cylinderGeometry args={[0.06, 0.06, L * 0.12, 14]} /><meshStandardMaterial color="#141418" roughness={0.9} /></mesh></> : null}
+          </group>; })}
+          <group position={[0.85, -1.08, sd * 0.86]}>
+            <mesh rotation={[0, 0, 0]}><torusGeometry args={[0.24, 0.085, 14, 36]} /><meshStandardMaterial color="#1e1e22" roughness={0.85} userData={{ surf: "rubber" }} /></mesh>
+            {Array.from({ length: 28 }).map((_, k2) => { const a = (k2 / 28) * TAU; return <mesh key={k2} position={[Math.cos(a) * 0.322, Math.sin(a) * 0.322, 0]} rotation={[0, 0, a]}><boxGeometry args={[0.02, 0.03, 0.12]} /><meshStandardMaterial color="#18181c" roughness={0.9} /></mesh>; })}
+            <mesh><cylinderGeometry args={[0.17, 0.17, 0.1, 28]} /><meshPhysicalMaterial color="#c9ced6" roughness={0.2} metalness={1} /></mesh>
+            <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.16, 0.16, 0.11, 28]} /><meshPhysicalMaterial color="#c9ced6" roughness={0.2} metalness={1} /></mesh>
+          </group>
+        </group>)}
+        <mesh position={[0.85, -1.08, 0]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.03, 0.03, 1.8, 12]} /><meshPhysicalMaterial color="#3a3f4a" roughness={0.4} metalness={0.8} /></mesh>
+        <mesh position={[-1.95, -0.2, 0]} rotation={[0, 0, 0.9]}><cylinderGeometry args={[0.02, 0.03, 0.45, 8]} /><meshPhysicalMaterial color="#3a3f4a" roughness={0.4} metalness={0.8} /></mesh>
         {/* open cockpit behind the upper wing: dark well, padded leather coaming, seat back, small windscreen */}
         <group position={BIPLANE_COCKPIT}>
           <mesh position={[0, -0.02, 0]} scale={[1.35, 1, 1]}><cylinderGeometry args={[0.29, 0.25, 0.06, 32]} /><meshStandardMaterial color="#121014" roughness={0.9} userData={{ surf: "none" }} /></mesh>
           <mesh position={[0, 0.02, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.35, 1, 1]} castShadow><torusGeometry args={[0.3, 0.05, 12, 40]} /><Cel c="#5a3422" k="fabric" rough={0.6} /></mesh>
           <CBox s={[0.08, 0.34, 0.44]} p={[-0.36, 0.12, 0]} r={[0, 0, 0.18]} c="#6a3e26" k="fabric" />
+          {/* instrument panel facing the pilot: walnut board, four analogue dials with chrome bezels + needles */}
+          <group position={[0.3, 0.07, 0]}>
+            <mesh><boxGeometry args={[0.03, 0.17, 0.5]} /><meshStandardMaterial color="#4a2e1c" roughness={0.45} userData={{ surf: "wood" }} /></mesh>
+            {[[-0.16, 0.02], [-0.05, 0.03], [0.06, 0.03], [0.17, 0.01]].map(([z, y], i) => <group key={i} position={[-0.016, y, z]} rotation={[0, -Math.PI / 2, 0]}>
+              <mesh><circleGeometry args={[0.04, 24]} /><meshStandardMaterial color="#f2efe4" roughness={0.6} userData={{ surf: "none" }} /></mesh>
+              <mesh position={[0, 0, 0.002]}><torusGeometry args={[0.042, 0.007, 6, 24]} /><meshPhysicalMaterial color="#e8ecf0" roughness={0.1} metalness={1} /></mesh>
+              <mesh position={[0.008, 0.008, 0.003]} rotation={[0, 0, -0.8 + i * 0.5]}><planeGeometry args={[0.004, 0.034]} /><meshBasicMaterial color="#c0221a" /></mesh>
+              {Array.from({ length: 8 }).map((_, k2) => { const a = -2.2 + k2 * 0.63; return <mesh key={k2} position={[Math.sin(a) * 0.032, Math.cos(a) * 0.032, 0.002]} rotation={[0, 0, -a]}><planeGeometry args={[0.003, 0.009]} /><meshBasicMaterial color="#1e1e24" /></mesh>; })}
+            </group>)}
+          </group>
           <group position={[0.42, 0.06, 0]} rotation={[0, 0, 0.5]}>
-            <mesh position={[0, 0.11, 0]}><boxGeometry args={[0.015, 0.22, 0.4]} /><meshPhysicalMaterial color="#d8ecff" roughness={0.04} transparent opacity={0.32} clearcoat={1} depthWrite={false} userData={{ surf: "none" }} /></mesh>
-            <CBox s={[0.03, 0.03, 0.42]} p={[0, 0.22, 0]} c="#2a2a30" metal={0.8} rough={0.3} />
-            <CBox s={[0.03, 0.22, 0.03]} p={[0, 0.11, 0.2]} c="#2a2a30" metal={0.8} rough={0.3} />
-            <CBox s={[0.03, 0.22, 0.03]} p={[0, 0.11, -0.2]} c="#2a2a30" metal={0.8} rough={0.3} />
+            <mesh position={[-0.32, 0.11, 0]}><cylinderGeometry args={[0.32, 0.32, 0.22, 28, 1, true, Math.PI / 2 - 0.68, 1.36]} /><meshPhysicalMaterial color="#d8ecff" roughness={0.04} transparent opacity={0.32} clearcoat={1} depthWrite={false} userData={{ surf: "none" }} /></mesh>
+            <group position={[-0.32, 0.222, 0]} rotation={[Math.PI / 2, 0, 0]}><mesh rotation={[0, 0, -0.68]}><torusGeometry args={[0.32, 0.012, 6, 28, 1.36]} /><meshPhysicalMaterial color="#c9ced6" roughness={0.15} metalness={1} /></mesh></group>
+            <CBox s={[0.025, 0.22, 0.025]} p={[-0.07, 0.11, 0.2]} c="#c9ced6" metal={1} rough={0.15} />
+            <CBox s={[0.025, 0.22, 0.025]} p={[-0.07, 0.11, -0.2]} c="#c9ced6" metal={1} rough={0.15} />
           </group>
         </group>
         <group position={[2.18, 0, 0]}><Propeller r={1.0} n={2} spin={spin} hub="#8a6a4a" /></group>

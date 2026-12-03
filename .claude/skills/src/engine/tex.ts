@@ -402,3 +402,22 @@ export const woodGrain = (base = "#9a6a42", rep: [number, number] = [1, 1]) =>
     g.globalAlpha = 1;
     speckle(g, r, 512, 512, 2500, 0.1);
   }, rep);
+
+/** honeycomb mesh for air intakes: dark hex cells with a thin satin rim (transparent between rims). */
+let _honey: THREE.CanvasTexture | null = null;
+export const honeycombTex = () => {
+  if (_honey) return _honey;
+  const W = 512, H = 128, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#07080a"; g.fillRect(0, 0, W, H);
+  const r = 11, dx = r * Math.sqrt(3), dy = r * 1.5;
+  g.lineWidth = 3.2; g.strokeStyle = "#3a3e46";
+  for (let row = -1; row * dy < H + r; row++) for (let col = -1; col * dx < W + r; col++) {
+    const cx = col * dx + (row % 2 ? dx / 2 : 0), cy = row * dy;
+    g.beginPath();
+    for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + (k * Math.PI) / 3; const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a); k ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.closePath(); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return (_honey = t);
+};

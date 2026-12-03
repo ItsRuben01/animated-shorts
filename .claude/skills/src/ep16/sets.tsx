@@ -3,7 +3,7 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { Box, Cyl } from "../engine/kit";
-import { painted, brushed, signTex, isDark } from "../engine/tex";
+import { painted, brushed, signTex, isDark, honeycombTex } from "../engine/tex";
 import type { V3 } from "../engine/Stage";
 import { LAYER_FX, LAYER_INK } from "../engine/Stage";
 import { useT } from "../ep6/sets";
@@ -28,8 +28,8 @@ export const AIR = "#7fc8ff";
 export const GAS = "#ff8a3a";
 
 // ---------- a flat plaque with big text (year, number, unit) ----------
-export const Plaque: React.FC<{ text: string | string[]; pos: V3; w?: number; h?: number; rotY?: number; bg?: string; fg?: string; pop?: N; mirror?: boolean }> = ({
-  text, pos, w = 2.2, h = 1.0, rotY = 0, bg = "#1c2340", fg = "#f2c14e", pop = 1, mirror = false,
+export const Plaque: React.FC<{ text: string | string[]; pos: V3; w?: number; h?: number; rotY?: number; bg?: string; fg?: string; pop?: N; mirror?: boolean; wall?: boolean }> = ({
+  text, pos, w = 2.2, h = 1.0, rotY = 0, bg = "#1c2340", fg = "#f2c14e", pop = 1, mirror = false, wall = false,
 }) => {
   const t = useT();
   const k = ease(clamp(num(pop, t)));
@@ -37,6 +37,24 @@ export const Plaque: React.FC<{ text: string | string[]; pos: V3; w?: number; h?
   const tex = useMemo(() => signTex(lines, bg, fg, 1024, 1024 * (h / w)), [lines.join("|"), bg, fg, w, h]);
   if (k <= 0.01) return null;
   const dark = isDark(bg);
+  if (wall) {
+    // industrial wall plate: bevelled brushed-steel plate, 4 countersunk screws, the printed face inset on it
+    const W = w + 0.22, H = h + 0.22;
+    return (
+      <group position={pos} rotation={[0, rotY, 0]}>
+        <Box size={[W, H, 0.06]} color="#9aa3ad" rough={0.32} surf="metal" />
+        {[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([sx, sy], i) => (
+          <mesh key={i} position={[sx * (W / 2 - 0.07), sy * (H / 2 - 0.07), 0.032]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.03, 0.03, 0.012, 16]} /><meshPhysicalMaterial color="#c9ced6" roughness={0.25} metalness={1} />
+          </mesh>
+        ))}
+        <mesh position={[0, 0, 0.033]}>
+          <planeGeometry args={[w, h]} />
+          <meshStandardMaterial map={tex} roughness={0.5} transparent alphaTest={0.5} userData={{ surf: "none" }} />
+        </mesh>
+      </group>
+    );
+  }
   // modern editorial panel: thin rounded slab + the panel face (same aspect as the texture, never stretched)
   return (
     <group position={pos} rotation={[0, rotY, 0]} scale={[0.01 + 0.99 * k, 0.01 + 0.99 * k, 1]}>
@@ -51,8 +69,49 @@ export const Plaque: React.FC<{ text: string | string[]; pos: V3; w?: number; h?
 
 // ---------- the workshop (chapter hub + turbo hero): kit v2 daylight workshop ----------
 // (the room HDR stays on so the metal of the turbo / engine keeps its reflections)
-export const Studio: React.FC = () => <group><Env intensity={0.55} /><WorkshopEnv back={-12} /></group>;
-export const Hangar: React.FC<{ z?: number; bench?: boolean; warm?: boolean }> = () => <Studio />;
+export const Studio: React.FC<{ clear?: boolean }> = ({ clear = false }) => <group><Env intensity={0.55} /><WorkshopEnv back={-12} clearCentre={clear} /></group>;
+// `clear`: no lift / car in the centre of the back wall (for diagrams that need a clean background)
+export const Hangar: React.FC<{ z?: number; bench?: boolean; warm?: boolean; clear?: boolean }> = ({ clear }) => <Studio clear={clear} />;
+
+// smooth aerodynamic streamlines: each path p(u) becomes a thin tube with bright "comet" pulses running along it
+// (an animated dash texture), on the FX layer. Reads as airflow, not as a ring of balls.
+let _dashImg: HTMLCanvasElement | null = null;
+const dashImage = () => {
+  if (_dashImg) return _dashImg;
+  const c = document.createElement("canvas"); c.width = 256; c.height = 4;
+  const g = c.getContext("2d")!;
+  const gr = g.createLinearGradient(0, 0, 256, 0);
+  gr.addColorStop(0, "rgb(0,0,0)"); gr.addColorStop(0.55, "rgb(60,60,60)"); gr.addColorStop(0.9, "rgb(255,255,255)"); gr.addColorStop(1, "rgb(0,0,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 4);
+  return (_dashImg = c);
+};
+export const FlowLines: React.FC<{ paths: ((u: number) => V3)[]; color?: string; r?: number; speed?: number; on?: N; pulses?: number }> = ({
+  paths, color = AIR, r = 0.018, speed = 0.6, on = 1, pulses = 3,
+}) => {
+  const t = useT();
+  const k = clamp(num(on, t));
+  const items = useMemo(() => paths.map((p, i) => {
+    const pts = Array.from({ length: 64 }, (_, j) => new THREE.Vector3(...p(j / 63)));
+    const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, r, 6, false);
+    const tex = new THREE.CanvasTexture(dashImage());
+    tex.wrapS = THREE.RepeatWrapping; tex.repeat.set(pulses, 1);
+    return { geo, tex, ph: hash(i + 5) };
+  }), [paths.length, r, pulses]);
+  if (k <= 0.01) return null;
+  return (
+    <group>
+      {items.map((it, i) => {
+        it.tex.offset.x = -(t * speed + it.ph) * 1;
+        return (
+          <group key={i}>
+            <mesh geometry={it.geo} layers={LAYER_FX}><meshBasicMaterial color={color} alphaMap={it.tex} transparent opacity={k} depthWrite={false} toneMapped={false} /></mesh>
+            <mesh geometry={it.geo} layers={LAYER_FX} scale={1}><meshBasicMaterial color={color} transparent opacity={0.14 * k} depthWrite={false} toneMapped={false} /></mesh>
+          </group>
+        );
+      })}
+    </group>
+  );
+};
 
 // a stream of small spheres along a path p(u) (u 0..1), flowing at `speed`
 export const Stream: React.FC<{ path: (u: number) => V3; n?: number; color?: string; size?: number; speed?: number; on?: N; glow?: boolean; jitter?: number }> = ({
@@ -184,8 +243,13 @@ export const OldCar: React.FC<{ pos?: V3; rotY?: number; color?: string; spoiler
       <Car model={model} color={color} roll={-0.05 * j} spin={spin}>
         {spoiler ? (
           <group position={[xF - 0.02, 0.22, 0]} rotation={[0, Math.PI / 2, 0]}>
-            <CBox s={[S.W * 0.9, 0.14, 0.16]} c="#1e1e24" />
-            <Plaque text="turbo" pos={[0, 0, 0.09]} w={1.0} h={0.12} bg="#1e1e24" fg="#f2c14e" mirror />
+            {/* front air dam with a deep intake: satin frame, honeycomb mesh set back in a black duct, 3 horizontal louvres */}
+            <CBox s={[S.W * 0.9, 0.14, 0.16]} c="#1e1e24" k="paint" rough={0.5} />
+            <mesh position={[0, -0.005, 0.07]}><boxGeometry args={[S.W * 0.62, 0.09, 0.04]} /><meshStandardMaterial color="#050506" roughness={0.9} userData={{ surf: "none" }} /></mesh>
+            <mesh position={[0, -0.005, 0.087]}><planeGeometry args={[S.W * 0.6, 0.08]} /><meshStandardMaterial map={honeycombTex()} roughness={0.55} metalness={0.4} userData={{ surf: "none" }} /></mesh>
+            {[-0.025, 0, 0.025].map((y) => <mesh key={y} position={[0, y - 0.005, 0.095]}><boxGeometry args={[S.W * 0.6, 0.007, 0.018]} /><meshPhysicalMaterial color="#2a2d33" roughness={0.35} metalness={0.8} /></mesh>)}
+            {[[0, 0.048, S.W * 0.64, 0.01], [0, -0.058, S.W * 0.64, 0.01]].map(([x, y, w, h], i) => <mesh key={"fr" + i} position={[x, y, 0.092]}><boxGeometry args={[w, h, 0.02]} /><meshPhysicalMaterial color="#9aa1aa" roughness={0.3} metalness={1} /></mesh>)}
+            {[-1, 1].map((sd) => <mesh key={"fs" + sd} position={[sd * S.W * 0.315, -0.005, 0.092]}><boxGeometry args={[0.01, 0.105, 0.02]} /><meshPhysicalMaterial color="#9aa1aa" roughness={0.3} metalness={1} /></mesh>)}
           </group>
         ) : null}
         {/* side stripes: only on the doors, strictly between the front and rear wheel arches (never over arches or tyres) */}
