@@ -82,7 +82,7 @@ export const GlowBulb: React.FC<{ p?: V3; r?: number; c?: string; intensity?: nu
 // ======================================================================================
 // SKY, CLOUDS, HILLS, TREES
 // ======================================================================================
-export const SkyDome: React.FC<{ top?: string; horizon?: string; bottom?: string; r?: number }> = ({ top = "#2f7fe0", horizon = "#f6efe0", bottom = "#d7e6ee", r = 360 }) => {
+export const SkyDome: React.FC<{ top?: string; horizon?: string; bottom?: string; r?: number }> = ({ top = "#2a6ccc", horizon = "#e6edf3", bottom = "#d7e6ee", r = 360 }) => {
   const mat = useMemo(() => new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: { top: { value: new THREE.Color(top) }, horizon: { value: new THREE.Color(horizon) }, bottom: { value: new THREE.Color(bottom) } },
@@ -533,7 +533,7 @@ export const CanyonEnv: React.FC<{ snow?: boolean; river?: boolean; bridge?: boo
   const cols = ["#9c6a48", "#b98e62", "#cfae84", "#86603f", "#ad8257", "#70503a", "#c09a70"];
   return (
     <group>
-      <SkyDome top="#4a8fe0" horizon="#ffe0b8" />
+      <SkyDome top="#2c6fcf" horizon="#e4ecf3" />
       <CloudField n={7} y={30} />
       {/* ledge with the road */}
       <CBox s={[160, 1, 12]} p={[0, -0.5, 0]} c="#9c7c5c" k="ground" />
@@ -728,7 +728,7 @@ export const SeaEnv: React.FC<{ coast?: boolean }> = ({ coast = true }) => {
   const t = useSec();
   return (
     <group>
-      <SkyDome top="#4f95e0" horizon="#fdf0dc" />
+      <SkyDome top="#2a6ccc" horizon="#e2ebf3" />
       <CloudField n={9} y={16} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.25, 0]} receiveShadow><planeGeometry args={[600, 600]} /><Cel c="#2f86c4" /></mesh>
       {Array.from({ length: 60 }).map((_, i) => <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[(hash(i) - 0.5) * 120 + Math.sin(t * 0.5 + i) * 0.6, -0.2, -4 - hash(i + 3) * 80]} layers={LAYER_FX}><planeGeometry args={[1.2 + hash(i + 9) * 2.5, 0.09]} /><meshBasicMaterial color={i % 3 ? "#e8f4ff" : "#9fd0f4"} /></mesh>)}
@@ -896,7 +896,7 @@ const BroadTrees: React.FC<{ list: [number, number, number, number][] }> = ({ li
 };
 export const SkyEnv: React.FC<{ groundY?: number }> = ({ groundY = -80 }) => (
   <group>
-    <SkyDome top="#1f6fd6" horizon="#d8ecfb" bottom="#cfe0d0" />
+    <SkyDome top="#1658c0" horizon="#cddff0" bottom="#cfe0d0" />
     <CloudField n={12} y={-14} spread={150} depth={[-12, -110]} drift={2.2} s={3.4} seed={5} />
     <CloudField n={6} y={18} spread={150} depth={[-30, -130]} drift={1.2} s={2.6} seed={11} />
     <CloudField n={9} y={-40} spread={180} depth={[-20, -140]} drift={1.6} s={1.8} seed={23} />
@@ -1609,6 +1609,42 @@ export const Ship: React.FC<{ pos?: V3; s?: number; smoke?: N; speed?: number; h
         {Array.from({ length: 16 }).map((_, i) => { const u = (t * 0.35 * speed + i / 16) % 1; return <mesh key={"wk" + i} position={[-L / 2 - u * 16, -0.2, (hash(i) - 0.5) * (1.2 + u * 5)]} rotation={[-Math.PI / 2, 0, (hash(i + 4) - 0.5) * 0.6]} layers={LAYER_FX}><planeGeometry args={[1.6 + u * 1.5, 0.35 + u * 0.4]} /><meshBasicMaterial color="#f4faff" transparent opacity={0.85 * (1 - u)} /></mesh>; })}
         {[-1, 1].map((sd) => Array.from({ length: 10 }).map((_, i) => { const u = i / 9; return <mesh key={"wv" + sd + i} position={[-L / 2 - u * 18, -0.2, sd * (B / 2 + u * 6)]} rotation={[-Math.PI / 2, 0, sd * 0.32]} layers={LAYER_FX}><planeGeometry args={[2.0, 0.16]} /><meshBasicMaterial color="#e8f4ff" transparent opacity={0.8 * (1 - u)} /></mesh>; }))}
       </> : null}
+    </group>
+  );
+};
+
+// 5) "tech reveal" stage (reference: Kinetic Studios' build-up shots): an infinite dark floor with a fine radial
+// measuring grid (rings + spokes) that fades into black, a soft pool of light under the subject and a cool rim.
+// Reads as an engineering showroom / CAD viewport; the subject carries the image, nothing else competes.
+export const TechStage: React.FC<{ r?: number; accent?: string }> = ({ r = 40, accent = "#7fd6ff" }) => {
+  const grid = useMemo(() => {
+    const N = 2048, c = document.createElement("canvas"); c.width = c.height = N;
+    const g = c.getContext("2d")!; const k = N / (2 * r), cx = N / 2;
+    g.fillStyle = "#000"; g.fillRect(0, 0, N, N);
+    g.strokeStyle = "#fff";
+    for (let d = 2; d < r; d += 2) {                       // a ring every 2 units, brighter every 10, fading out
+      const a = Math.exp(-d * 0.05) * (d % 10 === 0 ? 1 : 0.45);
+      g.globalAlpha = a; g.lineWidth = d % 10 === 0 ? 3 : 1.6;
+      g.beginPath(); g.arc(cx, cx, d * k, 0, Math.PI * 2); g.stroke();
+    }
+    for (let i = 0; i < 24; i++) {                        // radial spokes, kept off the centre
+      const an = (i / 24) * Math.PI * 2;
+      const gr = g.createLinearGradient(cx + Math.cos(an) * 3 * k, cx + Math.sin(an) * 3 * k, cx + Math.cos(an) * r * k, cx + Math.sin(an) * r * k);
+      gr.addColorStop(0, "rgba(255,255,255,0.35)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+      g.globalAlpha = 1; g.strokeStyle = gr; g.lineWidth = 1.4;
+      g.beginPath(); g.moveTo(cx + Math.cos(an) * 3 * k, cx + Math.sin(an) * 3 * k); g.lineTo(cx + Math.cos(an) * r * k, cx + Math.sin(an) * r * k); g.stroke();
+    }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  }, [r]);
+  return (
+    <group>
+      {/* glossy black epoxy floor: real reflections + shadows, the grid glows faintly through */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[r, 96]} />
+        <meshStandardMaterial color="#14171c" roughness={0.32} metalness={0.2} emissive={accent} emissiveMap={grid} emissiveIntensity={0.55} envMapIntensity={0.8} userData={{ surf: "none" }} />
+      </mesh>
+      {/* black cyclorama so reflections / IBL never pick up a room */}
+      <mesh><sphereGeometry args={[r * 1.6, 32, 16]} /><meshBasicMaterial color="#030405" side={THREE.BackSide} /></mesh>
     </group>
   );
 };

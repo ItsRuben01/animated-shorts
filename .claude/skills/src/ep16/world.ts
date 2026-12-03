@@ -18,11 +18,11 @@ export const studioLook: Look = { ...dayLook, fog: "#d9cdb8", fogNear: 28, fogFa
 // glowing-turbine close-ups: same workshop, a touch more bloom so the red heat reads
 export const glowLook: Look = { ...studioLook, bloom: 0.42, aperture: 0.62, particles: "sparks" };
 export const mountainLook: Look = { ...dayLook, envKind: "sky", cool: "#6f8cb8", grade: 0.5, saturation: 1.08, fog: "#e8eef6", sun: { pos: [14, 22, 10], color: "#fff8ec", intensity: 2.4, shadow: 30 } };
-export const seaLook: Look = { ...dayLook, envKind: "sky", fog: "#fdf0dc", fogNear: 60, fogFar: 320, sun: { pos: [-14, 20, 12], color: "#fff4e0", intensity: 2.4, shadow: 30 } };
-export const skyLook: Look = { ...dayLook, envKind: "sky", fog: "#d8ecfb", fogNear: 120, fogFar: 380 };
+export const seaLook: Look = { ...dayLook, envKind: "sky", cool: "#6f8cb8", grade: 0.5, saturation: 1.08, fog: "#e4edf5", fogNear: 60, fogFar: 320, sun: { pos: [-14, 20, 12], color: "#fff4e0", intensity: 2.4, shadow: 30 } };
+export const skyLook: Look = { ...dayLook, envKind: "sky", cool: "#6f8cb8", warm: "#ffd8a8", grade: 0.4, saturation: 1.14, exposure: 0.88, fog: "#b9d2ec", fogNear: 160, fogFar: 520 };
 export const seventiesLook: Look = { ...studioLook, sun: { pos: [10, 14, 12], color: "#ffdcaa", intensity: 2.0, shadow: 16 }, warm: "#ffb070", grade: 0.3 };
-export const pitLook: Look = { ...dayLook, envKind: "sky", sun: { pos: [-12, 18, 12], color: "#fff4e0", intensity: 2.4, shadow: 24 } };
-export const streetLook: Look = { ...dayLook, envKind: "sky", sun: { pos: [12, 18, 14], color: "#fff4e0", intensity: 2.4, shadow: 24 } };
+export const pitLook: Look = { ...dayLook, envKind: "sky", cool: "#6f8cb8", grade: 0.5, fog: "#e6edf3", sun: { pos: [-12, 18, 12], color: "#fff4e0", intensity: 2.4, shadow: 24 } };
+export const streetLook: Look = { ...dayLook, envKind: "sky", cool: "#6f8cb8", grade: 0.5, fog: "#e6edf3", sun: { pos: [12, 18, 14], color: "#fff4e0", intensity: 2.4, shadow: 24 } };
 export const paperLook: Look = { ...studioLook, sun: { pos: [-5, 12, 9], color: "#ffe6bc", intensity: 2.2, shadow: 10 }, aperture: 0.6, warm: "#ffb070" };
 export const hangarLook: Look = studioLook;
 
@@ -35,3 +35,6 @@ export const cam = (from: V3, look: V3, fov = 40, to: V3 = from, lookTo: V3 = lo
 export const push = (from: V3, look: V3, k = 0.14, fov = 40) =>
   cam(from, look, fov, [from[0] + (look[0] - from[0]) * k, from[1] + (look[1] - from[1]) * k, from[2] + (look[2] - from[2]) * k], look);
 export const orbit = (from: V3, look: V3, dx = 1.2, fov = 40) => cam(from, look, fov, [from[0] + dx, from[1], from[2] - Math.abs(dx) * 0.15], look);
+// dark engineering showroom (TechStage): cool rim, warm key from above, no fog haze, no dust, high contrast
+export const techLook: Look = { ...studioLook, fog: "#030405", fogNear: 40, fogFar: 140, sun: { pos: [-4, 14, 8], color: "#fff1dc", intensity: 2.6, shadow: 10 },
+  hemi: { sky: "#9fb6d8", ground: "#0a0c10", intensity: 0.32 }, rim: { pos: [6, 5, -8], color: "#8fd0ff", intensity: 1.6 }, vignette: 0.42, grade: 0.35, saturation: 1.05, particles: "none", env: 0.36 };

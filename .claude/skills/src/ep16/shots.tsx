@@ -4,14 +4,14 @@
 // Tracker: 3 cards (Büchi · bombers · the flaw) flip at 40, 63, 79.
 import React from "react";
 import { Toon } from "../engine/Toon";
-import { Stage } from "../engine/Stage";
+import { Stage, LAYER_FX } from "../engine/Stage";
 import type { V3, Look } from "../engine/Stage";
 import type { ToonPose } from "../engine/draw";
 import { Counter, ProgressCards } from "../engine/Hud";
 import type { Lang } from "../engine/Hud";
 import { CommentCTA } from "../engine/CommentCTA";
 import { Box } from "../engine/kit";
-import { Cel, CBox, CanyonEnv, BIPLANE_COCKPIT } from "../engine/kit2";
+import { Cel, CBox, CanyonEnv, BIPLANE_COCKPIT, TechStage } from "../engine/kit2";
 import * as THREE from "three";
 import { guide, buchi, moss, pilot, driver } from "./cast";
 import {
@@ -19,7 +19,7 @@ import {
   Podium, Sea, SheetEngine, Street, Stream, Truck, Turbo, useT, AIR, GAS, Studio,
 } from "./sets";
 import {
-  cam, ease, glowLook, hangarLook, studioLook, mountainLook, orbit, paperLook, pitLook, push, ramp, seaLook, seventiesLook, skyLook, streetLook,
+  cam, ease, glowLook, hangarLook, studioLook, mountainLook, orbit, paperLook, pitLook, push, ramp, seaLook, seventiesLook, skyLook, streetLook, techLook,
 } from "./world";
 
 type P = { dur: number; lang: Lang };
@@ -44,15 +44,16 @@ const Rpm: React.FC<{ lang: Lang; from: number; end: number }> = ({ lang, from, 
 // the giant turbo in the hangar
 const HERO_POS: V3 = [0, 2.6, 0];
 type NF = number | ((t: number) => number);
-const Hero: React.FC<{ dur: number; c?: ReturnType<typeof cam>; look?: Look; heat?: NF; open?: NF; spin?: NF; flow?: NF; air?: NF; explode?: NF; cad?: NF; guy?: Pose | false; children?: React.ReactNode }> = ({
-  dur, c, look = studioLook, heat = 0.7, open = 0, spin = 18, flow = 1, air, explode = 0, cad = 0, guy = false, children,
+const Hero: React.FC<{ dur: number; c?: ReturnType<typeof cam>; look?: Look; tech?: boolean; heat?: NF; open?: NF; spin?: NF; flow?: NF; air?: NF; explode?: NF; cad?: NF; guy?: Pose | false; children?: React.ReactNode }> = ({
+  dur, c, look, tech = false, heat = 0.7, open = 0, spin = 18, flow = 1, air, explode = 0, cad = 0, guy = false, children,
 }) => (
-  <Stage look={look} dur={dur} cam={c ?? push([0, 3.2, 9.5], [0, 2.6, 0], 0.12)}>
-    <Studio />
+  <Stage look={look ?? (tech ? techLook : studioLook)} dur={dur} cam={c ?? push([0, 3.2, 9.5], [0, 2.6, 0], 0.12)}>
+    {tech ? <TechStage /> : <Studio />}
     {/* low glossy plinth */}
-    <mesh position={[0, 0.36, 0]} receiveShadow castShadow><cylinderGeometry args={[2.6, 2.8, 0.5, 64]} /><Cel c="#4a5466" k="paint" rough={0.45} /></mesh>
+    <mesh position={[0, 0.36, 0]} receiveShadow castShadow><cylinderGeometry args={[2.6, 2.8, 0.5, 64]} /><Cel c={tech ? "#1c2027" : "#4a5466"} k="paint" rough={tech ? 0.3 : 0.45} /></mesh>
+    {tech ? <mesh position={[0, 0.615, 0]} rotation={[-Math.PI / 2, 0, 0]} layers={LAYER_FX}><ringGeometry args={[2.47, 2.53, 96]} /><meshBasicMaterial color="#7fd6ff" toneMapped={false} /></mesh> : null}
     <mesh position={[0, 0.61, 0]} receiveShadow><cylinderGeometry args={[2.45, 2.45, 0.03, 64]} /><Cel c="#2a2d33" k="rubber" rough={0.9} /></mesh>
-    <BenchDetails />
+    {tech ? null : <BenchDetails />}
     <Turbo pos={HERO_POS} s={1.3} heat={heat} open={open} spin={spin} flow={flow} air={air} explode={explode} cad={cad} />
     {guy ? <Guy pos={[-4.4, 0, 1.6]} pose={{ armR: "point", look: 0.7, ...guy }} /> : null}
     {children}
@@ -254,10 +255,10 @@ export const SHOTS: Record<number, React.FC<P>> = {
     <FlowLines color={GAS} speed={0.8} r={0.03} pulses={2} paths={[0, 1, 2].map((j) => (u: number): [number, number, number] => [1.6 + u * 2.8, 2.55 + u * 0.7 + Math.sin(u * 9 + j * 2) * 0.06 * u, 1.0 + (j - 1) * 0.12 * (0.3 + u)])} />
   </Bench>,
   // exploded view, colour-coded like a CAD sheet: turbine (orange) · shaft · compressor (blue)
-  29: ({ dur }) => <Hero dur={dur} c={orbit([1.2, 4.0, 9.6], [0, 2.6, 0], 2.0)} open={1} heat={0.2} spin={6} explode={(t) => ease(ramp(t, 0.2, S(dur) * 0.6))} cad={(t) => ease(ramp(t, 0.3, S(dur) * 0.7))} />,
+  29: ({ dur }) => <Hero dur={dur} tech c={orbit([1.2, 4.0, 9.6], [0, 2.6, 0], 2.0)} open={1} heat={0.2} spin={6} explode={(t) => ease(ramp(t, 0.2, S(dur) * 0.6))} cad={(t) => ease(ramp(t, 0.3, S(dur) * 0.7))} />,
   30: ({ dur }) => <Hero dur={dur} look={glowLook} c={turbineClose(0.12)} open={1} heat={0.9} spin={24} />,
   31: ({ dur }) => <Hero dur={dur} c={compClose(0.14)} open={1} heat={0.5} spin={24} />,
-  32: ({ dur }) => <Hero dur={dur} c={orbit([0, 4.2, 9.0], [0, 2.6, 0], 2.4)} open={(t) => 1 - ramp(t, S(dur) * 0.5, S(dur) * 0.85)} explode={(t) => 1 - ease(ramp(t, 0.1, S(dur) * 0.55))} cad={(t) => 1 - ramp(t, 0.1, S(dur) * 0.5)} heat={0.9} />,
+  32: ({ dur }) => <Hero dur={dur} tech c={orbit([0, 4.2, 9.0], [0, 2.6, 0], 2.4)} open={(t) => 1 - ramp(t, S(dur) * 0.5, S(dur) * 0.85)} explode={(t) => 1 - ease(ramp(t, 0.1, S(dur) * 0.55))} cad={(t) => 1 - ramp(t, 0.1, S(dur) * 0.5)} heat={0.9} />,
   33: ({ dur }) => <Bench dur={dur} turbo heat={0.9} boost={(t) => ramp(t, 0.2, S(dur) * 0.8)} c={push([1.6, 3.0, 8.0], [1.4, 2.2, 0], 0.14)} />,
   34: ({ dur, lang }) => <>
     <Stage look={hangarLook} dur={dur} cam={push([0, 2.4, 6.4], [0, 2.4, 0], 0.1)}><Hangar /><Gauge pos={[0, 2.4, 0]} s={1.4} value={(t) => 0.25 + 0.5 * ease(ramp(t, 0.3, S(dur) * 0.7))} /></Stage>
