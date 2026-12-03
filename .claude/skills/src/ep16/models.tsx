@@ -878,7 +878,7 @@ export const Truck: React.FC<{ pos?: V3; rotY?: number; turbo?: boolean; heat?: 
         {[-0.73, 0, 0.73].map((z) => <mesh key={z} position={[0, 0.02, z]}><boxGeometry args={[0.04, 0.68, 0.035]} /><meshPhysicalMaterial color="#c9a24a" roughness={0.22} metalness={1} /></mesh>)}
         <mesh position={[0.01, 0.02, 0]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[1.44, 0.66]} /><meshPhysicalMaterial color="#cfe0ee" roughness={0.04} metalness={0.1} transparent opacity={0.28} clearcoat={1} envMapIntensity={2} side={THREE.DoubleSide} depthWrite={false} userData={{ surf: "none" }} /></mesh>
       </group>
-      <mesh position={[1.06, 0.24, 0]} rotation={[0, 0, Math.PI / 2]} castShadow receiveShadow><cylinderGeometry args={[2.2, 2.2, 1.18, 48, 1, false, Math.PI / 2 - 0.4, 0.8]} /><meshPhysicalMaterial color="#8a7a5a" roughness={0.9} side={THREE.DoubleSide} userData={{ surf: "fabric" }} /></mesh>
+      <mesh position={[1.06, 0.24, 0]} rotation={[0, 0, Math.PI / 2]} castShadow receiveShadow><cylinderGeometry args={[2.2, 2.2, 1.18, 48, 1, true, Math.PI / 2 - 0.4, 0.8]} /><meshPhysicalMaterial color="#8a7a5a" roughness={0.9} side={THREE.DoubleSide} userData={{ surf: "fabric" }} /></mesh>
       <mesh geometry={rbox(0.3, 0.42, 1.3, 0.08)} position={[0.72, 1.6, 0]}><meshPhysicalMaterial color="#5a3424" roughness={0.6} clearcoat={0.3} userData={{ surf: "fabric" }} /></mesh>
       {/* artillery wheels */}
       {[[-2.0, 0.48], [-0.9, 0.48], [2.3, 0.45]].flatMap(([x, r]) => [-1, 1].map((sd) => <group key={x + ":" + sd} position={[x, r, sd * 0.95]}><SpokeWheel r={r} /></group>))}
