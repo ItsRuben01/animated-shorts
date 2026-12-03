@@ -17,12 +17,12 @@ const dayLook: Look = {
 export const studioLook: Look = { ...dayLook, fog: "#d9cdb8", fogNear: 28, fogFar: 120, sun: { pos: [-7, 13, 10], color: "#ffe4bc", intensity: 2.3, shadow: 12 }, aperture: 0.62 };
 // glowing-turbine close-ups: same workshop, a touch more bloom so the red heat reads
 export const glowLook: Look = { ...studioLook, bloom: 0.42, aperture: 0.62, particles: "sparks" };
-export const mountainLook: Look = { ...dayLook, fog: "#e8eef6", sun: { pos: [14, 22, 10], color: "#fff8ec", intensity: 2.4, shadow: 30 } };
-export const seaLook: Look = { ...dayLook, fog: "#fdf0dc", fogNear: 60, fogFar: 320, sun: { pos: [-14, 20, 12], color: "#fff4e0", intensity: 2.4, shadow: 30 } };
-export const skyLook: Look = { ...dayLook, fog: "#d8ecfb", fogNear: 120, fogFar: 380 };
+export const mountainLook: Look = { ...dayLook, envKind: "sky", cool: "#6f8cb8", grade: 0.5, saturation: 1.08, fog: "#e8eef6", sun: { pos: [14, 22, 10], color: "#fff8ec", intensity: 2.4, shadow: 30 } };
+export const seaLook: Look = { ...dayLook, envKind: "sky", fog: "#fdf0dc", fogNear: 60, fogFar: 320, sun: { pos: [-14, 20, 12], color: "#fff4e0", intensity: 2.4, shadow: 30 } };
+export const skyLook: Look = { ...dayLook, envKind: "sky", fog: "#d8ecfb", fogNear: 120, fogFar: 380 };
 export const seventiesLook: Look = { ...studioLook, sun: { pos: [10, 14, 12], color: "#ffdcaa", intensity: 2.0, shadow: 16 }, warm: "#ffb070", grade: 0.3 };
-export const pitLook: Look = { ...dayLook, sun: { pos: [-12, 18, 12], color: "#fff4e0", intensity: 2.4, shadow: 24 } };
-export const streetLook: Look = { ...dayLook, sun: { pos: [12, 18, 14], color: "#fff4e0", intensity: 2.4, shadow: 24 } };
+export const pitLook: Look = { ...dayLook, envKind: "sky", sun: { pos: [-12, 18, 12], color: "#fff4e0", intensity: 2.4, shadow: 24 } };
+export const streetLook: Look = { ...dayLook, envKind: "sky", sun: { pos: [12, 18, 14], color: "#fff4e0", intensity: 2.4, shadow: 24 } };
 export const paperLook: Look = { ...studioLook, sun: { pos: [-5, 12, 9], color: "#ffe6bc", intensity: 2.2, shadow: 10 }, aperture: 0.6, warm: "#ffb070" };
 export const hangarLook: Look = studioLook;
 

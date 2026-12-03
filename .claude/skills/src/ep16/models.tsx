@@ -7,6 +7,7 @@ import React, { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import * as THREE from "three";
+import { HeadLamp, RectLamp } from "../engine/kit2";
 import { Box, Cyl } from "../engine/kit";
 import type { V3 } from "../engine/Stage";
 import { LAYER_FX } from "../engine/Stage";
@@ -502,10 +503,7 @@ export const OldCar: React.FC<{ pos?: V3; rotY?: number; color?: string; spoiler
       {/* lamps: chrome bezel + glowing lens (round classics) or LED strip (modern) */}
       {S.lights.flatMap((l, i) => [-1, 1].map((sd) => (
         <group key={i + ":" + sd} position={S.frog ? [xF - 0.45, l.y + 0.06, sd * l.z] : [xF + 0.012, l.y, sd * l.z]} rotation={[0, Math.PI / 2, 0]}>
-          {l.round ? <>
-            <mesh><torusGeometry args={[l.r ?? 0.08, 0.016, 8, 24]} /><Chrome /></mesh>
-            <mesh><circleGeometry args={[(l.r ?? 0.08) * 0.92, 24]} /><meshBasicMaterial color="#fff4d6" toneMapped={false} /></mesh>
-          </> : <mesh><planeGeometry args={[l.w ?? 0.3, l.h ?? 0.12]} /><meshBasicMaterial color={classic ? "#fff4d6" : "#e8f4ff"} toneMapped={false} /></mesh>}
+          {l.round ? <HeadLamp r={l.r ?? 0.08} /> : <RectLamp w={l.w ?? 0.3} h={l.h ?? 0.12} warm={classic} />}
         </group>
       )))}
       {S.tail.flatMap((l, i) => (l.z === 0 ? [0] : [-1, 1]).map((sd) => (

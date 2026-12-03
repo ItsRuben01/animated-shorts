@@ -417,67 +417,66 @@ const strataGeo = (len: number, depth: number, h: number, seed: number) => {
   g.translate(0, 0, -depth / 2);
   return g;
 };
-// the cliff wall behind the road: ONE faceted rock face (no uniform bands): noise-pushed depth, overhanging ledges, a
-// jagged skyline, strata colours that undulate and break, and a cool blue-violet tint in the recesses (sky light in the
-// cracks). Flat-shaded, vertex-coloured.
+// the cliff wall behind the road: ONE continuous sculpted rock face (Blender-style subdivided mesh + displacement):
+// multi-octave noise buttresses, ridged-noise gullies, eroded strata ledges (smoothstep, no steps), a weathered skyline,
+// smooth normals and per-vertex colours that blend between strata, with mineral staining and a cool blue-violet tint in
+// the recesses (sky light in the cracks). The surface pattern ("stone") adds the fine mineral grain + roughness.
 const wallCache: Record<string, THREE.BufferGeometry> = {};
+const ridged = (x: number, y: number) => 1 - Math.abs(vn2(x, y) * 2 - 1);
+const fbm4 = (x: number, y: number) => fbm2(x, y) * 0.8 + vn2(x * 8.7 + 2, y * 8.7 + 7) * 0.2;
 const cliffGeo = (len: number, H: number, seed: number, snow: boolean, cols: string[]) => {
-  const key = [len, H, seed, snow].join(":");
+  const key = [len, H, seed, snow, "v2"].join(":");
   if (wallCache[key]) return wallCache[key];
-  const nx = 64, ny = 11;
-  let g: THREE.BufferGeometry = new THREE.PlaneGeometry(len, H, nx, ny);
+  const nx = 240, ny = 44;
+  const g = new THREE.PlaneGeometry(len, H, nx, ny);
   g.translate(0, H / 2, 0);
   const pos = g.attributes.position as THREE.BufferAttribute;
-  const cw = len / nx, ch = H / ny;
+  const depth = new Float32Array(pos.count);
   for (let i = 0; i < pos.count; i++) {
-    let x = pos.getX(i), y = pos.getY(i);
-    // jitter the grid so facets are irregular (no sawtooth rows), keep the borders straight
-    if (Math.abs(x) < len / 2 - 0.01) x += (hash(i * 1.7 + seed) - 0.5) * cw * 0.8;
-    if (y > 0.01 && y < H - 0.01) y += (hash(i * 2.3 + seed + 5) - 0.5) * ch * 0.7;
-    pos.setX(i, x); pos.setY(i, y);
-    const yn = y / H;
-    // big buttresses + vertical gullies (low-frequency in x), mid detail, a few strata ledges
-    const butt = vn2(x / 7 + seed, 0.5), gully = Math.pow(Math.abs(vn2(x / 4.3 + 11, seed) - 0.5) * 2, 0.5);
-    const n2 = vn2(x / 2.4 + 7, yn * 5 + seed);
-    const band = yn * 4 + (vn2(x / 18, 3 + seed) - 0.5) * 1.2 + x * 0.012;
+    const x = pos.getX(i), y0 = pos.getY(i);
+    // weathered skyline: the top rows are lifted/lowered by smooth noise, fading into the face
+    const sky = (fbm2(x / 9 + seed, 1.3) - 0.5) * 5.5 + (vn2(x / 2.2, 2) - 0.5) * 0.9;
+    const yn0 = y0 / H;
+    const y = y0 + sky * Math.pow(yn0, 3);
+    pos.setY(i, y);
+    const yn = y0 / H;
+    const butt = fbm2(x / 11 + seed, yn * 0.8);                                    // big buttresses
+    const gully = ridged(x / 5.3 + 11, yn * 0.6 + seed);                           // vertical gullies (ridged)
+    const mid = fbm4(x / 2.6 + 7, yn * 4 + seed);                                 // mid-scale lumps
+    const band = yn * 4.2 + (fbm2(x / 20, 3 + seed) - 0.5) * 1.4 + x * 0.01;
     const f = band - Math.floor(band);
-    const ledge = f < 0.22 ? 0.7 : 0;
-    const d = -yn * 6 + (butt - 0.5) * 4.5 + (gully - 1) * 1.6 + (n2 - 0.5) * 1.0 + ledge;
+    const ledge = (1 - THREE.MathUtils.smoothstep(f, 0.0, 0.28)) * THREE.MathUtils.smoothstep(f, 0.0, 0.04) * 0.75; // eroded cornice
+    const d = -yn * 6 + (butt - 0.5) * 5.0 - (1 - gully) * 1.8 + (mid - 0.5) * 1.3 + ledge;
     pos.setZ(i, d);
-    if (yn > 0.999) pos.setY(i, y + (vn2(x / 6 + seed, 1) - 0.5) * 5 + (vn2(x / 1.7, 2) - 0.5) * 1.2);
+    depth[i] = d + yn * 6;
   }
-  g = g.toNonIndexed();
-  const p2 = g.attributes.position as THREE.BufferAttribute;
-  const col = new Float32Array(p2.count * 3);
-  const c = new THREE.Color(), c2 = new THREE.Color(), cool = new THREE.Color("#6f78b8");
-  for (let i = 0; i < p2.count; i += 3) {
-    const cx = (p2.getX(i) + p2.getX(i + 1) + p2.getX(i + 2)) / 3, cy = (p2.getY(i) + p2.getY(i + 1) + p2.getY(i + 2)) / 3;
-    const cz = (p2.getZ(i) + p2.getZ(i + 1) + p2.getZ(i + 2)) / 3;
-    const yn = cy / H;
-    const bf = yn * 4 + (vn2(cx / 18, 3 + seed) - 0.5) * 1.2 + cx * 0.012 + (vn2(cx / 3, yn * 6) - 0.5) * 0.5;
+  const col = new Float32Array(pos.count * 3);
+  const c = new THREE.Color(), c2 = new THREE.Color(), cool = new THREE.Color("#7a7fa8");
+  const ci = (b: number) => cols[((b % cols.length) + cols.length) % cols.length];
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), yn = pos.getY(i) / H;
+    const bf = yn * 4.2 + (fbm2(x / 20, 3 + seed) - 0.5) * 1.4 + x * 0.01 + (vn2(x / 3, yn * 6) - 0.5) * 0.4;
     const b0 = Math.floor(bf), fr = bf - b0;
-    const ci = (b: number) => cols[((b % cols.length) + cols.length) % cols.length];
-    c.set(ci(b0)).lerp(c2.set(ci(b0 + 1)), Math.max(0, (fr - 0.7) / 0.3) * 0.6);   // soft transition, no hard stripes
-    if (snow && yn > 0.82) c.lerp(c2.set("#eef3f8"), Math.min(1, (yn - 0.82) / 0.08));
-    c.multiplyScalar(0.9 + hash(i * 0.13 + seed) * 0.14);
-    c.lerp(c2.set("#8a5a3a"), (vn2(cx / 5 + 3, yn * 3) - 0.5) * 0.5 + 0.1);          // mineral staining
-    const recess = Math.max(0, Math.min(1, -(cz + yn * 6) / 2.4));   // gullies / overhangs = bluish shadow
-    c.lerp(cool, recess * 0.5);
-    for (let k = 0; k < 3; k++) col.set([c.r, c.g, c.b], (i + k) * 3);
+    c.set(ci(b0)).lerp(c2.set(ci(b0 + 1)), THREE.MathUtils.smoothstep(fr, 0.6, 1.0) * 0.7);
+    if (snow && yn > 0.8) c.lerp(c2.set("#eef3f8"), THREE.MathUtils.smoothstep(yn, 0.8, 0.9));
+    c.lerp(c2.set("#7e5034"), Math.max(0, (vn2(x / 4 + 3, yn * 3) - 0.45) * 0.6));   // mineral / iron staining streaks
+    c.multiplyScalar(0.92 + (vn2(x * 0.9, yn * 20) - 0.5) * 0.12);
+    c.lerp(cool, Math.max(0, Math.min(1, -depth[i] / 2.6)) * 0.28);                   // recesses: bluish sky-lit shadow
+    col.set([c.r, c.g, c.b], i * 3);
   }
   g.setAttribute("color", new THREE.BufferAttribute(col, 3));
   g.computeVertexNormals();
   return (wallCache[key] = g);
 };
-// a mesa / butte: a 13-sided frustum whose walls are pushed in and out by noise (polygonal irregularity), with sharp
-// stepped ledges at each stratum, a slightly broken flat top and vertex colours per stratum (snow cap optional). Flat-shaded.
+// a mesa / butte: a 48-sided, finely subdivided frustum sculpted by noise (lobes, gullies), with eroded rounded strata
+// cornices, a weathered top and smooth per-vertex strata colours (snow cap optional). Smooth-shaded.
 const mesaCache: Record<string, THREE.BufferGeometry> = {};
 const MESA_COLS = ["#c26a40", "#d99a62", "#cc7d4e", "#e2b27a", "#b85a38", "#e0b070"];
 const mesaGeo = (seed: number, W: number, H: number, snow: boolean) => {
-  const key = [seed, W.toFixed(2), H.toFixed(2), snow].join(":");
+  const key = [seed, W.toFixed(2), H.toFixed(2), snow, "v2"].join(":");
   if (mesaCache[key]) return mesaCache[key];
   const bands = 5;
-  let g: THREE.BufferGeometry = new THREE.CylinderGeometry(W * 0.74, W * 1.3, H, 13, bands * 3, false);
+  const g = new THREE.CylinderGeometry(W * 0.74, W * 1.3, H, 48, 36, false);
   g.translate(0, H / 2, 0);
   const pos = g.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) {
@@ -487,28 +486,46 @@ const mesaGeo = (seed: number, W: number, H: number, snow: boolean) => {
     if (r > 1e-3) {
       const a = Math.atan2(z, x);
       const ca = Math.cos(a), sa = Math.sin(a);
-      const n = vn2(ca * 1.6 + seed * 3.1, yn * 3 + sa * 1.6) * 0.6 + vn2(ca * 4 + 9 + seed, yn * 8 + sa * 4) * 0.4;
+      const n = fbm2(ca * 1.4 + seed * 3.1 + 10, yn * 1.5 + sa * 1.4 + 10) * 0.7 + ridged(ca * 4 + 9 + seed, sa * 4 + yn * 0.8) * 0.3;
       const band = yn * bands, f = band - Math.floor(band);
-      const ledge = f < 0.2 ? 0.07 : 0;              // each stratum ends in an overhanging cornice
-      const m = 0.82 + n * 0.36 + ledge;
+      const ledge = (1 - THREE.MathUtils.smoothstep(f, 0.0, 0.25)) * THREE.MathUtils.smoothstep(f, 0.0, 0.05) * 0.06;
+      const m = 0.8 + n * 0.4 + ledge;
       pos.setX(i, x * m); pos.setZ(i, z * m);
     }
-    if (yn > 0.999) pos.setY(i, y + (vn2(x * 0.3 + seed, z * 0.3) - 0.5) * 0.9);
+    if (yn > 0.999) pos.setY(i, y + (fbm2(x * 0.25 + seed, z * 0.25) - 0.5) * 1.0);
   }
-  g = g.toNonIndexed();
-  const p2 = g.attributes.position as THREE.BufferAttribute;
-  const col = new Float32Array(p2.count * 3);
-  const c = new THREE.Color();
-  for (let i = 0; i < p2.count; i += 3) {
-    // one colour per triangle (by its centroid height) so strata edges stay crisp
-    const yc = (p2.getY(i) + p2.getY(i + 1) + p2.getY(i + 2)) / 3 / H;
-    const b = Math.min(bands - 1, Math.floor(yc * bands));
-    c.set(snow && yc > 0.86 ? "#f2f5fa" : MESA_COLS[(b + seed) % MESA_COLS.length]).multiplyScalar(0.9 + hash(i * 0.37 + seed) * 0.18);
-    for (let k = 0; k < 3; k++) col.set([c.r, c.g, c.b], (i + k) * 3);
+  const col = new Float32Array(pos.count * 3);
+  const c = new THREE.Color(), c2 = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const yc = pos.getY(i) / H;
+    const bf = yc * bands + (vn2(pos.getX(i) * 0.3, pos.getZ(i) * 0.3) - 0.5) * 0.4;
+    const b = Math.floor(bf), fr = bf - b;
+    c.set(MESA_COLS[(((b + seed) % MESA_COLS.length) + MESA_COLS.length) % MESA_COLS.length])
+      .lerp(c2.set(MESA_COLS[(((b + 1 + seed) % MESA_COLS.length) + MESA_COLS.length) % MESA_COLS.length]), THREE.MathUtils.smoothstep(fr, 0.65, 1) * 0.7);
+    if (snow && yc > 0.84) c.lerp(c2.set("#f2f5fa"), THREE.MathUtils.smoothstep(yc, 0.84, 0.92));
+    col.set([c.r, c.g, c.b], i * 3);
   }
   g.setAttribute("color", new THREE.BufferAttribute(col, 3));
   g.computeVertexNormals();
   return (mesaCache[key] = g);
+};
+// loose rock / boulder: subdivided icosphere displaced by 3D-ish noise (rounded, weathered, no hard facets)
+const rockCache: Record<number, THREE.BufferGeometry> = {};
+export const rockGeo = (seed: number) => {
+  const k = Math.floor(seed) % 8;
+  if (rockCache[k]) return rockCache[k];
+  const g = new THREE.IcosahedronGeometry(1, 4);
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const n = fbm2(v.x * 1.3 + k * 7 + v.z * 0.7, v.y * 1.3 + k * 3) * 0.8 + vn2(v.x * 4 + v.y * 2 + k, v.z * 4) * 0.2;
+    const flat = v.y < -0.2 ? 0.55 + 0.45 * (1 + v.y) : 1;            // flattened base, sits on the ground
+    v.multiplyScalar((0.72 + n * 0.5) * 1).setY(v.y * flat * (0.75 + k * 0.03));
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals();
+  return (rockCache[k] = g);
 };
 export const CanyonEnv: React.FC<{ snow?: boolean; river?: boolean; bridge?: boolean; wallZ?: number }> = ({ snow = false, river = true, bridge = true, wallZ = -26 }) => {
   const t = useSec();
@@ -521,29 +538,29 @@ export const CanyonEnv: React.FC<{ snow?: boolean; river?: boolean; bridge?: boo
       <CBox s={[160, 1, 12]} p={[0, -0.5, 0]} c="#b98256" k="ground" />
       <Road w={6.5} sidewalk={false} z={1.5} />
       {/* the cliff wall behind: stacked strata, each set back a little */}
-      <mesh geometry={cliffGeo(170, 13, 3, snow, cols)} position={[0, -0.2, wallZ + 1.2]} castShadow receiveShadow><meshStandardMaterial vertexColors flatShading roughness={0.92} userData={{ surf: "stone" }} /></mesh>
+      <mesh geometry={cliffGeo(170, 13, 3, snow, cols)} position={[0, -0.2, wallZ + 1.2]} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.9} userData={{ surf: "stone" }} /></mesh>
       {/* loose rocks on the ledge + at the foot of the wall */}
-      {Array.from({ length: 40 }).map((_, i) => <mesh key={"lr" + i} position={[-78 + i * 4 + hash(i + 31) * 3, 0.12, -6 - hash(i + 33) * 8]} rotation={[hash(i) * 3, hash(i + 1) * 3, 0]} scale={0.15 + hash(i + 35) * 0.35} castShadow receiveShadow><dodecahedronGeometry args={[1, 0]} /><Cel k="stone" c={["#b5734a", "#a8673e", "#c98a5a", "#8f5a3a"][i % 4]} /></mesh>)}
+      {Array.from({ length: 40 }).map((_, i) => <mesh geometry={rockGeo(i + 3)} key={"lr" + i} position={[-78 + i * 4 + hash(i + 31) * 3, 0.12, -6 - hash(i + 33) * 8]} rotation={[hash(i) * 3, hash(i + 1) * 3, 0]} scale={0.15 + hash(i + 35) * 0.35} castShadow receiveShadow><Cel k="stone" c={["#b5734a", "#a8673e", "#c98a5a", "#8f5a3a"][i % 4]} /></mesh>)}
       {/* boulders + shrubs on the ledge */}
-      {Array.from({ length: 16 }).map((_, i) => <mesh key={"bo" + i} position={[-70 + i * 9 + hash(i) * 4, 0.25, -4.5 - hash(i + 3) * 3]} scale={[0.6 + hash(i) * 0.9, 0.4 + hash(i + 1) * 0.6, 0.6 + hash(i + 2) * 0.6]} castShadow receiveShadow><dodecahedronGeometry args={[1, 0]} /><Cel k="stone" c={["#b5734a", "#c98a5a", "#a8673e"][i % 3]} /></mesh>)}
+      {Array.from({ length: 16 }).map((_, i) => <mesh geometry={rockGeo(i + 3)} key={"bo" + i} position={[-70 + i * 9 + hash(i) * 4, 0.25, -4.5 - hash(i + 3) * 3]} scale={[0.6 + hash(i) * 0.9, 0.4 + hash(i + 1) * 0.6, 0.6 + hash(i + 2) * 0.6]} castShadow receiveShadow><Cel k="stone" c={["#b5734a", "#c98a5a", "#a8673e"][i % 3]} /></mesh>)}
       {/* dry desert shrubs: clumps of small faceted tufts in olive / straw tones */}
       {Array.from({ length: 26 }).map((_, i) => <group key={"sh" + i} position={[-75 + i * 5.8 + hash(i + 8) * 3, 0.05, -3.2 - hash(i + 5) * 5]} scale={0.3 + hash(i) * 0.3}>
-        {[0, 1, 2, 3].map((k2) => <mesh key={k2} position={[(hash(i * 4 + k2) - 0.5) * 1.2, 0.35 + hash(i + k2) * 0.25, (hash(i * 7 + k2) - 0.5) * 1.2]} scale={[0.55, 0.45 + hash(k2 + i) * 0.3, 0.55]} castShadow><icosahedronGeometry args={[1, 0]} /><Cel c={snow ? "#5f8a5a" : ["#9a8a52", "#8a7a46", "#a89a60", "#7a7040"][(i + k2) % 4]} k="fabric" /></mesh>)}
+        {[0, 1, 2, 3].map((k2) => <mesh key={k2} position={[(hash(i * 4 + k2) - 0.5) * 1.2, 0.35 + hash(i + k2) * 0.25, (hash(i * 7 + k2) - 0.5) * 1.2]} scale={[0.55, 0.45 + hash(k2 + i) * 0.3, 0.55]} castShadow><icosahedronGeometry args={[1, 2]} /><Cel c={snow ? "#5f8a5a" : ["#9a8a52", "#8a7a46", "#a89a60", "#7a7040"][(i + k2) % 4]} k="fabric" /></mesh>)}
       </group>)}
       {/* far mesas / buttes: faceted, noise-displaced rock with strata ledges (no smooth cylinders) */}
       {Array.from({ length: 6 }).map((_, i) => {
         const W = 9 + hash(i) * 6, H = 14 + hash(i + 3) * 12;
         return (
           <mesh key={"m" + i} geometry={mesaGeo(i, W, H, snow)} position={[-70 + i * 28, 0, -70 - hash(i) * 30]} rotation={[0, hash(i + 9) * 3, 0]} scale={[1.6, 1, 1]} castShadow receiveShadow>
-            <meshStandardMaterial vertexColors flatShading roughness={0.92} userData={{ surf: "stone" }} />
+            <meshStandardMaterial vertexColors roughness={0.9} userData={{ surf: "stone" }} />
           </mesh>
         );
       })}
       {/* the drop in front + river far below with foam */}
       <CBox s={[160, 30, 1]} p={[0, -15.5, 6.2]} c="#a8603c" k="stone" />
       {/* rock face below the ledge: jutting strata + boulders, so the drop is never a flat wall */}
-      {Array.from({ length: 26 }).map((_, i) => <mesh key={"rf" + i} position={[-80 + i * 6.3 + hash(i + 2) * 3, -2 - hash(i + 4) * 22, 6.8 + hash(i + 6) * 1.4]} scale={[2.5 + hash(i) * 3, 1.2 + hash(i + 1) * 2.2, 1.4 + hash(i + 3)]} castShadow receiveShadow><dodecahedronGeometry args={[1, 0]} /><Cel k="stone" c={["#a8603c", "#b8704a", "#96542f", "#c27e50"][i % 4]} /></mesh>)}
-      {Array.from({ length: 14 }).map((_, i) => Math.abs(-70 + i * 10.5) <= 14 ? null : <mesh key={"eb" + i} position={[-70 + i * 10.5 + hash(i + 9) * 4, 0.2, 5.4 - hash(i + 1)]} scale={[0.5 + hash(i) * 0.7, 0.35 + hash(i + 2) * 0.4, 0.5 + hash(i + 4) * 0.5]} castShadow receiveShadow><dodecahedronGeometry args={[1, 0]} /><Cel k="stone" c={["#b5734a", "#9a6a4a", "#c98a5a"][i % 3]} /></mesh>)}
+      {Array.from({ length: 26 }).map((_, i) => <mesh geometry={rockGeo(i + 3)} key={"rf" + i} position={[-80 + i * 6.3 + hash(i + 2) * 3, -2 - hash(i + 4) * 22, 6.8 + hash(i + 6) * 1.4]} scale={[2.5 + hash(i) * 3, 1.2 + hash(i + 1) * 2.2, 1.4 + hash(i + 3)]} castShadow receiveShadow><Cel k="stone" c={["#a8603c", "#b8704a", "#96542f", "#c27e50"][i % 4]} /></mesh>)}
+      {Array.from({ length: 14 }).map((_, i) => Math.abs(-70 + i * 10.5) <= 14 ? null : <mesh geometry={rockGeo(i + 3)} key={"eb" + i} position={[-70 + i * 10.5 + hash(i + 9) * 4, 0.2, 5.4 - hash(i + 1)]} scale={[0.5 + hash(i) * 0.7, 0.35 + hash(i + 2) * 0.4, 0.5 + hash(i + 4) * 0.5]} castShadow receiveShadow><Cel k="stone" c={["#b5734a", "#9a6a4a", "#c98a5a"][i % 3]} /></mesh>)}
       {river ? <>
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -30, 30]} receiveShadow><planeGeometry args={[200, 48]} /><Cel c="#3f8fc4" /></mesh>
         {Array.from({ length: 30 }).map((_, i) => <mesh key={"f" + i} rotation={[-Math.PI / 2, 0, 0]} position={[((hash(i) * 200 + t * 3) % 200) - 100, -29.9, 10 + hash(i + 7) * 40]} layers={LAYER_FX}><planeGeometry args={[2 + hash(i) * 3, 0.18]} /><meshBasicMaterial color="#f2f8ff" /></mesh>)}
@@ -1059,6 +1076,50 @@ const carGeo = (S: CarSpec) => {
   };
   return { body, glass, cabin, lip, liner, hwAt, topAt, botAt, zAt, xF, xR, R };
 };
+// ---- real headlamp optics: chrome bezel, parabolic reflector bowl, bulb + cap, domed fluted glass lens ----
+const lampCache: Record<string, { bowl: THREE.BufferGeometry; lens: THREE.BufferGeometry; R: number; th: number }> = {};
+const lampGeo = (r: number) => {
+  const k = r.toFixed(3);
+  if (lampCache[k]) return lampCache[k];
+  const depth = r * 0.9;
+  const pts = Array.from({ length: 14 }, (_, i) => { const u = i / 13; const x = 0.12 * r + u * r * 0.88; return new THREE.Vector2(x, -depth * (1 - (x / r) ** 2)); });
+  const bowl = new THREE.LatheGeometry(pts, 36);
+  const th = 0.55, R = r / Math.sin(th);
+  const lens = new THREE.SphereGeometry(R, 36, 10, 0, Math.PI * 2, 0, th);
+  return (lampCache[k] = { bowl, lens, R, th });
+};
+export const HeadLamp: React.FC<{ r: number }> = ({ r }) => {
+  const { bowl, lens, R, th } = lampGeo(r);
+  const depth = r * 0.9;
+  return (
+    <group position={[0, 0, depth + 0.01]}>
+      {/* lamp bucket: short body-mounted housing that holds the reflector in front of the panel */}
+      <mesh position={[0, 0, -depth / 2 - 0.006]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[r * 1.1, r * 1.16, depth + 0.012, 36, 1, true]} /><meshPhysicalMaterial color="#202228" roughness={0.45} metalness={0.6} side={THREE.DoubleSide} /></mesh>
+      <mesh position={[0, 0, -depth - 0.01]}><circleGeometry args={[r * 1.12, 36]} /><meshStandardMaterial color="#0e0f12" roughness={0.8} /></mesh>
+      {/* parabolic reflector (axis = local +z, opening forward) */}
+      <mesh geometry={bowl} rotation={[Math.PI / 2, 0, 0]}><meshPhysicalMaterial color="#b9c0ca" roughness={0.12} metalness={1} side={THREE.DoubleSide} envMapIntensity={1.4} /></mesh>
+      {/* bulb + its chrome shield cap */}
+      <mesh position={[0, 0, -r * 0.45]}><sphereGeometry args={[r * 0.11, 14, 10]} /><meshStandardMaterial color="#fff6e0" emissive="#fff0cc" emissiveIntensity={1.4} toneMapped={false} /></mesh>
+      <mesh position={[0, 0, -r * 0.3]}><sphereGeometry args={[r * 0.12, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshPhysicalMaterial color="#d8dde4" roughness={0.1} metalness={1} /></mesh>
+      {/* domed glass lens with fluting (thin vertical prisms) */}
+      <mesh geometry={lens} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -R * Math.cos(th) + 0.004]}><meshPhysicalMaterial color="#ffffff" roughness={0.02} metalness={0} clearcoat={1} transparent opacity={0.14} depthWrite={false} envMapIntensity={2} userData={{ surf: "none" }} /></mesh>
+      {Array.from({ length: 7 }).map((_, i) => { const x = (i - 3) * r * 0.24; const hh = 2 * Math.sqrt(Math.max(0, r * r * 0.8 - x * x)); return <mesh key={i} position={[x, 0, 0.012]}><boxGeometry args={[r * 0.03, hh, 0.003]} /><meshBasicMaterial color="#ffffff" transparent opacity={0.25} depthWrite={false} /></mesh>; })}
+      {/* chrome bezel ring + rubber seat */}
+      <mesh position={[0, 0, 0.004]}><torusGeometry args={[r * 1.06, r * 0.09, 12, 36]} /><meshPhysicalMaterial color="#eef1f5" roughness={0.08} metalness={1} envMapIntensity={1.5} /></mesh>
+      
+    </group>
+  );
+};
+export const RectLamp: React.FC<{ w: number; h: number; warm: boolean }> = ({ w, h, warm }) => (
+  <group>
+    {/* recessed housing, chrome reflector strip with segments, bulb glow, clear lens */}
+    <mesh position={[0, 0, -0.015]}><boxGeometry args={[w + 0.03, h + 0.03, 0.03]} /><meshStandardMaterial color="#121318" roughness={0.6} /></mesh>
+    <mesh position={[0, 0, 0.001]}><planeGeometry args={[w, h]} /><meshPhysicalMaterial color="#e6eaf0" roughness={0.1} metalness={1} envMapIntensity={1.5} /></mesh>
+    {Array.from({ length: Math.max(2, Math.round(w / 0.09)) }).map((_, i, a) => <mesh key={i} position={[-w / 2 + (i + 0.5) * (w / a.length), 0, 0.004]}><circleGeometry args={[Math.min(h * 0.32, w / a.length * 0.32), 18]} /><meshBasicMaterial color={warm ? "#fff4d6" : "#eaf6ff"} toneMapped={false} /></mesh>)}
+    <mesh position={[0, 0, 0.012]}><boxGeometry args={[w, h, 0.012]} /><meshPhysicalMaterial color="#ffffff" roughness={0.03} clearcoat={1} transparent opacity={0.35} depthWrite={false} userData={{ surf: "none" }} /></mesh>
+  </group>
+);
+
 // a full car: lofted body, arches wrapping the tyres (tyres inside the body line), glass with interior, framed lamps,
 // grille, bumpers with relief, mirrors, door lines; `hood` / `trunk` 0..1 open them.
 // deterministic Spanish-style plate per car (4 digits + 3 consonants), e.g. "4829 KLP"
@@ -1165,14 +1226,7 @@ export const Car: React.FC<{ pos?: V3; rotY?: number; color?: string; model?: Ca
         const kz = S.frog ? Math.min(1, (G.zAt(fx, fy - 0.05) * 0.8) / maxZ) : Math.min(1, (G.zAt(G.xF, l.y) - lr - 0.04) / maxZ);
         return (
         <group key={"l" + i + sd} position={S.frog ? [fx, fy, sd * l.z * kz] : [G.xF + 0.004, l.y, sd * l.z * kz]} rotation={S.frog ? [0, Math.PI / 2, -0.55] : [0, Math.PI / 2, 0]}>
-          {l.r ? <>
-            <mesh><torusGeometry args={[l.r, 0.02, 8, 24]} /><Cel c={trim === "#2a2c34" ? "#d8dce4" : trim} /></mesh>
-            <mesh position={[0, 0, -0.01]}><circleGeometry args={[l.r * 0.95, 24]} /><Glow c="#fff4d6" /></mesh>
-            <mesh position={[0, 0, 0.005]}><circleGeometry args={[l.r * 0.35, 16]} /><Glow c="#ffffff" /></mesh>
-          </> : <>
-            <mesh><planeGeometry args={[(l.w ?? 0.3) + 0.04, (l.h ?? 0.12) + 0.04]} /><Cel c="#1a1c22" /></mesh>
-            <mesh position={[0, 0, 0.004]}><planeGeometry args={[l.w ?? 0.3, l.h ?? 0.12]} /><Glow c="#eef6ff" /></mesh>
-          </>}
+          {l.r ? <HeadLamp r={l.r} /> : <RectLamp w={l.w ?? 0.3} h={l.h ?? 0.12} warm={false} />}
         </group>); }))}
       {S.tail.flatMap((l, i) => (l.z === 0 ? [0] : [-1, 1]).map((sd) => {
         const room = G.zAt(G.xR, l.y) - 0.04;

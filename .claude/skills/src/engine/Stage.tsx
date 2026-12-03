@@ -39,6 +39,7 @@ export type Look = {
   worldInk?: number;
   worldInkWidth?: number;
   // Blender/Eevee maquette lighting (all optional, engine defaults are tuned):
+  envKind?: "room" | "sky"; // IBL source: indoor studio room (default) or a procedural outdoor sky (exteriors)
   env?: number;            // procedural studio HDRI (reflections + soft fill) intensity, default 0.42 (0 = off)
   rim?: { pos?: V3; color?: string; intensity?: number }; // cool back/fill light, no shadow (default: opposite the sun)
   particles?: "dust" | "smoke" | "sparks" | "none";        // ambient floating particles around the subject (default "dust")
@@ -564,18 +565,68 @@ function subjectAt(cam: CamKeys, frame: number, dur: number, focusTarget: V3 | u
   return out.set(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
 }
 
+// ---- image-based lighting, baked once per GL context / look and cached (CPU-cheap: one PMREM per set, not per frame) ----
+const envCache = new WeakMap<THREE.WebGLRenderer, Map<string, THREE.Texture>>();
+const cached = (gl: THREE.WebGLRenderer, key: string, make: () => THREE.Texture) => {
+  let m = envCache.get(gl);
+  if (!m) envCache.set(gl, (m = new Map()));
+  let t = m.get(key);
+  if (!t) m.set(key, (t = make()));
+  return t;
+};
+function roomEnv(gl: THREE.WebGLRenderer) {
+  return cached(gl, "room", () => {
+    const pm = new THREE.PMREMGenerator(gl);
+    const t = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    pm.dispose();
+    return t;
+  });
+}
+// Procedural outdoor HDRI: zenith -> horizon haze -> warm ground bounce, plus an HDR sun disc + glow in the sun direction.
+// Car paint, glass and machined metal outdoors then reflect a sky and a horizon line instead of a studio ceiling.
+function skyEnv(gl: THREE.WebGLRenderer, look: Look) {
+  const key = ["sky", look.hemi.sky, look.hemi.ground, look.fog ?? "", look.sun.pos.join(","), look.sun.color].join("|");
+  return cached(gl, key, () => {
+    const scene = new THREE.Scene();
+    const sunDir = new THREE.Vector3(...look.sun.pos).normalize();
+    const mat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: {
+        zenith: { value: new THREE.Color(look.hemi.sky).lerp(new THREE.Color("#3f78c8"), 0.35) },
+        horizon: { value: new THREE.Color(look.fog ?? look.hemi.sky).lerp(new THREE.Color("#ffffff"), 0.2) },
+        ground: { value: new THREE.Color(look.hemi.ground).multiplyScalar(0.55) },
+        sunCol: { value: new THREE.Color(look.sun.color) },
+        sunDir: { value: sunDir },
+      },
+      vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `
+        uniform vec3 zenith, horizon, ground, sunCol, sunDir; varying vec3 vDir;
+        void main(){
+          vec3 d = normalize(vDir);
+          float h = d.y;
+          vec3 c = h > 0.0 ? mix(horizon, zenith, pow(smoothstep(0.0, 1.0, h), 0.6)) : mix(horizon * 0.8, ground, smoothstep(0.0, 0.25, -h));
+          float s = max(dot(d, sunDir), 0.0);
+          c += sunCol * (pow(s, 900.0) * 40.0 + pow(s, 24.0) * 0.6);   // HDR disc + soft glow
+          gl_FragColor = vec4(c * 1.15, 1.0);
+        }`,
+    });
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(50, 64, 32), mat));
+    const pm = new THREE.PMREMGenerator(gl);
+    const t = pm.fromScene(scene, 0).texture;
+    pm.dispose();
+    mat.dispose();
+    return t;
+  });
+}
+
 function Lights({ look, cam, dur, focusTarget }: { look: Look; cam: CamKeys; dur: number; focusTarget?: V3 }) {
   const frame = useCurrentFrame();
   const { gl, scene } = useThree();
   const sun = useRef<THREE.DirectionalLight>(null);
   const rim = useRef<THREE.DirectionalLight>(null);
   const p = useMemo(() => new THREE.Vector3(), []);
-  const env = useMemo(() => {
-    const pm = new THREE.PMREMGenerator(gl);
-    const t = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    pm.dispose();
-    return t;
-  }, [gl]);
+  const env = useMemo(() => (look.envKind === "sky" ? skyEnv(gl, look) : roomEnv(gl)), [gl, look.envKind, look.hemi.sky, look.hemi.ground, look.fog, look.sun.pos.join(","), look.sun.color]);
   const hemiGround = useMemo(
     () => new THREE.Color(look.hemi.ground).lerp(new THREE.Color("#2e2d82"), 0.42).getStyle(),
     [look.hemi.ground]
