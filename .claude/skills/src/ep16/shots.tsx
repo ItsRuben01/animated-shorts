@@ -76,7 +76,14 @@ const MountainScene: React.FC<{ dur: number; c?: ReturnType<typeof cam>; turbo?:
   <Stage look={mountainLook} dur={dur} cam={c ?? orbit([5, 3.2, 11], [0, 1.6, 0], -1.4)}>
     <Mountain />
     <Truck pos={[0, 0, 0]} rotY={0.25} turbo={turbo} smoke={smoke} />
-    {people ? <Guy spec={moss} pos={React.useContext(VerticalCtx) ? [1.5, 0, 3.6] : [3.6, 0, 2.2]} pose={{ armR: "point", look: -0.7 }} seed={5} /> : null}
+    {(() => {
+      // 9:16: bring the guide into frame, but never as a giant head in front of a close camera
+      const v = React.useContext(VerticalCtx);
+      const gp: V3 = v ? [1.5, 0, 3.6] : [3.6, 0, 2.2];
+      const f = (c ?? orbit([5, 3.2, 11], [0, 1.6, 0], -1.4)).from;
+      const ok = !v || Math.hypot(f[0] - gp[0], f[2] - gp[2]) > 5;
+      return people && ok ? <Guy spec={moss} pos={gp} pose={{ armR: "point", look: -0.7 }} seed={5} /> : null;
+    })()}
     {children}
   </Stage>
 );
