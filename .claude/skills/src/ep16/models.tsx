@@ -255,7 +255,7 @@ export const Turbo: React.FC<{ pos?: V3; s?: number; rotY?: number; spin?: N; he
         <group position={[-1.9 * e, 0, 0]}>
         <mesh geometry={turbVol} castShadow receiveShadow><Metal c={castCol} glow={h * 0.75} rough={0.62} metal={0.6} surf="cast" /></mesh>
         <mesh position={[0.3, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[1.3, 1.3, 0.1, 44]} /><Metal c={mix(castCol, "#000000", 0.2)} glow={h * 0.4} rough={0.6} metal={0.6} surf="cast" /></mesh>
-        <BoltRing r={1.18} n={10} x={0.24} face={-1} />
+        <BoltRing r={1.2} n={10} x={0.36} face={1} />
         </group>
         <group position={[-0.9 * e, 0, 0]}><TurboWheel kind="turb" color={mix(mix("#b9c0ca", "#ffb070", h), "#ff7a1e", cd)} glow={h} angle={ang} /></group>
         <group position={[-1.9 * e, 0, 0]}>
@@ -280,7 +280,7 @@ export const Turbo: React.FC<{ pos?: V3; s?: number; rotY?: number; spin?: N; he
         <group position={[1.9 * e, 0, 0]}>
         <mesh ref={compRef} geometry={compVol} castShadow receiveShadow><Metal c="#c9ced4" rough={0.5} metal={0.75} surf="cast" side={cutOn ? THREE.DoubleSide : THREE.FrontSide} clip={compClip} /></mesh>
         <mesh position={[-0.3, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[1.3, 1.3, 0.1, 44]} /><Metal c="#b9bfc7" rough={0.48} metal={0.75} surf="cast" /></mesh>
-        <BoltRing r={1.18} n={10} x={-0.24} face={1} />
+        <BoltRing r={1.2} n={10} x={-0.36} face={-1} />
         </group>
         <group position={[0.9 * e, 0, 0]}><TurboWheel kind="comp" color={mix("#eef1f5", "#3a8cff", cd)} angle={-ang} /></group>
         <group position={[1.9 * e, 0, 0]}>
@@ -295,7 +295,7 @@ export const Turbo: React.FC<{ pos?: V3; s?: number; rotY?: number; spin?: N; he
       {/* flows: hot gas spirals in through the turbine volute and out along -X; air is sucked in along +X and pushed out of the discharge */}
       <Stream on={f * (1 - e)} color={GAS} speed={0.9} n={30} size={0.05}
         path={(u) => { const k = u < 0.7 ? u / 0.7 : 1; const a2 = -(0.2 + (1 - k) * TAU * 0.9); const rr = 1.1 - 0.5 * k; return u < 0.7 ? [-1.05 + 0.1, rr * Math.cos(a2), rr * Math.sin(a2)] : [-1.05 - (u - 0.7) * 3, -0.4 - (u - 0.7) * 3, Math.cos(u * 40) * 0.2]; }} />
-      <Stream on={a * (1 - e)} color={AIR} speed={0.55} n={44} size={0.06} jitter={0.04}
+      <Stream on={a * (1 - e)} color={AIR} speed={0.55} n={80} size={0.034} jitter={0.03}
         path={(u) => {
           if (u < 0.3) { const k = u / 0.3; const r0 = 0.32 * (1 - k * 0.4); const sp = k * 5; return [3.4 - k * 2.25, r0 * Math.cos(sp), r0 * Math.sin(sp)]; }
           if (u < 0.42) { const k = (u - 0.3) / 0.12; const a2 = 0.2 - (1 - k) * 0.9; const rr = 0.25 + 0.73 * k; return [1.06 - 0.08 * k, rr * Math.cos(a2), rr * Math.sin(a2)]; }
