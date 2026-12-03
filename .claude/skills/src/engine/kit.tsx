@@ -1,9 +1,9 @@
 // World kit: beveled shapes with painted textures + Blender-style procedural surfaces (engine/surface.ts).
 // The 3D world is a clean maquette: NO ink lines on any kit piece (the `ink` prop is kept for old calls and ignored);
 // ink lives only on the drawn 2D characters (LAYER_CHAR). Every piece casts and receives soft shadows.
-import React, { useLayoutEffect, useMemo } from "react";
+import React, { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { useLoader } from "@react-three/fiber";
+import { useFrame, useLoader } from "@react-three/fiber";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -135,16 +135,53 @@ const shadowTex = (() => {
   return t;
 })();
 
+// contact shadow of a standing figure: a tight dark occlusion core right under the feet + a soft lobe that leans away
+// from the sun (longer when the sun is low), so the figure sits ON the ground and agrees with the real cast shadows
+const coreTex = (() => {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const g = c.getContext("2d")!;
+  const grd = g.createRadialGradient(64, 64, 2, 64, 64, 62);
+  grd.addColorStop(0, "rgba(14,11,20,0.85)");
+  grd.addColorStop(0.35, "rgba(14,11,20,0.55)");
+  grd.addColorStop(1, "rgba(14,11,20,0)");
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+})();
 export const ContactShadow: React.FC<{ pos?: V3; size?: number; opacity?: number }> = ({
   pos = [0, 0.01, 0],
   size = 1.6,
   opacity = 0.65,
-}) => (
-  <mesh rotation={[-Math.PI / 2, 0, 0]} position={pos} layers={LAYER_FX}>
-    <planeGeometry args={[size, size * 0.72]} />
-    <meshBasicMaterial map={shadowTex} transparent opacity={opacity} depthWrite={false} fog={false} toneMapped={false} />
-  </mesh>
-);
+}) => {
+  const lobe = useRef<THREE.Group>(null);
+  useFrame(({ scene }) => {
+    const g = lobe.current; if (!g) return;
+    const sd = scene.userData.sunDir as V3 | undefined;
+    if (!sd) { g.rotation.y = 0; g.scale.set(1, 1, 1); g.position.set(0, 0, 0); return; }
+    const hz = Math.hypot(sd[0], sd[2]), el = Math.atan2(sd[1], hz || 1e-6);
+    const k = THREE.MathUtils.clamp(1 / Math.tan(Math.max(el, 0.35)), 0.3, 1.6);   // low sun -> longer lobe
+    g.rotation.y = Math.atan2(-sd[0], -sd[2]);   // local +Z -> away from the sun (in the parent's frame)
+    g.scale.set(1, 1, 1 + 0.45 * k);
+    g.position.set((-sd[0] / (hz || 1)) * size * 0.12 * k, 0, (-sd[2] / (hz || 1)) * size * 0.12 * k);
+  });
+  return (
+    <group position={pos}>
+      <group ref={lobe}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} layers={LAYER_FX}>
+          <planeGeometry args={[size * 0.86, size * 0.72]} />
+          <meshBasicMaterial map={shadowTex} transparent opacity={opacity * 0.85} depthWrite={false} fog={false} toneMapped={false} />
+        </mesh>
+      </group>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]} layers={LAYER_FX}>
+        <planeGeometry args={[size * 0.46, size * 0.26]} />
+        <meshBasicMaterial map={coreTex} transparent opacity={opacity} depthWrite={false} fog={false} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+};
 
 // Native .glb model (public/modelos/…): textures stay crisp (sRGB, anisotropic, mipmapped; Kenney-style `colormap`
 // palettes stay nearest-filtered), every mesh casts + receives soft shadows, the model's own metalness is kept so metal

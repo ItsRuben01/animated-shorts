@@ -107,6 +107,7 @@ const patch = (mat: THREE.MeshStandardMaterial, kind: Exclude<SurfKind, "none">)
   const prev = mat.onBeforeCompile;
   mat.onBeforeCompile = (shader, renderer) => {
     prev?.call(mat, shader, renderer);
+    if (shader.vertexShader.includes("vSurfP")) return; // already patched (belt and braces)
     shader.defines = {
       ...(shader.defines || {}),
       SURF_SCALE: scale.toFixed(3), SURF_VAR: v.toFixed(3), SURF_GRIME: grime.toFixed(3),
@@ -163,6 +164,7 @@ const infer = (m: THREE.MeshStandardMaterial): SurfKind => {
 // layer bits of LAYER_CHAR (1) and LAYER_FX (2) in Stage.tsx (kept literal: no import cycle)
 const charMask = 1 << 1;
 const fxMask = 1 << 2;
+const DONE = new WeakSet<THREE.Material>();
 
 /** Patch every world material once (idempotent) and make every world mesh cast + receive soft shadows. */
 export const autoSurface = (root: THREE.Object3D) => {
@@ -178,8 +180,10 @@ export const autoSurface = (root: THREE.Object3D) => {
       if (!m || !(m as unknown as { isMeshStandardMaterial?: boolean }).isMeshStandardMaterial) continue;
       const see = !(m.transparent && m.opacity < 0.75);
       solid = solid || see;
-      if (m.userData.surfDone) continue;
-      m.userData.surfDone = true;
+      // tracked outside userData: R3F replaces userData when a `userData={{...}}` prop re-renders, and a second patch
+      // chained onto the first redefined vSurfP/sHash and the program failed to compile (piece vanished)
+      if (DONE.has(m)) continue;
+      DONE.add(m);
       const kind = (m.userData.surf as SurfKind | undefined) ?? (see ? infer(m) : "none");
       if (kind !== "none") patch(m, kind);
       // imported/kit maps stay crisp

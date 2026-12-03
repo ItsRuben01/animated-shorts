@@ -635,6 +635,8 @@ function Lights({ look, cam, dur, focusTarget }: { look: Look; cam: CamKeys; dur
   const rimPos: V3 = look.rim?.pos ?? [-look.sun.pos[0] * 0.8, Math.abs(look.sun.pos[1]) * 0.6 + 4, -Math.abs(look.sun.pos[2]) - 8];
   useFrame(() => {
     subjectAt(cam, frame, dur, focusTarget, p);
+    // the sun direction, for world decals that must agree with it (kit ContactShadow leans its soft lobe away from it)
+    scene.userData.sunDir = look.sun.pos;
     if (sun.current) {
       sun.current.position.set(p.x + look.sun.pos[0], p.y + look.sun.pos[1], p.z + look.sun.pos[2]);
       sun.current.target.position.copy(p);
