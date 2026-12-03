@@ -1,8 +1,10 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { autoSurface } from "./surface";
 
 export type V3 = [number, number, number];
 export type CamKeys = {
@@ -33,15 +35,44 @@ export type Look = {
   contrast?: number;
   grain?: number;
   grade?: number;
-  // cel / comic look for the 3D world (opt-in, default off = every old episode unchanged):
-  worldInk?: number;       // 0..1 strength of the black contour on world geometry (normal + depth edges)
-  worldInkWidth?: number;  // line width in output pixels (default 1.6)
+  // DEPRECATED, ignored: the 3D world never gets ink (Blender maquette look). Kept so old looks still type-check.
+  worldInk?: number;
+  worldInkWidth?: number;
+  // Blender/Eevee maquette lighting (all optional, engine defaults are tuned):
+  env?: number;            // procedural studio HDRI (reflections + soft fill) intensity, default 0.42 (0 = off)
+  rim?: { pos?: V3; color?: string; intensity?: number }; // cool back/fill light, no shadow (default: opposite the sun)
+  particles?: "dust" | "smoke" | "sparks" | "none";        // ambient floating particles around the subject (default "dust")
+  particleCount?: number;  // default 140
+  softShadow?: number;     // PCF shadow radius (default 6) — shadows are always soft and tinted, never pure black
 };
 
 export const LAYER_CHAR = 1;
 export const LAYER_FX = 2;
 export const LAYER_INK = 3;
 const SS = 1.5;
+
+// Soft shadows: three r170's PCFSoftShadowMap ignores `shadow.radius`. Patch its branch once with a 16-tap rotated
+// golden-angle disc scaled by the radius, so `PCFSoftShadowMap` + `shadow-radius` give Eevee-like soft penumbras.
+(() => {
+  const chunk = THREE.ShaderChunk as unknown as Record<string, string>;
+  const k = "shadowmap_pars_fragment";
+  if (chunk[k].includes("SOFT_DISC_PATCH")) return;
+  chunk[k] = chunk[k].replace(
+    "#elif defined( SHADOWMAP_TYPE_PCF_SOFT )",
+    `#elif defined( SHADOWMAP_TYPE_PCF_SOFT ) // SOFT_DISC_PATCH
+			vec2 texelSize = vec2( 1.0 ) / shadowMapSize;
+			float rr = max( 1.0, shadowRadius );
+			float rot = fract( sin( dot( gl_FragCoord.xy, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) * 6.2831853;
+			float acc = 0.0;
+			for ( int i = 0; i < 16; i ++ ) {
+				float a = float( i ) * 2.3999632 + rot;
+				float d = sqrt( ( float( i ) + 0.5 ) / 16.0 );
+				acc += texture2DCompare( shadowMap, shadowCoord.xy + vec2( cos( a ), sin( a ) ) * d * rr * texelSize, shadowCoord.z );
+			}
+			shadow = acc / 16.0;
+		#elif defined( SHADOWMAP_TYPE_PCF_SOFT_UNUSED )`
+  );
+})();
 
 const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 
@@ -56,38 +87,9 @@ void main() {
 const inkFrag = `
 uniform sampler2D tMain;
 uniform sampler2D tChar;
-uniform sampler2D tWN;
-uniform sampler2D tWD;
 uniform float px;
 uniform float strength;
-uniform float worldInk;
-uniform float wpx;
-uniform float far;
 varying vec2 vUv;
-
-float wdepth(vec2 uv) {
-  float z = texture2D(tWD, uv).x;
-  return pow(2.0, z * log2(far + 1.0)) - 1.0;
-}
-// world contour: creases (normal change) + silhouettes (relative depth jump); fades with distance
-float worldEdge(vec2 uv) {
-  vec4 c0 = texture2D(tWN, uv);
-  vec3 n0 = c0.xyz * 2.0 - 1.0;
-  float d0 = wdepth(uv);
-  float e = 0.0;
-  vec2 o[8];
-  o[0] = vec2(wpx, 0.0); o[1] = vec2(-wpx, 0.0); o[2] = vec2(0.0, wpx); o[3] = vec2(0.0, -wpx);
-  o[4] = vec2(wpx, wpx) * 0.72; o[5] = vec2(-wpx, wpx) * 0.72; o[6] = vec2(wpx, -wpx) * 0.72; o[7] = vec2(-wpx, -wpx) * 0.72;
-  for (int i = 0; i < 8; i++) {
-    vec4 c = texture2D(tWN, uv + o[i]);
-    vec3 n = c.xyz * 2.0 - 1.0;
-    float d = wdepth(uv + o[i]);
-    float cov = max(c0.a, c.a);
-    e = max(e, smoothstep(0.18, 0.5, 1.0 - dot(n0, n)) * cov);
-    e = max(e, smoothstep(0.02, 0.07, abs(d - d0) / max(min(d, d0), 0.2)) * cov);
-  }
-  return e * (1.0 - smoothstep(70.0, 200.0, min(d0, 400.0)));
-}
 
 float silhouette(vec2 uv) {
   return texture2D(tChar, uv).a;
@@ -108,7 +110,6 @@ void main() {
   edge = max(edge, abs(silhouette(vUv + (x - y) * 0.72) - a));
   edge = max(edge, abs(silhouette(vUv - (x + y) * 0.72) - a));
   float ink = smoothstep(0.15, 0.48, edge) * strength;
-  if (worldInk > 0.0) ink = max(ink, worldEdge(vUv) * worldInk * (1.0 - step(0.5, a)));
   vec3 inkc = vec3(0.06, 0.04, 0.07);
   gl_FragColor = vec4(mix(base.rgb, inkc, ink), base.a);
 }
@@ -283,13 +284,8 @@ function Post({
       uniforms: {
         tMain: { value: null },
         tChar: { value: null },
-        tWN: { value: null },
-        tWD: { value: null },
         px: { value: 0.002 },
         strength: { value: 1 },
-        worldInk: { value: 0 },
-        wpx: { value: 0.002 },
-        far: { value: 400 },
       },
     });
     const blurMat = new THREE.ShaderMaterial({
@@ -361,11 +357,6 @@ function Post({
       type: THREE.UnsignedByteType,
     });
     const ink = new THREE.WebGLRenderTarget(2, 2, hdrOpts);
-    // world normals + depth (only for look.worldInk)
-    const wn = new THREE.WebGLRenderTarget(2, 2, { ...hdrOpts, type: THREE.UnsignedByteType, depthBuffer: true });
-    wn.depthTexture = new THREE.DepthTexture(2, 2);
-    wn.depthTexture.type = THREE.UnsignedIntType;
-    const normalMat = new THREE.MeshNormalMaterial();
     const smallA = new THREE.WebGLRenderTarget(2, 2, hdrOpts);
     const smallB = new THREE.WebGLRenderTarget(2, 2, hdrOpts);
     const glow = new THREE.WebGLRenderTarget(2, 2, hdrOpts);
@@ -381,8 +372,6 @@ function Post({
       main,
       char,
       ink,
-      wn,
-      normalMat,
       smallA,
       smallB,
       glow,
@@ -399,8 +388,6 @@ function Post({
       pass.main.dispose();
       pass.char.dispose();
       pass.ink.dispose();
-      pass.wn.dispose();
-      pass.normalMat.dispose();
       pass.smallA.dispose();
       pass.smallB.dispose();
       pass.glow.dispose();
@@ -409,13 +396,13 @@ function Post({
   );
 
   useFrame(() => {
+    autoSurface(scene);
     const w = Math.max(2, Math.floor(size.width * SS));
     const h = Math.max(2, Math.floor(size.height * SS));
     if (pass.main.width !== w || pass.main.height !== h) {
       pass.main.setSize(w, h);
       pass.char.setSize(w, h);
       pass.ink.setSize(w, h);
-      pass.wn.setSize(w, h);
       const sw = Math.max(2, Math.floor(w / 3));
       const sh = Math.max(2, Math.floor(h / 3));
       pass.smallA.setSize(sw, sh);
@@ -458,8 +445,8 @@ function Post({
     scene.background = null;
     scene.fog = null;
     gl.setClearColor(0x000000, 0);
+    // ink silhouettes: drawn 2D characters ONLY. The 3D world (incl. props on LAYER_INK) never gets black lines.
     camera.layers.set(LAYER_CHAR);
-    camera.layers.enable(LAYER_INK);
     gl.setRenderTarget(pass.char);
     gl.clear(true, true, true);
     gl.render(scene, camera);
@@ -468,26 +455,6 @@ function Post({
     scene.fog = fog;
     gl.setClearColor(oldColor, oldAlpha);
 
-    const wInk = look.worldInk ?? 0;
-    if (wInk > 0) {
-      // world geometry only (default layer + marked props): no characters, no FX (sky, clouds, particles, glows)
-      const bg2 = scene.background, fog2 = scene.fog, ov = scene.overrideMaterial;
-      scene.background = null; scene.fog = null; scene.overrideMaterial = pass.normalMat;
-      gl.setClearColor(0x000000, 0);
-      camera.layers.set(0);
-      camera.layers.enable(LAYER_INK);
-      gl.setRenderTarget(pass.wn);
-      gl.clear(true, true, true);
-      gl.render(scene, camera);
-      camera.layers.enableAll();
-      scene.background = bg2; scene.fog = fog2; scene.overrideMaterial = ov;
-      gl.setClearColor(oldColor, oldAlpha);
-    }
-    pass.inkMat.uniforms.worldInk.value = wInk;
-    pass.inkMat.uniforms.wpx.value = ((look.worldInkWidth ?? 1.6) * SS) / w;
-    pass.inkMat.uniforms.far.value = (camera as THREE.PerspectiveCamera).far;
-    pass.inkMat.uniforms.tWN.value = pass.wn.texture;
-    pass.inkMat.uniforms.tWD.value = pass.wn.depthTexture;
     pass.quad.material = pass.inkMat;
     pass.inkMat.uniforms.tMain.value = pass.main.texture;
     pass.inkMat.uniforms.tChar.value = pass.char.texture;
@@ -528,6 +495,156 @@ function Post({
   return null;
 }
 
+// ---------- Blender/Eevee maquette lighting ----------
+// Warm key sun whose soft 2048² shadow frustum follows the subject (so shadows stay crisp wherever the set is),
+// a cool rim/fill from the opposite side, an indigo-tinted hemisphere bounce and a procedural studio HDRI for
+// reflections + soft fill. Shadows are always tinted (hemisphere ground + grade), never pure black.
+const roundTex = (() => {
+  let t: THREE.Texture | null = null;
+  return () => {
+    if (t) return t;
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const g = c.getContext("2d")!;
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, "rgba(255,255,255,1)");
+    gr.addColorStop(0.4, "rgba(255,255,255,0.55)");
+    gr.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 64, 64);
+    t = new THREE.CanvasTexture(c);
+    return t;
+  };
+})();
+
+function subjectAt(cam: CamKeys, frame: number, dur: number, focusTarget: V3 | undefined, out: THREE.Vector3) {
+  if (focusTarget) return out.fromArray(focusTarget);
+  const t = ease(Math.min(1, frame / Math.max(1, dur - 1)));
+  const a = cam.lookFrom, b = cam.lookTo ?? cam.lookFrom;
+  return out.set(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
+}
+
+function Lights({ look, cam, dur, focusTarget }: { look: Look; cam: CamKeys; dur: number; focusTarget?: V3 }) {
+  const frame = useCurrentFrame();
+  const { gl, scene } = useThree();
+  const sun = useRef<THREE.DirectionalLight>(null);
+  const rim = useRef<THREE.DirectionalLight>(null);
+  const p = useMemo(() => new THREE.Vector3(), []);
+  const env = useMemo(() => {
+    const pm = new THREE.PMREMGenerator(gl);
+    const t = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    pm.dispose();
+    return t;
+  }, [gl]);
+  const hemiGround = useMemo(
+    () => new THREE.Color(look.hemi.ground).lerp(new THREE.Color("#2e2d82"), 0.42).getStyle(),
+    [look.hemi.ground]
+  );
+  const S = look.sun.shadow ?? 22;
+  const rimPos: V3 = look.rim?.pos ?? [-look.sun.pos[0] * 0.8, Math.abs(look.sun.pos[1]) * 0.6 + 4, -Math.abs(look.sun.pos[2]) - 8];
+  useFrame(() => {
+    subjectAt(cam, frame, dur, focusTarget, p);
+    if (sun.current) {
+      sun.current.position.set(p.x + look.sun.pos[0], p.y + look.sun.pos[1], p.z + look.sun.pos[2]);
+      sun.current.target.position.copy(p);
+      sun.current.target.updateMatrixWorld();
+    }
+    if (rim.current) {
+      rim.current.position.set(p.x + rimPos[0], p.y + rimPos[1], p.z + rimPos[2]);
+      rim.current.target.position.copy(p);
+      rim.current.target.updateMatrixWorld();
+    }
+    // the episode may bring its own HDRI (e.g. a studio env); otherwise use the engine one
+    if ((look.env ?? 0.42) > 0 && (!scene.environment || scene.environment === env)) {
+      scene.environment = env;
+      scene.environmentIntensity = look.env ?? 0.42;
+    }
+  });
+  useEffect(() => () => { if (scene.environment === env) scene.environment = null; env.dispose(); }, [env, scene]);
+  return (
+    <>
+      <ambientLight intensity={(look.ambient ?? 0.2) * 0.5} />
+      <hemisphereLight args={[look.hemi.sky, hemiGround, look.hemi.intensity * 1.05]} />
+      <directionalLight
+        ref={sun}
+        color={look.sun.color}
+        intensity={look.sun.intensity * 1.3}
+        castShadow
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
+        shadow-camera-left={-S}
+        shadow-camera-right={S}
+        shadow-camera-top={S}
+        shadow-camera-bottom={-S}
+        shadow-camera-near={0.5}
+        shadow-camera-far={Math.hypot(...look.sun.pos) + S * 2}
+        shadow-radius={look.softShadow ?? 6}
+        shadow-blurSamples={16}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.025}
+      />
+      <directionalLight
+        ref={rim}
+        color={look.rim?.color ?? new THREE.Color(look.hemi.sky).lerp(new THREE.Color("#8fa2ff"), 0.45).getStyle()}
+        intensity={look.rim?.intensity ?? look.sun.intensity * 0.42}
+      />
+    </>
+  );
+}
+
+// ambient particles around the subject: dust motes in the light, slow smoke, or rising sparks (FX layer, no ink)
+function Motes({ look, cam, dur, focusTarget }: { look: Look; cam: CamKeys; dur: number; focusTarget?: V3 }) {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const kind = look.particles ?? "dust";
+  const n = look.particleCount ?? (kind === "smoke" ? 40 : kind === "sparks" ? 90 : 140);
+  const { geo, seed } = useMemo(() => {
+    const seed = new Float32Array(n * 4);
+    let a = 1234567;
+    const r = () => ((a = (a * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < n * 4; i++) seed[i] = r();
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    return { geo, seed };
+  }, [n]);
+  const c = useMemo(() => subjectAt(cam, 0, dur, focusTarget, new THREE.Vector3()), [cam, dur, focusTarget]);
+  if (kind === "none") return null;
+  const t = frame / fps;
+  const box = kind === "smoke" ? [7, 6, 5] : [9, 5, 7];
+  const pos = geo.getAttribute("position") as THREE.BufferAttribute;
+  for (let i = 0; i < n; i++) {
+    const sx = seed[i * 4], sy = seed[i * 4 + 1], sz = seed[i * 4 + 2], sp = 0.5 + seed[i * 4 + 3];
+    const rise = kind === "sparks" ? t * 1.6 * sp : kind === "smoke" ? t * 0.35 * sp : t * 0.06 * sp;
+    const y = (((sy + rise / box[1]) % 1) + 1) % 1;
+    pos.setXYZ(
+      i,
+      c.x + (sx - 0.5) * box[0] + Math.sin(t * 0.5 * sp + i) * 0.25,
+      c.y - box[1] * 0.45 + y * box[1],
+      c.z + (sz - 0.5) * box[2] + Math.cos(t * 0.4 * sp + i * 1.7) * 0.25
+    );
+  }
+  pos.needsUpdate = true;
+  const color = kind === "sparks" ? "#ffb04a" : kind === "smoke" ? "#cfc8c0" : "#fff1d6";
+  const size = kind === "sparks" ? 0.045 : kind === "smoke" ? 1.6 : 0.035;
+  const opacity = kind === "smoke" ? 0.12 : kind === "sparks" ? 0.95 : 0.55;
+  return (
+    <points geometry={geo} layers={LAYER_FX} frustumCulled={false}>
+      <pointsMaterial
+        map={roundTex()}
+        size={size}
+        sizeAttenuation
+        transparent
+        depthWrite={false}
+        color={color}
+        opacity={opacity}
+        blending={kind === "smoke" ? THREE.NormalBlending : THREE.AdditiveBlending}
+        toneMapped={kind !== "sparks"}
+        fog={kind === "smoke"}
+      />
+    </points>
+  );
+}
+
 function Sky({ tex }: { tex: THREE.Texture }) {
   return (
     <mesh layers={LAYER_FX} scale={[-1, 1, 1]}>
@@ -548,10 +665,6 @@ export type StageProps = {
 
 export const Stage: React.FC<StageProps> = ({ look, cam, dur, focus, focusTarget, children }) => {
   const { width, height } = useVideoConfig();
-  const hemiGround = useMemo(
-    () => new THREE.Color(look.hemi.ground).lerp(new THREE.Color("#2e2d82"), 0.42).getStyle(),
-    [look.hemi.ground]
-  );
   return (
     <ThreeCanvas
       width={width}
@@ -570,21 +683,8 @@ export const Stage: React.FC<StageProps> = ({ look, cam, dur, focus, focusTarget
     >
       <color attach="background" args={[look.fog ?? "#dce8f2"]} />
       {look.fog && <fog attach="fog" args={[look.fog, look.fogNear ?? 18, look.fogFar ?? 66]} />}
-      <ambientLight intensity={(look.ambient ?? 0.2) * 0.55} />
-      <hemisphereLight args={[look.hemi.sky, hemiGround, look.hemi.intensity * 1.15]} />
-      <directionalLight
-        position={look.sun.pos}
-        color={look.sun.color}
-        intensity={look.sun.intensity * 1.3}
-        castShadow
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
-        shadow-camera-left={-(look.sun.shadow ?? 22)}
-        shadow-camera-right={look.sun.shadow ?? 22}
-        shadow-camera-top={look.sun.shadow ?? 22}
-        shadow-camera-bottom={-(look.sun.shadow ?? 22)}
-        shadow-bias={-0.0005}
-      />
+      <Lights look={look} cam={cam} dur={dur} focusTarget={focusTarget} />
+      <Motes look={look} cam={cam} dur={dur} focusTarget={focusTarget} />
       {look.sky && <Sky tex={look.sky} />}
       {children}
       <Rig cam={cam} dur={dur} />

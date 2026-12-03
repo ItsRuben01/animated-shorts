@@ -49,7 +49,9 @@ const Hero: React.FC<{ dur: number; c?: ReturnType<typeof cam>; look?: Look; hea
   <Stage look={look} dur={dur} cam={c ?? push([0, 3.2, 9.5], [0, 2.6, 0], 0.12)}>
     <Studio />
     {/* low glossy plinth */}
-    <mesh position={[0, 0.3, 0]} receiveShadow castShadow><cylinderGeometry args={[2.6, 2.8, 0.6, 64]} /><Cel c="#3a4250" /></mesh>
+    <mesh position={[0, 0.3, 0]} receiveShadow castShadow><cylinderGeometry args={[2.6, 2.8, 0.6, 64]} /><Cel c="#4a5466" k="paint" rough={0.45} /></mesh>
+    <mesh position={[0, 0.61, 0]} receiveShadow><cylinderGeometry args={[2.45, 2.45, 0.03, 64]} /><Cel c="#2a2d33" k="rubber" rough={0.9} /></mesh>
+    <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><ringGeometry args={[2.85, 3.05, 64]} /><Cel c="#f2c230" k="paint" /></mesh>
     <Turbo pos={HERO_POS} s={1.3} heat={heat} open={open} spin={spin} flow={flow} air={air} explode={explode} cad={cad} />
     {guy ? <Guy pos={[-4.4, 0, 1.6]} pose={{ armR: "point", look: 0.7, ...guy }} /> : null}
     {children}
@@ -119,17 +121,17 @@ const Paper: React.FC<{ dur: number; c?: ReturnType<typeof cam>; who?: boolean; 
     {children}
   </Stage>
 );
-const CtaShot: React.FC<P & { short?: boolean }> = ({ dur, lang, short = false }) => (
+const CtaShot: React.FC<P & { short?: boolean }> = ({ dur, lang, short = false }) => { const v = React.useContext(VerticalCtx); return (
   <Stage look={hangarLook} dur={dur} cam={cam([0.4, 2.75, 6.6], [0.4, 2.75, 0.8], 40, [0.4, 2.7, 6.1], [0.4, 2.75, 0.8])}>
     <Hangar />
-    <Box size={[2.4, 0.9, 1.4]} pos={[0.4, 0.45, 0.8]} color="#3a3f66" rough={0.6} />
+    <Box size={[2.4, 0.9, 1.4]} pos={[0.4, 0.45, 0.8]} color="#8a5a3a" rough={0.55} surf="wood" />
     <CommentCTA keyword="TURBO" reply={short ? (lang === "es" ? "¡Aquí tienes el documental del turbo!" : "Here's the full turbo documentary!") : (lang === "es" ? "¡Aquí tienes las 5 costumbres del turbo!" : "Here are the 5 turbo habits!")} channel="nebuu3d" mode="both" lang={lang} position={[0.4, 2.08, 0.8]} />
-    <Guy pos={[-1.9, 0, 1.4]} h={2.4} pose={{ armR: "point", look: 0.8, face: "happy" }} />
-    <Turbo pos={[3.0, 1.4, 0.4]} s={0.45} heat={0.5} spin={20} />
+    <Guy pos={v ? [-0.78, 0, -0.15] : [-1.9, 0, 1.4]} h={v ? 2.3 : 2.4} pose={{ armR: "point", look: 0.8, face: "happy" }} />
+    <Turbo pos={v ? [1.3, 1.22, 1.25] : [3.0, 1.4, 0.4]} s={v ? 0.24 : 0.45} heat={0.5} spin={20} />
     {/* series sign (numbers only): episode #1 of the series */}
     <Plaque text="#1" pos={[-1.9, 3.6, -0.6]} w={1.0} h={0.7} />
   </Stage>
-);
+); };
 
 // ---------------- the 121 shots ----------------
 export const SHOTS: Record<number, React.FC<P>> = {
@@ -397,7 +399,7 @@ export const SHOTS: Record<number, React.FC<P>> = {
   111: ({ dur }) => <Stage look={glowLook} dur={dur} cam={push([0.9, 3.4, 6.6], [0, 2.0, 0], 0.12, 38)}><Studio /><Bearing pos={[0, 2.0, 0]} heat={0.7} oil={1} /></Stage>,
   112: ({ dur }) => <Stage look={glowLook} dur={dur} cam={push([0.9, 3.4, 6.6], [0, 2.0, 0], 0.2, 38)}><Studio /><Bearing pos={[0, 2.0, 0]} heat={1} oil={(t) => 1 - 0.5 * ramp(t, 0.4, S(dur))} burnt={(t) => ramp(t, S(dur) * 0.4, S(dur))} /></Stage>,
   113: ({ dur, lang }) => <>
-    <Road dur={dur}><Guy pos={[3.2, 0, 0.4]} pose={{ face: "happy", armR: "show", look: -0.6 }} /></Road>
+    <Road dur={dur}><Guy pos={React.useContext(VerticalCtx) ? [2.0, 0, 1.2] : [3.2, 0, 0.4]} pose={{ face: "happy", armR: "show", look: -0.6 }} /></Road>
     <Num dur={dur} lang={lang} from={0} to={60} suffix=" s" a={0.3} b={0.8} label={lang === "es" ? "al ralentí" : "idling"} />
   </>,
   114: ({ dur }) => <Road dur={dur} c={push([-6, 1.0, 1.0], [-2.0, 0.6, -2.4], 0.12, 38)}>

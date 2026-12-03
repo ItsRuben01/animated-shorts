@@ -291,3 +291,50 @@ export const signTex = (lines: string[], bg = "#163b2c", fg = "#f3e7c4", w = 102
     g.font = `800 ${fs}px Georgia, serif`;
     lines.forEach((l, i) => g.fillText(l, w / 2, h / 2 + (i - (lines.length - 1) / 2) * fs * 1.2));
   });
+
+// ---------- Blender-maquette base textures (pair them with `surf` so the bump/roughness follow the joints) ----------
+// Stucco / plaster wall: soft trowel blotches + fine sand.
+export const stucco = (base = "#e4d6bd", rep: [number, number] = [2, 2]) =>
+  make("stucco" + base, 512, 512, (g, r) => {
+    g.fillStyle = base; g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 420; i++) {
+      g.fillStyle = shade(base, 0.9 + r() * 0.18); g.globalAlpha = 0.08 + r() * 0.12;
+      g.beginPath(); g.ellipse(r() * 512, r() * 512, 14 + r() * 50, 8 + r() * 26, r() * Math.PI, 0, Math.PI * 2); g.fill();
+    }
+    g.globalAlpha = 1;
+    speckle(g, r, 512, 512, 5000, 0.1);
+  }, rep);
+
+// Floor / wall tiles with grout lines (square, slightly uneven tones).
+export const tiles = (base = "#d9cdb8", rep: [number, number] = [4, 4], grout = "#8d8274", n = 8) =>
+  make("tiles" + base + grout + n, 1024, 1024, (g, r) => {
+    g.fillStyle = grout; g.fillRect(0, 0, 1024, 1024);
+    const s = 1024 / n;
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
+        g.fillStyle = shade(base, 0.9 + r() * 0.16, (r() - 0.5) * 0.01);
+        g.fillRect(x * s + 4, y * s + 4, s - 8, s - 8);
+        g.fillStyle = "rgba(255,250,240,0.1)"; g.fillRect(x * s + 4, y * s + 4, s - 8, 5);
+      }
+    speckle(g, r, 1024, 1024, 3000, 0.08);
+  }, rep);
+
+// Single wood board with growth rings / grain (furniture tops, crates, beams).
+export const woodGrain = (base = "#9a6a42", rep: [number, number] = [1, 1]) =>
+  make("woodgrain" + base, 512, 512, (g, r) => {
+    g.fillStyle = base; g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 90; i++) {
+      const y = r() * 512, amp = 4 + r() * 14;
+      g.strokeStyle = shade(base, 0.7 + r() * 0.25); g.globalAlpha = 0.25 + r() * 0.35; g.lineWidth = 1 + r() * 2.5;
+      g.beginPath(); g.moveTo(0, y);
+      for (let x = 0; x <= 512; x += 32) g.lineTo(x, y + Math.sin(x * 0.012 + i) * amp);
+      g.stroke();
+    }
+    for (let i = 0; i < 4; i++) { // knots
+      const x = r() * 512, y = r() * 512;
+      g.globalAlpha = 0.5; g.fillStyle = shade(base, 0.55);
+      g.beginPath(); g.ellipse(x, y, 6 + r() * 8, 3 + r() * 4, 0, 0, Math.PI * 2); g.fill();
+    }
+    g.globalAlpha = 1;
+    speckle(g, r, 512, 512, 2500, 0.1);
+  }, rep);

@@ -1,4 +1,6 @@
-// World kit: simple shapes with painted textures. Ink lines live only on characters and explicitly marked props.
+// World kit: beveled shapes with painted textures + Blender-style procedural surfaces (engine/surface.ts).
+// The 3D world is a clean maquette: NO ink lines on any kit piece (the `ink` prop is kept for old calls and ignored);
+// ink lives only on the drawn 2D characters (LAYER_CHAR). Every piece casts and receives soft shadows.
 import React, { useLayoutEffect, useMemo } from "react";
 import * as THREE from "three";
 import { useLoader } from "@react-three/fiber";
@@ -6,7 +8,10 @@ import { useCurrentFrame, useVideoConfig } from "remotion";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { bricks, painted, planks, roofSlate, signTex, rng, shade } from "./tex";
-import { LAYER_FX, LAYER_INK, V3 } from "./Stage";
+import { LAYER_FX, V3 } from "./Stage";
+import type { SurfKind } from "./surface";
+// world pieces always live on layer 0 (no ink); kept as a constant so old `ink` props compile and do nothing
+const LAYER_INK = 0;
 
 type M = {
   color?: string;
@@ -17,6 +22,9 @@ type M = {
   clearcoat?: number;
   ink?: boolean;
   bevel?: boolean;
+  /** procedural finish: paint · plaster · concrete · wood · metal · gloss · stone · rubber · fabric · ground (default: inferred) */
+  surf?: SurfKind;
+  metal?: number;
 };
 
 const Mat: React.FC<M> = ({
@@ -26,12 +34,15 @@ const Mat: React.FC<M> = ({
   emissiveIntensity = 1,
   rough = 0.92,
   clearcoat = 0.08,
+  surf,
+  metal,
 }) => (
   <meshPhysicalMaterial
     color={map ? "#ffffff" : color}
     map={map}
     roughness={rough}
-    metalness={0}
+    metalness={metal ?? (surf === "metal" ? 0.75 : 0)}
+    userData={surf ? { surf } : undefined}
     clearcoat={clearcoat}
     clearcoatRoughness={0.5}
     emissive={emissive ?? "#000000"}
@@ -92,7 +103,7 @@ export const Ground: React.FC<{ map: THREE.Texture; size?: number; y?: number; p
 }) => (
   <mesh rotation={[-Math.PI / 2, 0, 0]} position={[pos[0], y, pos[2]]} receiveShadow>
     <planeGeometry args={[size, size]} />
-    <meshStandardMaterial map={map} roughness={1} />
+    <meshStandardMaterial map={map} roughness={0.95} userData={{ surf: "ground" }} />
   </mesh>
 );
 
@@ -122,13 +133,18 @@ export const ContactShadow: React.FC<{ pos?: V3; size?: number; opacity?: number
   </mesh>
 );
 
+// Native .glb model (public/modelos/…): textures stay crisp (sRGB, anisotropic, mipmapped; Kenney-style `colormap`
+// palettes stay nearest-filtered), every mesh casts + receives soft shadows, roughness/metalness are clamped so nothing
+// looks like plastic, and a material whose texture failed to load falls back to its base colour + a procedural finish
+// (never a missing/black texture). `ink` is ignored: models are part of the 3D world.
 export const GLBModel: React.FC<{
   src: string;
   pos?: V3;
   rot?: V3;
   scale?: number | V3;
   ink?: boolean;
-}> = ({ src, pos = [0, 0, 0], rot = [0, 0, 0], scale = 1, ink = false }) => {
+  surf?: SurfKind;
+}> = ({ src, pos = [0, 0, 0], rot = [0, 0, 0], scale = 1, surf }) => {
   const gltf = useLoader(GLTFLoader, src);
   const root = useMemo(() => gltf.scene.clone(true), [gltf.scene]);
   useLayoutEffect(() => {
@@ -137,22 +153,36 @@ export const GLBModel: React.FC<{
       if (!mesh.isMesh) return;
       mesh.castShadow = true;
       mesh.receiveShadow = true;
-      mesh.layers.set(ink ? LAYER_INK : 0);
+      mesh.layers.set(0);
       const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       mats.forEach((mat) => {
-        const m = mat as THREE.MeshStandardMaterial & { map?: THREE.Texture; isMeshStandardMaterial?: boolean };
-        if (m.map && m.map.name.toLowerCase().includes("colormap")) {
-          m.map.magFilter = THREE.NearestFilter;
-          m.map.minFilter = THREE.LinearMipmapLinearFilter;
-          m.map.needsUpdate = true;
-        }
+        const m = mat as THREE.MeshStandardMaterial & { isMeshStandardMaterial?: boolean };
+        const maps = ["map", "emissiveMap", "roughnessMap", "metalnessMap", "normalMap", "aoMap"] as const;
+        maps.forEach((k) => {
+          const t = m[k] as THREE.Texture | null | undefined;
+          if (!t) return;
+          const img = t.image as { width?: number } | undefined;
+          if (!img || !img.width) {
+            (m as unknown as Record<string, unknown>)[k] = null; // broken/missing image: drop it, keep the base colour
+            m.needsUpdate = true;
+            return;
+          }
+          if (k === "map" || k === "emissiveMap") t.colorSpace = THREE.SRGBColorSpace;
+          t.anisotropy = 8;
+          if (k === "map" && t.name.toLowerCase().includes("colormap")) {
+            t.magFilter = THREE.NearestFilter;
+            t.minFilter = THREE.LinearMipmapLinearFilter;
+          }
+          t.needsUpdate = true;
+        });
         if (m.isMeshStandardMaterial) {
           m.roughness = Math.max(0.28, m.roughness);
           m.metalness = Math.min(0.25, m.metalness);
+          if (surf) m.userData.surf = surf;
         }
       });
     });
-  }, [root, ink]);
+  }, [root, surf]);
   return <primitive object={root} position={pos} rotation={rot} scale={scale as THREE.Vector3 | number} />;
 };
 
