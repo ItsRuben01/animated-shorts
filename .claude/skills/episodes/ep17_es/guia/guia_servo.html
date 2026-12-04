@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tu servo con Arduino</title>
+<style>
+@font-face { font-family: "Montserrat"; src: url("montserrat-latin.woff2") format("woff2"); font-weight: 100 900; }
+@page { size: A4; margin: 0; }
+:root { --bg:#eef3fb; --ink:#141a26; --blue:#2f6fd8; --gold:#f2c14e; --soft:#dce8fb; --muted:#5a6478; --line:#cfdbee; }
+* { box-sizing: border-box; }
+html, body { margin:0; background:var(--bg); color:var(--ink); font-family:"Montserrat", sans-serif; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.page { width:210mm; height:297mm; padding:15mm 16mm 14mm; position:relative; overflow:hidden; page-break-after:always; }
+.page:last-child { page-break-after:auto; }
+.pill { display:inline-block; background:var(--ink); color:#fff; font-weight:800; font-size:8.5pt; letter-spacing:.12em; padding:5px 12px; border-radius:99px; text-transform:uppercase; }
+h1 { font-size:32pt; line-height:1.03; font-weight:900; margin:10px 0 6px; letter-spacing:-.02em; }
+h1 .hl { background:var(--blue); color:#fff; padding:0 10px; border-radius:8px; }
+h2 { font-size:16pt; font-weight:900; margin:0 0 8px; }
+h2 .n { display:inline-flex; width:30px; height:30px; border-radius:8px; background:var(--gold); color:var(--ink); align-items:center; justify-content:center; font-size:13pt; margin-right:8px; vertical-align:2px; }
+p, li { font-size:10pt; line-height:1.5; }
+.lead { font-size:11pt; color:var(--muted); margin:0 0 12px; }
+img.hero { width:100%; height:70mm; object-fit:cover; border-radius:14px; border:3px solid var(--ink); display:block; }
+.cols { display:grid; grid-template-columns: 1fr 1fr; gap:8mm; margin-top:8mm; }
+.card { background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:10px 14px; }
+.wire { display:flex; align-items:center; gap:10px; padding:5px 0; border-bottom:1px dashed var(--line); font-size:10pt; }
+.wire:last-child { border-bottom:0; }
+.dot { width:16px; height:16px; border-radius:50%; border:2px solid var(--ink); flex:none; }
+pre { background:var(--ink); color:#e6f0ff; border-radius:12px; padding:12px 14px; font-size:9.2pt; line-height:1.45; margin:6px 0; white-space:pre-wrap; }
+pre .c { color:#8fb4e8; } pre .k { color:var(--gold); }
+.tip { background:var(--soft); border-left:5px solid var(--blue); border-radius:8px; padding:9px 12px; margin:10px 0; font-size:9.6pt; }
+.tip b { color:var(--blue); }
+table { width:100%; border-collapse:collapse; font-size:9.6pt; }
+td { padding:6px; border-bottom:1px solid var(--line); vertical-align:top; }
+td:first-child { font-weight:800; width:34%; }
+.foot { position:absolute; bottom:9mm; left:16mm; right:16mm; display:flex; justify-content:space-between; font-size:8pt; color:var(--muted); border-top:1px solid var(--line); padding-top:5px; }
+</style>
+</head>
+<body>
+<section class="page">
+  <span class="pill">¿Cómo funciona? #17 · Guía</span>
+  <h1>Tu servo con <span class="hl">Arduino</span></h1>
+  <p class="lead">El micro servo de 9 g (SG90 y parecidos) en 10 minutos: los 3 cables, el código y por qué te empuja de vuelta.</p>
+  <img class="hero" src="c01.jpg" alt="">
+  <div class="cols">
+    <div class="card">
+      <h2><span class="n">1</span>Los 3 cables</h2>
+      <div class="wire"><span class="dot" style="background:#6a3a22"></span><b>Marrón</b>&nbsp;→ GND</div>
+      <div class="wire"><span class="dot" style="background:#d0322a"></span><b>Rojo</b>&nbsp;→ 5V</div>
+      <div class="wire"><span class="dot" style="background:#f29a2a"></span><b>Naranja</b>&nbsp;→ pin 9 (señal)</div>
+      <div class="tip"><b>Un servo</b> puede ir al 5V del Arduino. <b>Dos o más</b> (o un brazo robot): fuente de 5V aparte y une las tierras (GND con GND), o el Arduino se reinicia.</div>
+    </div>
+    <div class="card">
+      <h2><span class="n">2</span>Qué le mandas</h2>
+      <p>Un pulso <b>50 veces por segundo</b> (cada 20 ms). Lo que cuenta es lo que dura:</p>
+      <table>
+        <tr><td>~1 ms</td><td>un extremo (0°)</td></tr>
+        <tr><td>~1,5 ms</td><td>centro (90°)</td></tr>
+        <tr><td>~2 ms</td><td>el otro extremo (180°)</td></tr>
+      </table>
+      <p style="margin-top:6px">La librería <b>Servo.h</b> fabrica esos pulsos por ti.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:8mm">
+    <h2><span class="n">★</span>Por dentro, en 4 piezas</h2>
+    <table>
+      <tr><td>Motor diminuto</td><td>Gira rapidísimo pero con muy poca fuerza.</td></tr>
+      <tr><td>Engranajes</td><td>La «marcha corta»: menos velocidad, más fuerza (≈ 1,8 kg·cm en un SG90: un litro de leche colgado a 1 cm del eje).</td></tr>
+      <tr><td>Potenciómetro</td><td>Una ruedecita pegada al eje, como el volumen de una radio: dice en qué ángulo está.</td></tr>
+      <tr><td>Circuito</td><td>Compara el ángulo pedido (el pulso) con el real y mueve el motor hasta que coinciden.</td></tr>
+    </table>
+  </div>
+  <div class="foot"><span>nebuu3d · ¿Cómo funciona? #17</span><span>1/2</span></div>
+</section>
+<section class="page">
+  <h2><span class="n">3</span>El código: ir a 0°, 90° y 180°</h2>
+<pre><span class="k">#include</span> &lt;Servo.h&gt;
+Servo servo;
+
+<span class="k">void</span> setup() {
+  servo.attach(9);          <span class="c">// naranja al pin 9</span>
+}
+
+<span class="k">void</span> loop() {
+  servo.write(0);   delay(1000);   <span class="c">// pulso corto  → a un lado</span>
+  servo.write(180); delay(1000);   <span class="c">// pulso largo  → al otro</span>
+  servo.write(90);  delay(1000);   <span class="c">// pulso medio  → al centro</span>
+}</pre>
+  <h2 style="margin-top:12px"><span class="n">4</span>Muévelo con una ruedecita (potenciómetro)</h2>
+  <p>Potenciómetro de 10 kΩ: patas de los lados a 5V y GND, la del centro a <b>A0</b>. El servo copia el giro de tu ruedecita: es lo mismo que hace por dentro.</p>
+<pre><span class="k">#include</span> &lt;Servo.h&gt;
+Servo servo;
+
+<span class="k">void</span> setup() { servo.attach(9); }
+
+<span class="k">void</span> loop() {
+  <span class="k">int</span> v = analogRead(A0);              <span class="c">// 0 … 1023</span>
+  servo.write(map(v, 0, 1023, 0, 180));  <span class="c">// → 0° … 180°</span>
+  delay(15);
+}</pre>
+  <div class="cols" style="margin-top:6mm">
+    <img class="hero" style="height:52mm" src="c09.jpg" alt="">
+    <img class="hero" style="height:52mm" src="c12.jpg" alt="">
+  </div>
+  <div class="tip"><b>¿Zumba o tiembla en un extremo?</b> Muchos micro servos no llegan justo a 0° o 180°. Usa 5–175°, o ajusta los límites con <b>servo.attach(9, 500, 2400)</b> (microsegundos).</div>
+  <div class="tip"><b>¿Por qué se resiste si lo giras con la mano?</b> El circuito compara dónde le pides estar con lo que marca su potenciómetro interno; si no coinciden, mueve el motor hasta que encajan. No lo fuerces mucho: los engranajes de plástico se pelan.</div>
+  <div class="foot"><span>Fuentes: hoja de datos SG90 (TowerPro) · SparkFun Hobby Servo Tutorial · Arduino Servo library</span><span>2/2</span></div>
+</section>
+</body>
+</html>

@@ -5,9 +5,9 @@ Short vertical (1080x1920, 30 fps), 17 planos, flujo de retención de 8 piezas, 
 
 ## Performance brief (de insights/playbook.md, revisión 2026-11-29)
 - **Estadísticas no refrescadas en esta sesión** (no se volvió a llamar a Windsor): se aplican las reglas activas del playbook tal cual.
-- Duración: 45–55 s, máx. 60 s (bloqueo). Borrador Kokoro: **56,2 s**, 181 palabras, 3,22 palabras/s. Si el máster Cartesia pasa de 58 s, recortar la línea 17 o la 14.
+- Duración: 45–55 s, máx. 60 s (bloqueo). Borrador Kokoro: 56,2 s. **Máster ElevenLabs (Nebu, `eleven_v4`): 57,3 s**, 173 palabras, 3,02 palabras/s, atempo 1,18 (≤ 1,2). Se quitaron pausas «...» y se acortaron las líneas 1 y 17 para no pasar de 1,2.
 - Gancho resuelto en ≤ 1,5 s con la acción en el fotograma 0 (el personaje ya empuja el brazo del servo y este se resiste).
-- Sin frase puente: la línea 2 empieza a los 2,9 s (⚠ el límite es 2,5 s; la línea 1 dura 2,8 s → recortar a «Empújalo… y se resiste.» si el máster no lo cumple).
+- Sin frase puente: la línea 2 empieza a los **2,44 s** (límite 2,5 s).
 - Tema tangible (objeto que se toca en kits de Arduino/robótica), sin jerga en la primera frase.
 - **Experimento (1 variable): réplica de un formato de la competencia con nuestro estilo** (mismo tema y mecanismo que una referencia) frente a tema propio. Comparar retención a 3 s y comentarios por 1.000 vistas con ep15.
 
@@ -15,7 +15,7 @@ Short vertical (1080x1920, 30 fps), 17 planos, flujo de retención de 8 piezas, 
 - **Proximidad:** `home` (está en los kits de Arduino, juguetes RC, impresoras; no en la mano de todo el mundo) — pasa, pero más flojo que la comida.
 - **Fotograma 0:** el personaje empuja con la mano el brazo blanco del servo; aro rojo de esfuerzo; el contador baja 160° → 132°.
 - **Mecanismo visible:** el brazo vuelve solo a 160°; motor → engranajes → potenciómetro → pulso → comparación (brazo fantasma naranja).
-- **Metáfora única:** el servo gigante en el banco del taller; el personaje es diminuto a su lado. Rastreador: 3 tarjetas `? ? ?` (engranajes · potenciómetro · circuito).
+- **Metáfora única:** el servo gigante en el banco del taller; el personaje es diminuto a su lado. Rastreador: 3 tarjetas `? ? ?` que, al completarse, se vuelven **amarillas con el icono y el nombre del objetivo** (ENGRANAJES · POTENCIÓMETRO · CIRCUITO), en vez del ✓ (`ProgressCards labels/icons`, pedido por el usuario).
 
 ## Validación del tema (2026-12-04)
 - Shorts (≤ 70 s), explicativos: «Servo Motor | 3D Design and Working Animation» (22 K) — **ningún explicador corto pasa de 100 K**.
@@ -48,12 +48,12 @@ Short vertical (1080x1920, 30 fps), 17 planos, flujo de retención de 8 piezas, 
 | 17 | 8 CTA | Despedida, cartel «#17» de la serie | — |
 
 ## Reparto y dirección emocional
-- Narrador único. Borrador: Kokoro `em_alex` 1,06. Máster: **Cartesia, clones de Nebu** (por emoción), tras el OK del usuario a los fotogramas.
+- Narrador único. Borrador: Kokoro `em_alex` 1,06 (`timing_kokoro.json`, `public/ep17_es/voice_kokoro.wav`). Máster: **ElevenLabs Nebu** (`rHTtFjgYAGnQOQw7Alsk`, `eleven_v4`, `--target=57`), pedido por el usuario. Ninguna toma por debajo de 9 dB.
 - Arco: `intrigued` gancho → `amazed` vuelta → `playful` promesa → `curious`/`analytical`/`amazed` cuerpo 1 → `excited` bucle 1 → `curious`/`dramatic`/`playful` cuerpo 2 → `amazed` bucle 2 → `analytical`/`chuckles`/`excited` cuerpo 3 → `warm` cierre → `excited` palabra clave → `warm` seguir.
 - Personajes: el «maker» (cascos, gafas, polo azul marino) y «tu amigo» (el de ep11–ep15). Ambos de pie sobre el banco: diminutos al lado del servo gigante.
 
 ## Guion (pieza entre paréntesis)
-1. (1) Empujas este motor con el dedo… y se resiste.
+1. (1) Empújalo con el dedo… y se resiste.
 2. (1) Lo sueltas, y vuelve solo a su sitio exacto.
 3. (2) Un motor normal solo gira; este sabe dónde apunta.
 4. (3) Dentro, un motor diminuto gira rapidísimo.
@@ -69,9 +69,9 @@ Short vertical (1080x1920, 30 fps), 17 planos, flujo de retención de 8 piezas, 
 14. (7) Así se mueven los brazos robot y los aviones de radiocontrol.
 15. (8) ¿Te diste cuenta? Servo viene de siervo: obedece su orden, no a ti.
 16. (8) Comenta «SERVO» y te mando por privado cómo moverlo con un Arduino.
-17. (8) Y síguenos para entender lo que tienes en la mano.
+17. (8) Y síguenos para más.
 
-**Promesa del DM (debe existir antes de publicar):** una guía corta «servo + Arduino» (conexión de los 3 cables y el sketch `Servo.h` de ejemplo). Pendiente de redactar en `upload.md`.
+**Promesa del DM:** `guia/guia_servo.pdf` (2 páginas: cables, pulsos, las 4 piezas, 2 sketches de Arduino). Texto del DM en `upload.md`.
 
 ## Verificación de datos
 

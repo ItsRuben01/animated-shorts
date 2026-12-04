@@ -1,7 +1,8 @@
 // Screen HUD: the only things allowed flat on top of the 3D picture (besides captions).
 // Measured on the reference Shorts in styles/retention-rules.md:
 // - <Counter>: an animated number pill (▶ 58,8 mil → 10,5 M, 100 → 62). Every claim with a number shows one.
-// - <ProgressCards>: gold "1 ? 2 ? 3 ?" cards that flip to ✓ as each promised item is told.
+// - <ProgressCards>: gold "1 ? 2 ? 3 ?" cards that flip to ✓ as each promised item is told (or, with `labels`/`icons`,
+//   to a solid yellow card naming the objective: icon + label, "\n" splits a long label in two lines).
 // - <NativeComment>: the flat comment sheet of a social app, rising from the bottom.
 // All times are in seconds, local to the shot (the Sequence the HUD is placed in).
 import React from "react";
@@ -75,13 +76,35 @@ export type ProgressCardsProps = {
   active?: number;           // index of the card being told now (raised + glowing)
   x?: number; y?: number; w?: number;  // centre and total width as fractions of the frame
   appear?: number;
+  // optional: when a card is done it turns solid yellow and names the objective (icon + label) instead of the ✓
+  labels?: string[];
+  icons?: CardIcon[];
 };
 
-export const ProgressCards: React.FC<ProgressCardsProps> = ({ total, flips = [], active, x = 0.5, y = 0.3, w = 0.62, appear = 0 }) => {
+export type CardIcon = "gears" | "dial" | "chip" | "bolt" | "check";
+const CardGlyph: React.FC<{ kind: CardIcon; size: number; color: string }> = ({ kind, size, color }) => {
+  const st = { stroke: color, strokeWidth: 2.2, fill: "none", strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  const gear = (cx: number, cy: number, r: number, n: number) => {
+    const d: string[] = [];
+    for (let i = 0; i < n * 2; i++) { const a = (i / (n * 2)) * Math.PI * 2; const rr = i % 2 ? r : r * 1.28; d.push(`${i ? "L" : "M"}${(cx + Math.cos(a) * rr).toFixed(2)} ${(cy + Math.sin(a) * rr).toFixed(2)}`); }
+    return <g><path d={d.join(" ") + "Z"} {...st} /><circle cx={cx} cy={cy} r={r * 0.38} {...st} /></g>;
+  };
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24">
+      {kind === "gears" ? <>{gear(9, 10, 5, 8)}{gear(17, 17, 3.4, 6)}</> : null}
+      {kind === "dial" ? <><circle cx={12} cy={13} r={7.5} {...st} /><path d="M12 13 L16.5 8.5" {...st} strokeWidth={2.8} />{[200, 250, 300, 350, 40].map((d) => { const a = (d * Math.PI) / 180; return <path key={d} d={`M${12 + Math.cos(a) * 9.6} ${13 - Math.sin(a) * 9.6} L${12 + Math.cos(a) * 11} ${13 - Math.sin(a) * 11}`} {...st} />; })}</> : null}
+      {kind === "chip" ? <><rect x={6} y={6} width={12} height={12} rx={1.5} {...st} /><rect x={9.5} y={9.5} width={5} height={5} {...st} />{[8.5, 12, 15.5].map((v) => <g key={v}><path d={`M${v} 6 V3 M${v} 18 V21 M6 ${v} H3 M18 ${v} H21`} {...st} /></g>)}</> : null}
+      {kind === "bolt" ? <path d="M13 2 L5 14 H11 L10 22 L19 9 H13 Z" {...st} /> : null}
+      {kind === "check" ? <path d="M4 12.5 L9.5 18 L20 6.5" {...st} strokeWidth={3.2} /> : null}
+    </svg>
+  );
+};
+
+export const ProgressCards: React.FC<ProgressCardsProps> = ({ total, flips = [], active, x = 0.5, y = 0.3, w = 0.62, appear = 0, labels, icons }) => {
   const { t, width, height, s } = useLocal();
   if (t < appear) return null;
   const cw = (width * w) / (total + (total - 1) * 0.18);
-  const ch = cw * 1.35;
+  const ch = cw * (labels ? 1.05 : 1.35);
   const pop = interpolate(t - appear, [0, 0.15, 0.3], [0.7, 1.05, 1], { extrapolateRight: "clamp" });
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
@@ -93,6 +116,24 @@ export const ProgressCards: React.FC<ProgressCardsProps> = ({ total, flips = [],
           const done = t >= f;
           const isActive = active === i;
           const lift = isActive ? -0.08 * ch : 0;
+          const named = done && labels?.[i] !== undefined;
+          if (named) {
+            const label = labels![i];
+            const lines = label.split("\n");
+            const fs = Math.min(cw * 0.14, (cw * 0.84) / Math.max(1, Math.max(...lines.map((l) => l.length)) * 0.8));
+            return (
+              <div key={i} style={{
+                width: cw, height: ch, borderRadius: 14 * s, position: "relative", transform: `translateY(${lift}px) scaleX(${Math.max(0.02, sx)}) scale(${isActive ? 1.12 : 1})`,
+                background: `linear-gradient(160deg, #ffd86a, ${GOLD} 55%, #d9a22e)`, border: `${4 * s}px solid #fff1b8`,
+                boxShadow: `0 0 ${34 * s}px rgba(242,193,78,0.6), 0 ${8 * s}px ${20 * s}px rgba(0,0,0,0.45)`,
+                display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: ch * 0.04,
+              }}>
+                <div style={{ position: "absolute", top: 8 * s, left: 12 * s, fontFamily, fontWeight: 800, fontSize: cw * 0.13, color: "#1b1a20" }}>{i + 1}</div>
+                <CardGlyph kind={icons?.[i] ?? "check"} size={cw * (lines.length > 1 ? 0.36 : 0.44)} color="#1b1a20" />
+                <div style={{ fontFamily, fontWeight: 900, fontSize: fs, lineHeight: 1.02, color: "#1b1a20", whiteSpace: "pre", textAlign: "center" }}>{label}</div>
+              </div>
+            );
+          }
           return (
             <div key={i} style={{
               width: cw, height: ch, borderRadius: 14 * s, position: "relative", transform: `translateY(${lift}px) scaleX(${Math.max(0.02, sx)}) scale(${isActive ? 1.12 : 1})`,

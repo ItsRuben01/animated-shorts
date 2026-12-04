@@ -1,1046 +1,1042 @@
 {
- "voice": "em_alex",
- "speed": 1.06,
- "total": 56.15,
+ "voice": "Nebu",
+ "model": "eleven_v4",
+ "speed": 1,
+ "tempo": 1.18,
+ "total": 57.32,
  "shots": [
   {
    "id": 1,
-   "voice": "em_alex",
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "intrigued",
    "start": 0,
-   "end": 2.8,
+   "end": 2.386,
    "words": [
     {
-     "w": "Empujas",
-     "start": 0,
-     "end": 0.551
-    },
-    {
-     "w": "este",
-     "start": 0.551,
-     "end": 0.811
-    },
-    {
-     "w": "motor",
-     "start": 0.811,
-     "end": 1.251
+     "w": "Empújalo",
+     "start": 0.224,
+     "end": 0.629
     },
     {
      "w": "con",
-     "start": 1.251,
-     "end": 1.361
+     "start": 0.699,
+     "end": 0.769
     },
     {
      "w": "el",
-     "start": 1.361,
-     "end": 1.571
+     "start": 0.838,
+     "end": 0.908
     },
     {
      "w": "dedo…",
-     "start": 1.571,
-     "end": 1.961
+     "start": 1.013,
+     "end": 1.362
     },
     {
      "w": "y",
-     "start": 1.961,
-     "end": 2.041
+     "start": 1.467,
+     "end": 1.537
     },
     {
      "w": "se",
-     "start": 2.041,
-     "end": 2.231
+     "start": 1.607,
+     "end": 1.747
     },
     {
      "w": "resiste.",
-     "start": 2.231,
-     "end": 2.8
+     "start": 1.852,
+     "end": 2.386
     }
    ]
   },
   {
    "id": 2,
-   "voice": "em_alex",
-   "start": 2.88,
-   "end": 5.37,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "amazed",
+   "start": 2.436,
+   "end": 5.291,
    "words": [
     {
      "w": "Lo",
-     "start": 2.88,
-     "end": 3.001
+     "start": 2.512,
+     "end": 2.578
     },
     {
      "w": "sueltas,",
-     "start": 3.001,
-     "end": 3.561
+     "start": 2.643,
+     "end": 3.335
     },
     {
      "w": "y",
-     "start": 3.561,
-     "end": 3.711
+     "start": 3.499,
+     "end": 3.598
     },
     {
      "w": "vuelve",
-     "start": 3.711,
-     "end": 4.061
+     "start": 3.631,
+     "end": 3.96
     },
     {
      "w": "solo",
-     "start": 4.061,
-     "end": 4.241
+     "start": 4.026,
+     "end": 4.158
     },
     {
      "w": "a",
-     "start": 4.241,
-     "end": 4.381
+     "start": 4.224,
+     "end": 4.289
     },
     {
      "w": "su",
-     "start": 4.381,
-     "end": 4.491
+     "start": 4.355,
+     "end": 4.421
     },
     {
      "w": "sitio",
-     "start": 4.491,
-     "end": 4.871
+     "start": 4.487,
+     "end": 4.619
     },
     {
      "w": "exacto.",
-     "start": 4.871,
-     "end": 5.37
+     "start": 4.75,
+     "end": 5.291
     }
    ]
   },
   {
    "id": 3,
-   "voice": "em_alex",
-   "start": 5.67,
-   "end": 8.69,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "playful",
+   "start": 5.591,
+   "end": 8.594,
    "words": [
     {
      "w": "Un",
-     "start": 5.67,
-     "end": 5.73
+     "start": 5.657,
+     "end": 5.724
     },
     {
      "w": "motor",
-     "start": 5.73,
-     "end": 6.061
+     "start": 5.857,
+     "end": 5.989
     },
     {
      "w": "normal",
-     "start": 6.061,
-     "end": 6.481
+     "start": 6.189,
+     "end": 6.388
     },
     {
      "w": "solo",
-     "start": 6.481,
-     "end": 6.801
+     "start": 6.455,
+     "end": 6.654
     },
     {
      "w": "gira;",
-     "start": 6.801,
-     "end": 7.291
+     "start": 6.687,
+     "end": 7.252
     },
     {
      "w": "este",
-     "start": 7.291,
-     "end": 7.611
+     "start": 7.318,
+     "end": 7.584
     },
     {
      "w": "sabe",
-     "start": 7.611,
-     "end": 7.921
+     "start": 7.717,
+     "end": 7.916
     },
     {
      "w": "dónde",
-     "start": 7.921,
-     "end": 8.211
+     "start": 7.95,
+     "end": 8.116
     },
     {
      "w": "apunta.",
-     "start": 8.211,
-     "end": 8.69
+     "start": 8.182,
+     "end": 8.594
     }
    ]
   },
   {
    "id": 4,
-   "voice": "em_alex",
-   "start": 8.77,
-   "end": 11.25,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "curious",
+   "start": 8.674,
+   "end": 11.423,
    "words": [
     {
      "w": "Dentro,",
-     "start": 8.77,
-     "end": 9.151
+     "start": 8.81,
+     "end": 9.42
     },
     {
      "w": "un",
-     "start": 9.151,
-     "end": 9.321
+     "start": 9.488,
+     "end": 9.556
     },
     {
      "w": "motor",
-     "start": 9.321,
-     "end": 9.691
+     "start": 9.691,
+     "end": 9.827
     },
     {
      "w": "diminuto",
-     "start": 9.691,
-     "end": 10.271
+     "start": 9.895,
+     "end": 10.301
     },
     {
      "w": "gira",
-     "start": 10.271,
-     "end": 10.551
+     "start": 10.335,
+     "end": 10.573
     },
     {
      "w": "rapidísimo.",
-     "start": 10.551,
-     "end": 11.25
+     "start": 10.607,
+     "end": 11.423
     }
    ]
   },
   {
    "id": 5,
-   "voice": "em_alex",
-   "start": 11.33,
-   "end": 15.58,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "analytical",
+   "start": 11.503,
+   "end": 16.049,
    "words": [
     {
      "w": "Los",
-     "start": 11.33,
-     "end": 11.511
+     "start": 11.515,
+     "end": 11.652
     },
     {
      "w": "engranajes",
-     "start": 11.511,
-     "end": 12.071
+     "start": 11.72,
+     "end": 12.268
     },
     {
      "w": "son",
-     "start": 12.071,
-     "end": 12.221
+     "start": 12.337,
+     "end": 12.405
     },
     {
      "w": "la",
-     "start": 12.221,
-     "end": 12.341
+     "start": 12.474,
+     "end": 12.542
     },
     {
      "w": "marcha",
-     "start": 12.341,
-     "end": 12.761
+     "start": 12.611,
+     "end": 12.884
     },
     {
      "w": "corta",
-     "start": 12.761,
-     "end": 13.071
+     "start": 12.953,
+     "end": 13.227
     },
     {
      "w": "de",
-     "start": 13.071,
-     "end": 13.131
+     "start": 13.261,
+     "end": 13.295
     },
     {
      "w": "una",
-     "start": 13.131,
-     "end": 13.291
+     "start": 13.364,
+     "end": 13.432
     },
     {
      "w": "bici:",
-     "start": 13.291,
-     "end": 13.881
+     "start": 13.467,
+     "end": 14.186
     },
     {
      "w": "menos",
-     "start": 13.881,
-     "end": 14.271
+     "start": 14.254,
+     "end": 14.46
     },
     {
      "w": "velocidad,",
-     "start": 14.271,
-     "end": 14.901
+     "start": 14.528,
+     "end": 15.282
     },
     {
      "w": "más",
-     "start": 14.901,
-     "end": 15.211
+     "start": 15.419,
+     "end": 15.556
     },
     {
      "w": "fuerza.",
-     "start": 15.211,
-     "end": 15.58
+     "start": 15.624,
+     "end": 16.049
     }
    ]
   },
   {
    "id": 6,
-   "voice": "em_alex",
-   "start": 15.66,
-   "end": 18.6,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "amazed",
+   "start": 16.129,
+   "end": 19.414,
    "words": [
     {
      "w": "Por",
-     "start": 15.66,
-     "end": 15.751
+     "start": 16.195,
+     "end": 16.261
     },
     {
      "w": "eso",
-     "start": 15.751,
-     "end": 16.051
+     "start": 16.327,
+     "end": 16.59
     },
     {
      "w": "uno",
-     "start": 16.051,
-     "end": 16.251
+     "start": 16.656,
+     "end": 16.854
     },
     {
      "w": "de",
-     "start": 16.251,
-     "end": 16.341
+     "start": 16.919,
+     "end": 16.985
     },
     {
      "w": "9",
-     "start": 16.341,
-     "end": 16.611
+     "start": 17.018,
+     "end": 17.249
     },
     {
      "w": "gramos",
-     "start": 16.611,
-     "end": 17.171
+     "start": 17.314,
+     "end": 18.022
     },
     {
      "w": "levanta",
-     "start": 17.171,
-     "end": 17.701
+     "start": 18.072,
+     "end": 18.368
     },
     {
      "w": "un",
-     "start": 17.701,
-     "end": 17.881
+     "start": 18.434,
+     "end": 18.5
     },
     {
      "w": "litro",
-     "start": 17.881,
-     "end": 18.151
+     "start": 18.566,
+     "end": 18.829
     },
     {
      "w": "de",
-     "start": 18.151,
-     "end": 18.251
+     "start": 18.862,
+     "end": 18.895
     },
     {
      "w": "leche.",
-     "start": 18.251,
-     "end": 18.6
+     "start": 18.961,
+     "end": 19.414
     }
    ]
   },
   {
    "id": 7,
-   "voice": "em_alex",
-   "start": 18.68,
-   "end": 20.55,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "excited",
+   "start": 19.494,
+   "end": 21.144,
    "words": [
     {
      "w": "Pero",
-     "start": 18.68,
-     "end": 18.871
+     "start": 19.543,
+     "end": 19.681
     },
     {
      "w": "eso",
-     "start": 18.871,
-     "end": 19.301
+     "start": 19.873,
+     "end": 20.16
     },
     {
      "w": "no",
-     "start": 19.301,
-     "end": 19.491
+     "start": 20.256,
+     "end": 20.32
     },
     {
      "w": "es",
-     "start": 19.491,
-     "end": 19.721
+     "start": 20.384,
+     "end": 20.448
     },
     {
      "w": "lo",
-     "start": 19.721,
-     "end": 19.831
+     "start": 20.512,
+     "end": 20.576
     },
     {
      "w": "más",
-     "start": 19.831,
-     "end": 20.121
+     "start": 20.608,
+     "end": 20.704
     },
     {
      "w": "listo.",
-     "start": 20.121,
-     "end": 20.55
+     "start": 20.768,
+     "end": 21.144
     }
    ]
   },
   {
    "id": 8,
-   "voice": "em_alex",
-   "start": 20.63,
-   "end": 25,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "curious",
+   "start": 21.224,
+   "end": 25.494,
    "words": [
     {
      "w": "Su",
-     "start": 20.63,
-     "end": 20.691
+     "start": 21.278,
+     "end": 21.413
     },
     {
      "w": "eje",
-     "start": 20.691,
-     "end": 20.981
+     "start": 21.481,
+     "end": 21.684
     },
     {
      "w": "gira",
-     "start": 20.981,
-     "end": 21.301
+     "start": 21.752,
+     "end": 21.956
     },
     {
      "w": "un",
-     "start": 21.301,
-     "end": 21.361
+     "start": 22.023,
+     "end": 22.091
     },
     {
      "w": "potenciómetro,",
-     "start": 21.361,
-     "end": 22.171
+     "start": 22.159,
+     "end": 23.074
     },
     {
      "w": "como",
-     "start": 22.171,
-     "end": 22.271
+     "start": 23.108,
+     "end": 23.244
     },
     {
      "w": "el",
-     "start": 22.271,
-     "end": 22.491
+     "start": 23.278,
+     "end": 23.312
     },
     {
      "w": "volumen",
-     "start": 22.491,
-     "end": 22.911
+     "start": 23.345,
+     "end": 23.583
     },
     {
      "w": "de",
-     "start": 22.911,
-     "end": 23.001
+     "start": 23.617,
+     "end": 23.651
     },
     {
      "w": "la",
-     "start": 23.001,
-     "end": 23.121
+     "start": 23.718,
+     "end": 23.786
     },
     {
      "w": "radio:",
-     "start": 23.121,
-     "end": 23.701
+     "start": 23.922,
+     "end": 24.464
     },
     {
      "w": "así",
-     "start": 23.701,
-     "end": 24.041
+     "start": 24.566,
+     "end": 24.735
     },
     {
      "w": "sabe",
-     "start": 24.041,
-     "end": 24.381
+     "start": 24.803,
+     "end": 25.006
     },
     {
      "w": "dónde",
-     "start": 24.381,
-     "end": 24.661
+     "start": 25.04,
+     "end": 25.21
     },
     {
      "w": "está.",
-     "start": 24.661,
-     "end": 25
+     "start": 25.312,
+     "end": 25.494
     }
    ]
   },
   {
    "id": 9,
-   "voice": "em_alex",
-   "start": 25.08,
-   "end": 29.41,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "dramatic",
+   "start": 25.574,
+   "end": 30.34,
    "words": [
     {
      "w": "La",
-     "start": 25.08,
-     "end": 25.301
+     "start": 25.646,
+     "end": 25.718
     },
     {
      "w": "orden",
-     "start": 25.301,
-     "end": 25.541
+     "start": 25.79,
+     "end": 26.151
     },
     {
      "w": "llega",
-     "start": 25.541,
-     "end": 25.861
+     "start": 26.199,
+     "end": 26.439
     },
     {
      "w": "por",
-     "start": 25.861,
-     "end": 25.951
+     "start": 26.476,
+     "end": 26.512
     },
     {
      "w": "el",
-     "start": 25.951,
-     "end": 26.131
+     "start": 26.584,
+     "end": 26.656
     },
     {
      "w": "cable:",
-     "start": 26.131,
-     "end": 26.721
+     "start": 26.728,
+     "end": 27.377
     },
     {
      "w": "un",
-     "start": 26.721,
-     "end": 26.931
+     "start": 27.485,
+     "end": 27.594
     },
     {
      "w": "pulso",
-     "start": 26.931,
-     "end": 27.301
+     "start": 27.666,
+     "end": 27.882
     },
     {
      "w": "eléctrico,",
-     "start": 27.301,
-     "end": 27.891
+     "start": 27.954,
+     "end": 28.676
     },
     {
      "w": "50",
-     "start": 27.891,
-     "end": 28.381
+     "start": 28.712,
+     "end": 29.253
     },
     {
      "w": "veces",
-     "start": 28.381,
-     "end": 28.731
+     "start": 29.325,
+     "end": 29.613
     },
     {
      "w": "por",
-     "start": 28.731,
-     "end": 28.911
+     "start": 29.686,
+     "end": 29.758
     },
     {
      "w": "segundo.",
-     "start": 28.911,
-     "end": 29.41
+     "start": 29.83,
+     "end": 30.34
     }
    ]
   },
   {
    "id": 10,
-   "voice": "em_alex",
-   "start": 29.49,
-   "end": 32.84,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "playful",
+   "start": 30.42,
+   "end": 34.447,
    "words": [
     {
      "w": "Pulso",
-     "start": 29.49,
-     "end": 29.851
+     "start": 30.476,
+     "end": 30.686
     },
     {
      "w": "corto,",
-     "start": 29.851,
-     "end": 30.151
+     "start": 30.719,
+     "end": 31.151
     },
     {
      "w": "a",
-     "start": 30.151,
-     "end": 30.271
+     "start": 31.284,
+     "end": 31.317
     },
     {
      "w": "un",
-     "start": 30.271,
-     "end": 30.381
+     "start": 31.35,
+     "end": 31.417
     },
     {
      "w": "lado.",
-     "start": 30.381,
-     "end": 30.961
+     "start": 31.483,
+     "end": 32.015
     },
     {
      "w": "Largo,",
-     "start": 30.961,
-     "end": 31.441
+     "start": 32.081,
+     "end": 32.613
     },
     {
      "w": "al",
-     "start": 31.441,
-     "end": 31.571
+     "start": 32.679,
+     "end": 32.746
     },
     {
      "w": "otro.",
-     "start": 31.571,
-     "end": 31.931
+     "start": 32.812,
+     "end": 33.344
     },
     {
      "w": "Medio,",
-     "start": 31.931,
-     "end": 32.251
+     "start": 33.443,
+     "end": 33.875
     },
     {
      "w": "al",
-     "start": 32.251,
-     "end": 32.401
+     "start": 33.942,
+     "end": 34.008
     },
     {
      "w": "centro.",
-     "start": 32.401,
-     "end": 32.84
+     "start": 34.075,
+     "end": 34.447
     }
    ]
   },
   {
    "id": 11,
-   "voice": "em_alex",
-   "start": 32.92,
-   "end": 34.27,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "amazed",
+   "start": 34.527,
+   "end": 36.421,
    "words": [
     {
      "w": "Y",
-     "start": 32.92,
-     "end": 33.081
+     "start": 34.582,
+     "end": 34.612
     },
     {
      "w": "aquí",
-     "start": 33.081,
-     "end": 33.351
+     "start": 34.725,
+     "end": 34.922
     },
     {
      "w": "viene",
-     "start": 33.351,
-     "end": 33.551
+     "start": 34.988,
+     "end": 35.581
     },
     {
      "w": "el",
-     "start": 33.551,
-     "end": 33.791
+     "start": 35.68,
+     "end": 35.778
     },
     {
      "w": "truco.",
-     "start": 33.791,
-     "end": 34.27
+     "start": 35.91,
+     "end": 36.421
     }
    ]
   },
   {
    "id": 12,
-   "voice": "em_alex",
-   "start": 34.35,
-   "end": 38.67,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "analytical",
+   "start": 36.501,
+   "end": 41.084,
    "words": [
     {
      "w": "El",
-     "start": 34.35,
-     "end": 34.461
+     "start": 36.529,
+     "end": 36.598
     },
     {
      "w": "circuito",
-     "start": 34.461,
-     "end": 34.901
+     "start": 36.666,
+     "end": 37.077
     },
     {
      "w": "compara",
-     "start": 34.901,
-     "end": 35.411
+     "start": 37.18,
+     "end": 37.419
     },
     {
      "w": "dónde",
-     "start": 35.411,
-     "end": 35.701
+     "start": 37.556,
+     "end": 37.83
     },
     {
      "w": "le",
-     "start": 35.701,
-     "end": 35.841
+     "start": 37.899,
+     "end": 37.967
     },
     {
      "w": "piden",
-     "start": 35.841,
-     "end": 36.051
+     "start": 38.036,
+     "end": 38.173
     },
     {
      "w": "estar",
-     "start": 36.051,
-     "end": 36.521
+     "start": 38.378,
+     "end": 38.584
     },
     {
      "w": "y",
-     "start": 36.521,
-     "end": 36.661
+     "start": 38.652,
+     "end": 38.721
     },
     {
      "w": "dónde",
-     "start": 36.661,
-     "end": 36.971
+     "start": 38.755,
+     "end": 38.995
     },
     {
      "w": "está…",
-     "start": 36.971,
-     "end": 37.291
+     "start": 39.132,
+     "end": 39.782
     },
     {
      "w": "y",
-     "start": 37.291,
-     "end": 37.351
+     "start": 39.817,
+     "end": 39.954
     },
     {
      "w": "gira",
-     "start": 37.351,
-     "end": 37.841
+     "start": 39.988,
+     "end": 40.228
     },
     {
      "w": "hasta",
-     "start": 37.841,
-     "end": 38.101
+     "start": 40.296,
+     "end": 40.433
     },
     {
      "w": "que",
-     "start": 38.101,
-     "end": 38.161
+     "start": 40.467,
+     "end": 40.502
     },
     {
      "w": "encajan.",
-     "start": 38.161,
-     "end": 38.67
+     "start": 40.57,
+     "end": 41.084
     }
    ]
   },
   {
    "id": 13,
-   "voice": "em_alex",
-   "start": 38.75,
-   "end": 42.32,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "chuckles",
+   "start": 41.164,
+   "end": 45.697,
    "words": [
     {
      "w": "Si",
-     "start": 38.75,
-     "end": 38.831
+     "start": 41.774,
+     "end": 41.91
     },
     {
      "w": "lo",
-     "start": 38.831,
-     "end": 38.961
+     "start": 41.944,
+     "end": 41.978
     },
     {
      "w": "empujas,",
-     "start": 38.961,
-     "end": 39.551
+     "start": 42.046,
+     "end": 42.723
     },
     {
      "w": "la",
-     "start": 39.551,
-     "end": 39.681
+     "start": 42.757,
+     "end": 42.791
     },
     {
      "w": "diferencia",
-     "start": 39.681,
-     "end": 40.301
+     "start": 42.859,
+     "end": 43.334
     },
     {
      "w": "vuelve…",
-     "start": 40.301,
-     "end": 40.611
+     "start": 43.401,
+     "end": 44.012
     },
     {
      "w": "y",
-     "start": 40.611,
-     "end": 40.761
+     "start": 44.079,
+     "end": 44.147
     },
     {
      "w": "el",
-     "start": 40.761,
-     "end": 40.921
+     "start": 44.181,
+     "end": 44.215
     },
     {
      "w": "motor",
-     "start": 40.921,
-     "end": 41.291
+     "start": 44.283,
+     "end": 44.554
     },
     {
      "w": "empuja",
-     "start": 41.291,
-     "end": 41.791
+     "start": 44.69,
+     "end": 45.164
     },
     {
      "w": "contra",
-     "start": 41.791,
-     "end": 42.161
+     "start": 45.232,
+     "end": 45.435
     },
     {
      "w": "ti.",
-     "start": 42.161,
-     "end": 42.32
+     "start": 45.503,
+     "end": 45.697
     }
    ]
   },
   {
    "id": 14,
-   "voice": "em_alex",
-   "start": 42.4,
-   "end": 45.77,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "excited",
+   "start": 45.777,
+   "end": 48.256,
    "words": [
     {
      "w": "Así",
-     "start": 42.4,
-     "end": 42.611
+     "start": 45.937,
+     "end": 46.001
     },
     {
      "w": "se",
-     "start": 42.611,
-     "end": 42.781
+     "start": 46.033,
+     "end": 46.096
     },
     {
      "w": "mueven",
-     "start": 42.781,
-     "end": 43.141
+     "start": 46.16,
+     "end": 46.288
     },
     {
      "w": "los",
-     "start": 43.141,
-     "end": 43.291
+     "start": 46.352,
+     "end": 46.416
     },
     {
      "w": "brazos",
-     "start": 43.291,
-     "end": 43.691
+     "start": 46.48,
+     "end": 46.672
     },
     {
      "w": "robot",
-     "start": 43.691,
-     "end": 44.241
+     "start": 46.832,
+     "end": 46.992
     },
     {
      "w": "y",
-     "start": 44.241,
-     "end": 44.321
+     "start": 47.024,
+     "end": 47.056
     },
     {
      "w": "los",
-     "start": 44.321,
-     "end": 44.491
+     "start": 47.12,
+     "end": 47.184
     },
     {
      "w": "aviones",
-     "start": 44.491,
-     "end": 44.921
+     "start": 47.248,
+     "end": 47.503
     },
     {
      "w": "de",
-     "start": 44.921,
-     "end": 45.011
+     "start": 47.535,
+     "end": 47.567
     },
     {
      "w": "radiocontrol.",
-     "start": 45.011,
-     "end": 45.77
+     "start": 47.695,
+     "end": 48.256
     }
    ]
   },
   {
    "id": 15,
-   "voice": "em_alex",
-   "start": 45.85,
-   "end": 49.58,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "warm",
+   "start": 48.336,
+   "end": 52.781,
    "words": [
     {
      "w": "¿Te",
-     "start": 45.85,
-     "end": 45.931
+     "start": 48.385,
+     "end": 48.415
     },
     {
      "w": "diste",
-     "start": 45.931,
-     "end": 46.241
+     "start": 48.473,
+     "end": 48.679
     },
     {
      "w": "cuenta?",
-     "start": 46.241,
-     "end": 46.641
+     "start": 48.747,
+     "end": 49.295
     },
     {
      "w": "Servo",
-     "start": 46.641,
-     "end": 47.061
+     "start": 49.501,
+     "end": 49.843
     },
     {
      "w": "viene",
-     "start": 47.061,
-     "end": 47.311
+     "start": 49.912,
+     "end": 50.117
     },
     {
      "w": "de",
-     "start": 47.311,
-     "end": 47.401
+     "start": 50.186,
+     "end": 50.254
     },
     {
      "w": "siervo:",
-     "start": 47.401,
-     "end": 48.111
+     "start": 50.323,
+     "end": 50.905
     },
     {
      "w": "obedece",
-     "start": 48.111,
-     "end": 48.581
+     "start": 51.076,
+     "end": 51.555
     },
     {
      "w": "su",
-     "start": 48.581,
-     "end": 48.751
+     "start": 51.624,
+     "end": 51.692
     },
     {
      "w": "orden,",
-     "start": 48.751,
-     "end": 48.951
+     "start": 51.761,
+     "end": 52.309
     },
     {
      "w": "no",
-     "start": 48.951,
-     "end": 49.161
+     "start": 52.377,
+     "end": 52.446
     },
     {
      "w": "a",
-     "start": 49.161,
-     "end": 49.401
+     "start": 52.514,
+     "end": 52.583
     },
     {
      "w": "ti.",
-     "start": 49.401,
-     "end": 49.58
+     "start": 52.651,
+     "end": 52.781
     }
    ]
   },
   {
    "id": 16,
-   "voice": "em_alex",
-   "start": 49.66,
-   "end": 53.37,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "excited",
+   "start": 52.861,
+   "end": 56.062,
    "words": [
     {
      "w": "Comenta",
-     "start": 49.66,
-     "end": 50.081
+     "start": 53.021,
+     "end": 53.245
     },
     {
      "w": "«SERVO»",
-     "start": 50.081,
-     "end": 50.521
+     "start": 53.308,
+     "end": 53.948
     },
     {
      "w": "y",
-     "start": 50.521,
-     "end": 50.681
+     "start": 53.97,
+     "end": 54
     },
     {
      "w": "te",
-     "start": 50.681,
-     "end": 50.911
+     "start": 54.012,
+     "end": 54.076
     },
     {
      "w": "mando",
-     "start": 50.911,
-     "end": 51.321
+     "start": 54.172,
+     "end": 54.268
     },
     {
      "w": "por",
-     "start": 51.321,
-     "end": 51.491
+     "start": 54.332,
+     "end": 54.46
     },
     {
      "w": "privado",
-     "start": 51.491,
-     "end": 51.931
+     "start": 54.524,
+     "end": 54.779
     },
     {
      "w": "cómo",
-     "start": 51.931,
-     "end": 52.151
+     "start": 54.843,
+     "end": 55.035
     },
     {
      "w": "moverlo",
-     "start": 52.151,
-     "end": 52.631
+     "start": 55.067,
+     "end": 55.355
     },
     {
      "w": "con",
-     "start": 52.631,
-     "end": 52.851
+     "start": 55.419,
+     "end": 55.483
     },
     {
      "w": "un",
-     "start": 52.851,
-     "end": 52.911
+     "start": 55.547,
+     "end": 55.579
     },
     {
      "w": "Arduino.",
-     "start": 52.911,
-     "end": 53.37
+     "start": 55.611,
+     "end": 56.062
     }
    ]
   },
   {
    "id": 17,
-   "voice": "em_alex",
-   "start": 53.45,
-   "end": 56.07,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "warm",
+   "start": 56.142,
+   "end": 57.24,
    "words": [
     {
      "w": "Y",
-     "start": 53.45,
-     "end": 53.521
+     "start": 56.256,
+     "end": 56.286
     },
     {
      "w": "síguenos",
-     "start": 53.521,
-     "end": 54.011
+     "start": 56.348,
+     "end": 56.69
     },
     {
      "w": "para",
-     "start": 54.011,
-     "end": 54.231
+     "start": 56.759,
+     "end": 56.896
     },
     {
-     "w": "entender",
-     "start": 54.231,
-     "end": 54.741
-    },
-    {
-     "w": "lo",
-     "start": 54.741,
-     "end": 54.941
-    },
-    {
-     "w": "que",
-     "start": 54.941,
-     "end": 55.141
-    },
-    {
-     "w": "tienes",
-     "start": 55.141,
-     "end": 55.511
-    },
-    {
-     "w": "en",
-     "start": 55.511,
-     "end": 55.571
-    },
-    {
-     "w": "la",
-     "start": 55.571,
-     "end": 55.731
-    },
-    {
-     "w": "mano.",
-     "start": 55.731,
-     "end": 56.07
+     "w": "más.",
+     "start": 56.93,
+     "end": 57.24
     }
    ]
   }
