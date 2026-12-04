@@ -66,8 +66,39 @@ if (S.sync === "cuts") {
   const kick = () => { const o = tone(110, 42, 0.32, 10); const c = lowpass(noise(0.03, (t, d) => 1 - t / d), 2500); return o.map((v, i) => v + (c[i] || 0) * 0.35); };
   const muted = new Set(); // beat indexes silenced by a break
   beats.forEach((bt, i) => { if (bt.cut != null && breaks.has(bt.cut)) for (let j = 1; j <= breakBeats && i - j >= 0; j++) muted.add(i - j); });
+  // "style": "drive" — modern electronic bed instead of the pizzicato: 808 kick + sub bass, clap, hats with rolls,
+  // minor-key saw arp and a soft pad (i–VI–III–VII). Same beat grid, cut hits and breaks.
+  const drive = S.style === "drive";
+  const dprog = [[0, 3, 7], [-4, 0, 3], [3, 7, 10], [-2, 2, 5]];
+  const hp = (x, fc) => { const l = lowpass(x, fc); return x.map((v, i) => v - l[i]); };
+  const saw = (f, dur, cut = 2400, dec = 6) => { const n = Math.round(dur * SR), o = new Float32Array(n); let p1 = 0, p2 = 0;
+    for (let i = 0; i < n; i++) { p1 = (p1 + f / SR) % 1; p2 = (p2 + (f * 1.006) / SR) % 1; o[i] = ((p1 * 2 - 1) + (p2 * 2 - 1)) * 0.5 * Math.exp(-(i / SR) * dec) * Math.min(1, i / 60); }
+    return lowpass(lowpass(o, cut), cut * 1.3); };
+  const k808 = (f, dur) => { const n = Math.round(dur * SR), o = new Float32Array(n); let ph = 0;
+    for (let i = 0; i < n; i++) { const t = i / SR, ff = f * (1 + 2.2 * Math.exp(-t * 38)); ph += (2 * Math.PI * ff) / SR; o[i] = Math.tanh(Math.sin(ph) * 1.8) * Math.exp(-t * (2.2 / dur)) * Math.min(1, t * 800); }
+    return o; };
+  const clap = () => { const d = 0.28, n = Math.round(d * SR), x = noise(d, (t) => [0, 0.011, 0.022].some((o) => t >= o && t < o + 0.012) ? 1 : Math.exp(-(t - 0.022) * 22) * (t > 0.022 ? 0.8 : 0));
+    return hp(lowpass(x, 3200), 900).slice(0, n); };
+  const hat = (open = false) => hp(noise(open ? 0.16 : 0.035, (t, d) => Math.exp(-t * (open ? 18 : 90))), 7000);
+  const pad = (ch, dur) => { const o = new Float32Array(Math.round(dur * SR)); for (const nn of ch) { const s1 = saw(semi(nn), dur, 900, 0.4); for (let i = 0; i < o.length; i++) o[i] += s1[i] * Math.min(1, i / (0.25 * SR), (o.length - i) / (0.3 * SR)); } return o; };
+  const riser = (dur) => lowpass(noise(dur, (t, d) => (t / d) ** 2), 5000);
   for (let i = 0; i < beats.length; i++) {
-    const { t, len, cut } = beats[i], bar = Math.floor(i / 4), pos = i % 4, ch = prog[bar % 4];
+    const { t, len, cut } = beats[i], bar = Math.floor(i / 4), pos = i % 4, ch = drive ? dprog[bar % 4] : prog[bar % 4];
+    if (drive) {
+      if (cut != null) { addM(kick(), t, 1.0 * hitGain); addM(k808(semi(ch[0] - 24), Math.min(1.2, len * 1.6)), t, 0.75 * hitGain); }
+      if (cut != null && breaks.has(cut) && i - 1 - breakBeats >= 0) { const b0 = beats[i - 1 - breakBeats].t; addM(riser(t - b0), b0, 0.22); }
+      if (muted.has(i)) continue;
+      if (pos === 0 && cut == null) { addM(kick(), t, 0.95); addM(k808(semi(ch[0] - 24), Math.min(1.2, len * 1.7)), t, 0.6); }
+      if (pos === 2 && bar % 2 === 1 && cut == null) { addM(kick(), t + len * 0.5, 0.75); addM(k808(semi(ch[0] - 24), len * 0.9), t + len * 0.5, 0.45); }
+      if (pos === 2) addM(clap(), t, 0.55, 0.05);
+      const roll = bar % 4 === 3 && pos === 3;
+      const sub = roll ? 4 : 2;
+      for (let e = 0; e < sub; e++) addM(hat(!roll && e === 1 && pos === 3), t + (e * len) / sub, (e % 2 ? 0.16 : 0.24) * (roll ? 0.9 : 1), 0.25);
+      if (pos === 0) addM(pad(ch.map((x) => x + 12), len * 4), t, 0.07);
+      // arp: 8ths up the chord, an octave jump on the last
+      for (let e = 0; e < 2; e++) { const nn = [ch[0], ch[1], ch[2], ch[0] + 12][(pos * 2 + e) % 4] + 12; addM(saw(semi(nn), 0.22, 2600, 14), t + (e * len) / 2, 0.11, e ? 0.3 : -0.3); }
+      continue;
+    }
     if (cut != null) { addM(kick(), t, 1.1 * hitGain); addM(pluck(semi(ch[0] - 24), 1.0, 0.3), t, 0.8 * hitGain); }
     if (muted.has(i)) continue;
     if (pos === 0 || pos === 2) addM(pluck(semi(ch[0] - 12), 0.9, 0.35), t, pos === 0 ? 0.9 : 0.7);
@@ -123,11 +154,24 @@ const FX = {
   hoof: () => { const o = tone(380, 220, 0.08, 45); return o.map((v) => v * 0.9); },
   chatter: () => { const o = new Float32Array(Math.round(0.9 * SR)); for (let k = 0; k < 14; k++) { const c = tone(2000 + rnd() * 300, 1600, 0.02, 120); o.set(c.map((v, i) => v + (o[Math.round(k * 0.06 * SR) + i] || 0)), Math.round(k * 0.06 * SR)); } return o; },
   bite: () => lowpass(noise(0.12, (t, d) => (1 - t / d) * (t < 0.01 ? t / 0.01 : 1)), 2500),
+  // ep16+: card solved (two rising chimes), turbo spool-up whine, engine rev, impact on punch-ins, soft swish on coverage cuts
+  check: () => { const a = bell(1568, 0.35), b = bell(2349, 0.5), o = new Float32Array(Math.round(0.6 * SR)); const d = Math.round(0.07 * SR);
+    for (let i = 0; i < o.length; i++) o[i] = (a[i] || 0) + (i >= d ? (b[i - d] || 0) : 0); return o; },
+  spool: () => { const d = 1.6, n = Math.round(d * SR), o = new Float32Array(n); let ph = 0;
+    for (let i = 0; i < n; i++) { const t = i / SR, f = 500 + 3200 * (t / d) ** 1.6; ph += (2 * Math.PI * f) / SR; o[i] = (Math.sin(ph) * 0.6 + Math.sin(ph * 2.01) * 0.2) * Math.min(1, t / 0.2) * Math.min(1, (d - t) / 0.35); }
+    const air = lowpass(noise(d, (t) => (t / d) * Math.min(1, (d - t) / 0.3)), 3000); return o.map((v, i) => v + air[i] * 0.5); },
+  rev: () => { const d = 1.3, n = Math.round(d * SR), o = new Float32Array(n); let ph = 0;
+    for (let i = 0; i < n; i++) { const t = i / SR, f = 55 + 90 * Math.sin(Math.min(1, t / 0.9) * Math.PI / 2); ph += (2 * Math.PI * f) / SR;
+      const fir = Math.sin(ph * 2) > 0.2 ? 1 : -0.6; o[i] = Math.tanh((Math.sin(ph) + 0.5 * fir) * 1.6) * Math.min(1, t / 0.05) * Math.min(1, (d - t) / 0.4); }
+    return lowpass(o, 900); },
+  impact: () => { const o = tone(90, 38, 0.6, 5); const n = lowpass(noise(0.25, (t, d) => (1 - t / d) ** 2), 1800); return o.map((v, i) => v + (n[i] || 0) * 0.6); },
+  swish: () => lowpass(noise(0.22, (t, d) => Math.sin((Math.PI * t) / d) ** 3), 2600),
   shimmer: () => { const o = new Float32Array(Math.round(1.6 * SR)); [0, 4, 7, 12, 16].forEach((n, k) => { const b = bell(semi(n + 24), 1.2); for (let i = 0; i < b.length && i + k * 3000 < o.length; i++) o[i + k * 3000] += b[i] * 0.6; }); return o; },
 };
 // 2026-11-05 user: effects were too loud -> all about 5 dB lower
 const SFXK = 0.4;   // 2026-11-05 user (2nd time): effects still too loud → 0.56 → 0.4
-const GAIN = { whoosh: 0.35 * SFXK, coin: 0.25 * SFXK, pop: 0.12 * SFXK, thump: 0.6 * SFXK, knock: 0.35 * SFXK, tick: 0.18 * SFXK, hoof: 0.22 * SFXK, chatter: 0.12 * SFXK, bite: 0.25 * SFXK, shimmer: 0.12 * SFXK };
+const GAIN = { whoosh: 0.35 * SFXK, coin: 0.25 * SFXK, pop: 0.12 * SFXK, thump: 0.6 * SFXK, knock: 0.35 * SFXK, tick: 0.18 * SFXK, hoof: 0.22 * SFXK, chatter: 0.12 * SFXK, bite: 0.25 * SFXK, shimmer: 0.12 * SFXK,
+  check: 0.3 * SFXK, spool: 0.2 * SFXK, rev: 0.35 * SFXK, impact: 0.55 * SFXK, swish: 0.22 * SFXK };
 // "onBeat": true on an effect snaps it to the nearest beat or half-beat if that is within 0.12 s
 // (only for effects whose picture event can move that much: whooshes on camera moves, pops on counters).
 const snap = (t) => { if (!beatsOut.beats.length) return t; let best = t, d = 0.12;

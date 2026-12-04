@@ -18,7 +18,7 @@ def load(path):
 
 def save(path, a):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "2", "-ar", "48000", "-i", "-", "-c:a", "pcm_s16le", path],
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "2", "-ar", "48000", "-i", "-", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "pcm_s16le", path],
                    input=np.clip(a, -1, 1).astype(np.float32).tobytes(), check=True)
 
 def take(mix, f0, nf):
@@ -26,6 +26,17 @@ def take(mix, f0, nf):
     seg = np.zeros((n, 2), np.float32)
     part = mix[a:a + n]; seg[:len(part)] = part
     return seg
+
+CARDS = json.load(open("src/ep16/short_cards.json"))
+def bell(f, dur):
+    t = np.arange(int(dur * 48000)) / 48000
+    return ((np.sin(2 * np.pi * f * t) + 0.4 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t * 6)) * np.exp(-t * 3.2) * np.minimum(1, t * 400)).astype(np.float32)
+_a, _b = bell(1568, 0.35), bell(2349, 0.5)
+_c = np.zeros(int(0.6 * 48000), np.float32); _c[:len(_a)] += _a; _d = int(0.07 * 48000); _c[_d:_d + len(_b)] += _b[: len(_c) - _d]
+CHIME = np.stack([_c, _c], 1) * 0.06
+_t = np.arange(int(0.09 * 48000)) / 48000
+_p = (np.sin(2 * np.pi * np.cumsum(np.linspace(1150, 300, len(_t))) / 48000) * np.exp(-_t * 30) * np.minimum(1, _t * 300)).astype(np.float32)
+POP = np.stack([_p, _p], 1) * 0.05
 
 for lang, outdir in (("es", sys.argv[1]), ("en", sys.argv[2])):
     T = json.load(open(f"episodes/ep16_{lang}/timing.json"))
@@ -48,6 +59,20 @@ for lang, outdir in (("es", sys.argv[1]), ("en", sys.argv[2])):
             parts.append(p)
         parts.append(np.zeros((round(0.3 * FPS) * 1600, 2), np.float32))
         out = np.concatenate(parts)
+        # the Short's objective cards: a pop when the row comes in, a chime on every ✓ (not on `frac` cards: those flip
+        # with the Long tracker, whose chime is already in mix.wav)
+        spec = CARDS.get(str(n))
+        if spec:
+            starts, at = {}, 0
+            for id_, p in zip(ids, parts):
+                starts[id_] = at; at += len(p)
+            durs = {id_: len(p) for id_, p in zip(ids, parts)}
+            put = lambda buf, i0: out.__setitem__(slice(i0, i0 + len(buf)), out[i0:i0 + len(buf)] + buf[: max(0, len(out) - i0)])
+            put(POP, starts[spec["appear"]] + int(0.15 * 48000))
+            for c in spec["cards"]:
+                if c.get("frac"): continue
+                bid, off = c["at"]
+                put(CHIME, starts[bid] + min(int(off * 48000), durs[bid] - 6 * 1600))
         save(f"{outdir}/.chunks/Ep16Short{n}-{lang.upper()}/audio.wav", out)
         print(lang, n, len(out) / 48000 / 1 * FPS / FPS, "s")
     print(lang, "long", nlong / FPS, "s")

@@ -8,6 +8,7 @@ import { Stage, LAYER_FX } from "../engine/Stage";
 import type { V3, Look } from "../engine/Stage";
 import type { ToonPose } from "../engine/draw";
 import { Counter, ProgressCards } from "../engine/Hud";
+import { LONG_CARDS } from "./shorts";
 import type { Lang } from "../engine/Hud";
 import { CommentCTA } from "../engine/CommentCTA";
 import { Box } from "../engine/kit";
@@ -32,9 +33,14 @@ const S = (dur: number) => dur / 30;
 const Guy: React.FC<{ spec?: typeof guide; pos: V3; h?: number; pose?: Pose; seed?: number }> = ({ spec = guide, pos, h = 2.5, pose = {}, seed = 3 }) => (
   <Toon spec={spec} pos={pos} h={h} seed={seed} pose={{ armL: "down", armR: "down", talk: true, ...pose }} />
 );
-const Cards: React.FC<{ flips?: number[]; active?: number; appear?: number }> = ({ flips = [], active, appear = 0 }) => (
-  <ProgressCards total={3} flips={flips} active={active} appear={appear} y={0.16} w={0.3} />
-);
+// the language of the composition being rendered (set by Episode.tsx) for the tracker labels
+export const LangCtx = React.createContext<Lang>("es");
+// the Long's tracker; inside the 9:16 Shorts each Short draws its own objective cards (Episode.tsx), so this one hides
+const Cards: React.FC<{ flips?: number[]; active?: number; appear?: number }> = ({ flips = [], active, appear = 0 }) => {
+  const lang = React.useContext(LangCtx);
+  if (React.useContext(VerticalCtx)) return null;
+  return <ProgressCards total={3} flips={flips} active={active} appear={appear} y={0.17} w={0.34} labels={LONG_CARDS[lang]} icons={[...LONG_CARDS.icons]} />;
+};
 const Num: React.FC<{ dur: number; lang: Lang; from: number; to: number; a?: number; b?: number; suffix?: string; prefix?: string; decimals?: number; label?: string; x?: number; y?: number; accent?: string }> = ({
   dur, lang, from, to, a = 0.25, b = 0.7, suffix = "", prefix = "", decimals = 0, label, x = 0.5, y = 0.8, accent,
 }) => <Counter from={from} to={to} start={S(dur) * a} end={S(dur) * b} suffix={suffix} prefix={prefix} decimals={decimals} lang={lang} label={label} x={x} y={useHudY(y)} size={96} accent={accent} />;

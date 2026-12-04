@@ -75,14 +75,44 @@ export type ProgressCardsProps = {
   active?: number;           // index of the card being told now (raised + glowing)
   x?: number; y?: number; w?: number;  // centre and total width as fractions of the frame
   appear?: number;
+  /** what each card resolves to: shown with its ✓ when it flips (the name of the result, never a full answer) */
+  labels?: string[];
+  /** optional picture per card, drawn above the label: a key of CARD_ICONS */
+  icons?: (keyof typeof CARD_ICONS | undefined)[];
+  hide?: number;             // local time (s) at which the row leaves (default: stays)
 };
 
-export const ProgressCards: React.FC<ProgressCardsProps> = ({ total, flips = [], active, x = 0.5, y = 0.3, w = 0.62, appear = 0 }) => {
+// simple line pictures for the resolved cards (24×24 viewBox, stroked in gold)
+export const CARD_ICONS = {
+  fan: "M12 12 m-1.6 0 a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0 M12 10.4 C11 6 13 3 16 3.5 C15 6.5 14 8.5 12 10.4 M13.6 12 C18 11 21 13 20.5 16 C17.5 15 15.5 14 13.6 12 M12 13.6 C13 18 11 21 8 20.5 C9 17.5 10 15.5 12 13.6 M10.4 12 C6 13 3 11 3.5 8 C6.5 9 8.5 10 10.4 12",
+  wind: "M3 8 H14 a3 3 0 1 0 -3 -3 M3 12 H19 a3 3 0 1 1 -3 3 M3 16 H10",
+  bolt: "M13 2 L5 13.5 H11 L10 22 L19 10 H13 Z",
+  mountain: "M2 20 L9 7 L13 13 L16 9 L22 20 Z M7.5 9.8 L9 7 L10.6 9.4",
+  plane: "M2 13 L10 11 L13 3 H15 L14 11 L21 11.5 a1 1 0 0 1 0 2 L14 14 L15 21 H13 L10 15 L2 14 Z",
+  percent: "M6 18 L18 6 M7.5 6 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M16.5 18 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
+  mirror: "M4 8 H20 V14 a2 2 0 0 1 -2 2 H6 a2 2 0 0 1 -2 -2 Z M12 16 V20 M8 11 H16",
+  clock: "M12 12 m-9 0 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 M12 7 V12 L15.5 14",
+  fuel: "M12 3 C9 8 6 11 6 15 a6 6 0 0 0 12 0 C18 11 15 8 12 3 Z",
+  letters: "M3 17 L6 7 L9 17 M4 14 H8 M11 7 H14 a2.5 2.5 0 0 1 0 5 H11 Z M11 12 H15 a2.5 2.5 0 0 1 0 5 H11 Z M21 8 a4 4 0 1 0 0 8",
+  oil: "M4 14 H16 L20 10 H22 M16 14 V19 H4 V14 M6 14 V11 H12 V14 M21 15 C20.4 16.4 20 17 20 17.6 a1 1 0 0 0 2 0 C22 17 21.6 16.4 21 15 Z",
+  user: "M12 8 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M4 21 C4 16 8 14 12 14 C16 14 20 16 20 21",
+  flag: "M5 21 V4 M5 4 H17 L15 8 L17 12 H5",
+  speaker: "M4 9 H8 L13 5 V19 L8 15 H4 Z M16 9 C17.5 10.5 17.5 13.5 16 15 M18.5 7 C21 9.5 21 14.5 18.5 17",
+} as const;
+
+const Check: React.FC<{ size: number }> = ({ size }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#2fbf71" stroke="#0d1410" strokeWidth="1.4" />
+    <path d="M6.5 12.5 L10.3 16.2 L17.5 8" stroke="#fff" strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+
+export const ProgressCards: React.FC<ProgressCardsProps> = ({ total, flips = [], active, x = 0.5, y = 0.3, w = 0.62, appear = 0, labels, icons, hide }) => {
   const { t, width, height, s } = useLocal();
   if (t < appear) return null;
+  if (hide !== undefined && t > hide + 0.25) return null;
   const cw = (width * w) / (total + (total - 1) * 0.18);
   const ch = cw * 1.35;
-  const pop = interpolate(t - appear, [0, 0.15, 0.3], [0.7, 1.05, 1], { extrapolateRight: "clamp" });
+  const out = hide !== undefined ? interpolate(t, [hide, hide + 0.25], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 1;
+  const pop = interpolate(t - appear, [0, 0.15, 0.3], [0.7, 1.05, 1], { extrapolateRight: "clamp" }) * out;
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       <div style={{ position: "absolute", left: width * x, top: height * y, transform: `translate(-50%,-50%) scale(${pop})`, display: "flex", gap: cw * 0.18 }}>
@@ -102,8 +132,14 @@ export const ProgressCards: React.FC<ProgressCardsProps> = ({ total, flips = [],
             }}>
               <div style={{ position: "absolute", top: 10 * s, left: 14 * s, fontFamily, fontWeight: 800, fontSize: cw * 0.2, color: GOLD }}>{i + 1}</div>
               <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily, fontWeight: 900, fontSize: cw * 0.6, color: GOLD }}>
-                {done ? <svg width={cw * 0.5} height={cw * 0.5} viewBox="0 0 24 24"><path d="M4 12.5 L9.5 18 L20 6.5" stroke={GOLD} strokeWidth={3.2} fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg> : "?"}
+                {done && (labels?.[i] || icons?.[i]) ? (
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: ch * 0.05, padding: `0 ${cw * 0.06}px`, marginTop: ch * 0.06 }}>
+                    {icons?.[i] ? <svg width={cw * 0.46} height={cw * 0.46} viewBox="0 0 24 24"><path d={CARD_ICONS[icons[i]!]} stroke={GOLD} strokeWidth={1.7} fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg> : null}
+                    {labels?.[i] ? <div style={{ fontSize: Math.min(cw * 0.2, (cw * 0.84) / (Math.max(4, labels[i].length) * 0.66)), fontWeight: 900, color: "#fff", lineHeight: 1.05, textAlign: "center", letterSpacing: -0.5, whiteSpace: "nowrap" }}>{labels[i]}</div> : null}
+                  </div>
+                ) : done ? <svg width={cw * 0.5} height={cw * 0.5} viewBox="0 0 24 24"><path d="M4 12.5 L9.5 18 L20 6.5" stroke={GOLD} strokeWidth={3.2} fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg> : "?"}
               </div>
+              {done && (labels?.[i] || icons?.[i]) ? <div style={{ position: "absolute", right: -cw * 0.1, bottom: -cw * 0.1, transform: `scale(${interpolate(t, [f, f + 0.12, f + 0.28], [0, 1.25, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })})` }}><Check size={cw * 0.34} /></div> : null}
             </div>
           );
         })}

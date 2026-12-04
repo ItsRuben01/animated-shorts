@@ -10,8 +10,13 @@ import { Captions } from "../engine/Captions";
 import type { Lang } from "../engine/Hud";
 import timingES from "../../episodes/ep16_es/timing.json";
 import timingEN from "../../episodes/ep16_en/timing.json";
-import { SHOTS, VerticalCtx } from "./shots";
-import { SHORTS } from "./shorts";
+import { SHOTS, VerticalCtx, LangCtx } from "./shots";
+import { SHORTS, SHORT_CARDS } from "./shorts";
+import { ProgressCards } from "../engine/Hud";
+import { CoverageCtx } from "../engine/Stage";
+// a new framing every ~2.4 s inside each shot (engine coverage cuts)
+export const COVER_EVERY = 2.4;
+const COVER = { every: COVER_EVERY };
 import { VIEW } from "./world";
 const V_FOV = 1.45;
 
@@ -47,6 +52,7 @@ const Long: React.FC<Props & { lang: Lang }> = ({ lang, captions = true, music =
   VIEW.fovK = 1;
   const words = longShots(lang).flatMap((s) => s.words);
   return (
+    <LangCtx.Provider value={lang}><CoverageCtx.Provider value={COVER}>
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
       {shotSpans(fps, lang).map((s) => (
         <Sequence key={s.id} from={s.from} durationInFrames={s.dur} name={"block " + s.id}>
@@ -56,6 +62,7 @@ const Long: React.FC<Props & { lang: Lang }> = ({ lang, captions = true, music =
       {captions ? <Captions words={words} mode="karaoke" /> : null}
       {audio ? <Audio src={staticFile(`ep16_${lang}/${music ? "mix" : "voice"}.wav`)} /> : null}
     </AbsoluteFill>
+    </CoverageCtx.Provider></LangCtx.Provider>
   );
 };
 export const Ep16LongES: React.FC<Props> = (p) => <Long {...p} lang="es" />;
@@ -89,7 +96,7 @@ const Short: React.FC<Props & { lang: Lang; n: number }> = ({ lang, n, captions 
   const segs = shortSegments(fps, lang, n);
   const src = staticFile(`ep16_${lang}/${music ? "mix" : "voice"}.wav`);
   return (
-    <VerticalCtx.Provider value>
+    <VerticalCtx.Provider value><LangCtx.Provider value={lang}><CoverageCtx.Provider value={COVER}>
       <AbsoluteFill style={{ backgroundColor: "#000" }}>
         {segs.map((s) => (
           <Sequence key={s.id} from={s.from} durationInFrames={s.dur} name={"block " + s.id}>
@@ -97,10 +104,27 @@ const Short: React.FC<Props & { lang: Lang; n: number }> = ({ lang, n, captions 
             {audio ? <Audio src={src} startFrom={Math.round(s.a * fps)} endAt={Math.round(s.a * fps) + s.dur} /> : null}
           </Sequence>
         ))}
+        <ShortCards segs={segs} lang={lang} n={n} />
         {captions ? <Captions words={segs.flatMap((s) => s.words)} mode="karaoke" /> : null}
       </AbsoluteFill>
-    </VerticalCtx.Provider>
+    </CoverageCtx.Provider></LangCtx.Provider></VerticalCtx.Provider>
   );
+};
+// the Short's objective cards, on top of every block from `appear` to the CTA (times = Short-timeline seconds)
+export const shortCardTimes = (fps: number, lang: Lang, n: number) => {
+  const segs = shortSegments(fps, lang, n), spec = SHORT_CARDS[n];
+  const at = (id: number, off: number) => { const s = segs.find((x) => x.id === id)!; return (s.from + Math.min(off * fps, s.dur - 6)) / fps; };
+  const cta = segs.find((x) => x.id === 125);
+  const frac = (id: number, k: number) => Math.round((shotSpans(fps, lang).find((x) => x.id === id)!.dur * k)) / fps; // same frame as the Long tracker (S(dur) * k)
+  return { appear: at(spec.appear, 0.15), flips: spec.cards.map((c) => at(c.at[0], c.frac ? frac(c.at[0], c.at[1]) : c.at[1])), hide: cta ? cta.from / fps - 0.1 : undefined };
+};
+const ShortCards: React.FC<{ segs: ReturnType<typeof shortSegments>; lang: Lang; n: number }> = ({ lang, n }) => {
+  const { fps } = useVideoConfig();
+  const spec = SHORT_CARDS[n];
+  if (!spec) return null;
+  const tm = shortCardTimes(fps, lang, n);
+  return <ProgressCards total={spec.cards.length} appear={tm.appear} flips={tm.flips} hide={tm.hide} y={0.235} w={0.6}
+    labels={spec.cards.map((c) => c[lang])} icons={spec.cards.map((c) => c.icon)} />;
 };
 export const Ep16ShortES: React.FC<Props & { n: number }> = (p) => <Short {...p} lang="es" />;
 export const Ep16ShortEN: React.FC<Props & { n: number }> = (p) => <Short {...p} lang="en" />;
@@ -111,7 +135,7 @@ const OneShot: React.FC<{ id: number; lang: Lang; vertical?: boolean }> = ({ id,
   VIEW.fovK = vertical ? V_FOV : 1;
   const s = shotSpans(fps, lang).find((x) => x.id === id);
   const dur = s ? s.dur : Math.round((blockSpan(lang, id).b - blockSpan(lang, id).a) * fps);
-  return <VerticalCtx.Provider value={vertical}><ShotView id={id} dur={dur} lang={lang} />{vertical ? <SafeProbe /> : null}</VerticalCtx.Provider>;
+  return <VerticalCtx.Provider value={vertical}><LangCtx.Provider value={lang}><CoverageCtx.Provider value={COVER}><ShotView id={id} dur={dur} lang={lang} />{vertical ? <SafeProbe /> : null}</CoverageCtx.Provider></LangCtx.Provider></VerticalCtx.Provider>;
 };
 export const Ep16ShotES: React.FC<{ id: number }> = ({ id }) => <OneShot id={id} lang="es" />;
 export const Ep16ShotEN: React.FC<{ id: number }> = ({ id }) => <OneShot id={id} lang="en" />;
