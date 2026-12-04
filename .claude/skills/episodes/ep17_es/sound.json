@@ -13,7 +13,6 @@
   "2": "room",
   "3": "room",
   "4": "desk",
-  "5": "desk",
   "6": "room",
   "7": "room",
   "8": "desk",
@@ -82,13 +81,13 @@
    "type": "chatter"
   },
   {
-   "shot": 5,
-   "at": 0.3,
+   "shot": 4,
+   "at": 3.13,
    "type": "whoosh"
   },
   {
-   "shot": 5,
-   "at": 1.2,
+   "shot": 4,
+   "at": 4.03,
    "type": "tick",
    "repeat": 8,
    "every": 0.25

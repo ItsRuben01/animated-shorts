@@ -1,5 +1,5 @@
 // ep17 — shots. 8-piece retention structure (styles/retention-rules.md):
-// 1–2 hook · 3 promise · 4–6 body 1 · 7 loop 1 · 8–10 body 2 · 11 loop 2 · 12–14 body 3 · 15–17 CTA (16 = comment keyword)
+// 1–2 hook · 3 promise · 4 + 6 body 1 (lines 4–5 merged in shot 4: max 16 shots) · 7 loop 1 · 8–10 body 2 · 11 loop 2 · 12–14 body 3 · 15–17 CTA (16 = comment keyword)
 // One world: the maker workshop with a giant micro servo on the bench. Tracker: three "?" cards
 // (gears · potentiometer · circuit) that flip to ✓, and the horn that always comes back to its angle.
 import React from "react";
@@ -92,23 +92,18 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
       <ProgressCards total={3} appear={0.4} y={CARDS.y} w={CARDS.w} labels={CARDS.labels} icons={CARDS.icons} />
     </>,
 
-    // 4 BODY 1 — inside: the case goes see-through, a tiny motor spins very fast
-    4: ({ dur }) => <>
-      <Stage look={techLook} dur={dur} focusTarget={[-0.55, 1.0, 0.6]} cam={push([1.2, 2.4, 6.2], [-0.2, 1.0, 0], 0.18, 40)}>
-        <TechStage />
-        <Servo pos={[0, 1.0, 0]} angle={90} xray={(t) => ease(ramp(t, 0.1, 0.9))} spin={(t) => t * 60} cable={false} />
-      </Stage>
-      <ProgressCards total={3} active={0} y={CARDS.y} w={CARDS.w} labels={CARDS.labels} icons={CARDS.icons} />
-    </>,
-
-    // 5 BODY 1 — the gears: a bike's low gear (less speed, more force). Exploded view, the small gear races, the big one crawls
-    5: ({ dur }) => <>
-      <Stage look={techLook} dur={dur} focusTarget={[0.2, 1.4, 1.9]} cam={cam([1.6, 3.4, 6.4], [0.2, 1.5, 1.4], 40, [0.9, 3.0, 5.4], [0.2, 1.5, 1.6])}>
-        <TechStage />
-        <Servo pos={[0, 1.0, 0]} angle={(t) => 90 + t * 12} xray={1} explode={(t) => 0.15 + 0.6 * ease(ramp(t, 0.2, S(dur) * 0.6))} spin={(t) => t * 60} cable={false} />
-      </Stage>
-      <ProgressCards total={3} active={0} y={CARDS.y} w={CARDS.w} labels={CARDS.labels} icons={CARDS.icons} />
-    </>,
+    // 4 BODY 1 — (voice lines 4+5 in one continuous shot) inside: the case goes see-through and the tiny motor races;
+    // then, on "the gears", a punch-in and the gear train slides apart (exploded view): a bike's low gear
+    4: ({ dur }) => {
+      const G = 2.83; // "Los engranajes…" starts here (s)
+      return <>
+        <Stage look={techLook} dur={dur} focusTarget={[0.0, 1.3, 1.4]} cam={punchZoom(cam([1.2, 2.4, 6.2], [-0.2, 1.0, 0], 40, [0.9, 3.0, 5.4], [0.2, 1.5, 1.6]), G, 0.12)}>
+          <TechStage />
+          <Servo pos={[0, 1.0, 0]} angle={(t) => 90 + Math.max(0, t - G) * 12} xray={(t) => ease(ramp(t, 0.1, 0.9))} explode={(t) => 0.75 * ease(ramp(t, G, G + (S(dur) - G) * 0.6))} spin={(t) => t * 60} cable={false} />
+        </Stage>
+        <ProgressCards total={3} active={0} y={CARDS.y} w={CARDS.w} labels={CARDS.labels} icons={CARDS.icons} />
+      </>;
+    },
 
     // 6 BODY 1 — a 9 g servo lifts a 1 L milk carton off the floor; card 1 ✓
     6: ({ dur }) => {

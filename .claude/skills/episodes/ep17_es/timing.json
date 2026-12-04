@@ -166,7 +166,7 @@
    "model": "eleven_v4",
    "emotion": "curious",
    "start": 8.674,
-   "end": 11.423,
+   "end": 16.049,
    "words": [
     {
      "w": "Dentro,",
@@ -197,17 +197,7 @@
      "w": "rapidísimo.",
      "start": 10.607,
      "end": 11.423
-    }
-   ]
-  },
-  {
-   "id": 5,
-   "voice": "Nebu",
-   "model": "eleven_v4",
-   "emotion": "analytical",
-   "start": 11.503,
-   "end": 16.049,
-   "words": [
+    },
     {
      "w": "Los",
      "start": 11.515,

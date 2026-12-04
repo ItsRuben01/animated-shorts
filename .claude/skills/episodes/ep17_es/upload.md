@@ -1,14 +1,14 @@
 # ep17_es — Subir
 
-Canal: ES. Serie: **«¿Cómo funciona? #17»** (familia «¿Cómo se hace?»; cartel «#17» en el último plano).
+Canal: ES. Serie: **«¿Cómo se hace? #17»** (cartel «#17» en el último plano).
 
 Título (igual en IG, TikTok y YouTube; primera línea del texto): Empuja este motor… y te empuja de vuelta
 
 Descripción:
-¿Cómo funciona? #17 — Un servo de 9 g sabe siempre hacia dónde apunta: engranajes que le dan fuerza, una ruedecita (potenciómetro) que le dice el ángulo y un circuito que compara la orden con la realidad. Por eso, si lo empujas, empuja más 💪 Comenta SERVO y te mando cómo moverlo con un Arduino.
+¿Cómo se hace? #17 — Un servo de 9 g sabe siempre hacia dónde apunta: engranajes que le dan fuerza, una ruedecita (potenciómetro) que le dice el ángulo y un circuito que compara la orden con la realidad. Por eso, si lo empujas, empuja más 💪 Comenta SERVO y te mando cómo moverlo con un Arduino.
 Fuentes: hoja de datos SG90 (TowerPro) · https://learn.sparkfun.com/tutorials/hobby-servo-tutorial/all · https://en.wikipedia.org/wiki/Servomechanism#History
 
-Tags: #servomotor #arduino #robotica #ingenieria #comofunciona
+Tags: #servomotor #arduino #robotica #ingenieria
 
 ## Automatización de la palabra clave (comentario → DM)
 - Palabra clave: **SERVO** (acepta también «servo»).
@@ -17,8 +17,8 @@ Tags: #servomotor #arduino #robotica #ingenieria #comofunciona
 - **Pendiente tuyo:** configurar la automatización en IG/TikTok con ese texto + el PDF (súbelo a Drive o similar y pega el enlace si la herramienta no admite adjuntos).
 - Comentario fijado: «Comenta SERVO 👇 y te llega por privado cómo moverlo con un Arduino. ¿Qué pieza te explico la próxima?»
 
-Miniatura: ver `episodes/ep17_es/out/shot_short.png` (10 opciones) y la exportada `thumbnail_short_<N>.png`.
-Vídeo: `episodes/ep17_es/out/episode_17_es.mp4` (9:16, 57,3 s + 0,7 s de cola, ElevenLabs Nebu `eleven_v4`, atempo 1,18).
+Miniatura recomendada: `episodes/ep17_es/out/thumbnail_short_1.png` (1080x1920, «ESTE MOTOR / TE EMPUJA», fotograma del gancho + amigo sorprendido). Alternativa: la #9 («SI LO EMPUJAS / EMPUJA MÁS»). Las 10 opciones: `out/shot_short.png` (la #4 tiene la etiqueta inferior tapada: no usar).
+Vídeo: `episodes/ep17_es/out/episode_17_es.mp4` (9:16, 16 planos, 57,3 s + 0,7 s de cola, ElevenLabs Nebu `eleven_v4`, atempo 1,18, mezcla a −14 LUFS / −2,7 dBFS de pico).
 
 Experimento: **réplica de un formato de la competencia (servo de 9 g) con nuestro estilo** frente a temas propios. Medir retención a 3 s (TikTok), % visto (YouTube), comentarios por 1.000 vistas y DMs enviados; comparar con ep15.
 
