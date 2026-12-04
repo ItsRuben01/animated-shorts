@@ -18,7 +18,7 @@ Tags: #servo #arduino #robotics #engineering
 - **Your to-do:** set up the automation on IG/TikTok with that text + the PDF (upload it to Drive or similar if the tool does not take attachments).
 - Pinned comment: «Comment SERVO 👇 and I'll DM you how to drive it with an Arduino. Which part should I explain next?»
 
-Thumbnail: see `episodes/ep17_en/out/shot_short.png` and the exported `thumbnail_short_<N>.png`.
+Recommended thumbnail: `episodes/ep17_en/out/thumbnail_short_1.png` (1080x1920, «THIS MOTOR / PUSHES BACK», hook frame + surprised friend). Alternative: #9 («PUSH IT / IT PUSHES MORE»). All 10: `out/shot_short.png` (avoid #4: bottom pill hidden).
 Video: `episodes/ep17_en/out/episode_17_en.mp4` (9:16, 16 shots, 55.3 s + 0.7 s tail, ElevenLabs Brian `eleven_v4`, atempo 1.19, mix at −14 LUFS).
 
 Experiment: same as ep17_es (a competitor format remade in our style) + H-EN from the playbook: does the EN Short do better on NebuEN?
