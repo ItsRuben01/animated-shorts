@@ -26,3 +26,7 @@ tmp/
 
 # Muestras de tu voz para scripts/kaggle-voice.mjs (privadas, no se suben a git)
 .claude/skills/voice-refs/
+
+# ep16 mezclas > 100 MB (se regeneran con: node scripts/sound.mjs ep16_es|ep16_en)
+.claude/skills/public/ep16_*/bed.wav
+.claude/skills/public/ep16_*/mix.wav
