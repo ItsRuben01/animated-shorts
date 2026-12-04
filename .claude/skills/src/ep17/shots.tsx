@@ -16,6 +16,9 @@ import {
 } from "./sets";
 import { benchLook, cam, closeLook, ease, push, punchZoom, ramp, techLook, whipPan } from "./world";
 import esShots from "../../episodes/ep17_es/shots.json";
+import enShots from "../../episodes/ep17_en/shots.json";
+import esTiming from "../../episodes/ep17_es/timing.json";
+import enTiming from "../../episodes/ep17_en/timing.json";
 
 export type Lang = "es" | "en";
 type P = { dur: number };
@@ -47,11 +50,19 @@ const onBench = (x: number, z = 1.1): V3 => [x, BENCH_Y, z];
 // the servo on the bench (body centre)
 const SV: V3 = [0.3, BENCH_Y + 0.61, -0.3];
 const HOME = 160;
-const CARDS = { y: 0.215, w: 0.86, labels: ["ENGRANAJES", "POTENCIÓ-\nMETRO", "CIRCUITO"], icons: ["gears", "dial", "chip"] as CardIcon[] };
+const LABELS = { es: ["ENGRANAJES", "POTENCIÓ-\nMETRO", "CIRCUITO"], en: ["GEARS", "POTENTIO-\nMETER", "CIRCUIT"] };
+const CARDS = { y: 0.215, w: 0.86, labels: LABELS.es, icons: ["gears", "dial", "chip"] as CardIcon[] };
+/** time (s, local to shot 4) where the gears line starts: "Los engranajes…" / "The gears…" */
+const gearsAt = (lang: Lang) => {
+  const sh = (lang === "es" ? esTiming : enTiming).shots.find((x) => x.id === 4)!;
+  const w = sh.words.find((x) => /^(los|the)$/i.test(String((x as { w?: string }).w ?? "").replace(/[^\p{L}]/gu, "")) && x.start - sh.start > 1.5);
+  return w ? w.start - sh.start : 2.83;
+};
 const jitter = (t: number) => Math.sin(t * 47) * 1.2 + Math.sin(t * 31) * 0.8;
 
 export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
-  const cta = ctaFor(esShots as Array<{ cta?: CtaSpec }>)!;
+  const cta = ctaFor((lang === "es" ? esShots : enShots) as Array<{ cta?: CtaSpec }>)!;
+  const CARDS_L = { ...CARDS, labels: LABELS[lang] };
   const S = (dur: number) => dur / 30;
   const tipNow = (a: number) => hornTip(SV, a);
   return {
@@ -89,19 +100,19 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
         <Servo pos={[1.05, BENCH_Y + 0.61 * 0.75, -0.3]} s={0.75} angle={(t) => 90 + 3 * Math.sin(t * 2)} cable={false} />
         <Maker pos={onBench(-0.2, 1.2)} h={1.7} pose={{ face: "skeptical", armR: "point", look: 0.7 }} />
       </Stage>
-      <ProgressCards total={3} appear={0.4} y={CARDS.y} w={CARDS.w} labels={CARDS.labels} icons={CARDS.icons} />
+      <ProgressCards total={3} appear={0.4} y={CARDS.y} w={CARDS.w} labels={CARDS_L.labels} icons={CARDS.icons} />
     </>,
 
     // 4 BODY 1 — (voice lines 4+5 in one continuous shot) inside: the case goes see-through and the tiny motor races;
     // then, on "the gears", a punch-in and the gear train slides apart (exploded view): a bike's low gear
     4: ({ dur }) => {
-      const G = 2.83; // "Los engranajes…" starts here (s)
+      const G = gearsAt(lang); // "Los engranajes…" / "The gears…" starts here (s)
       return <>
         <Stage look={techLook} dur={dur} focusTarget={[0.0, 1.3, 1.4]} cam={punchZoom(cam([1.2, 2.4, 6.2], [-0.2, 1.0, 0], 40, [0.9, 3.0, 5.4], [0.2, 1.5, 1.6]), G, 0.12)}>
           <TechStage />
           <Servo pos={[0, 1.0, 0]} angle={(t) => 90 + Math.max(0, t - G) * 12} xray={(t) => ease(ramp(t, 0.1, 0.9))} explode={(t) => 0.75 * ease(ramp(t, G, G + (S(dur) - G) * 0.6))} spin={(t) => t * 60} cable={false} />
         </Stage>
-        <ProgressCards total={3} active={0} y={CARDS.y} w={CARDS.w} labels={CARDS.labels} icons={CARDS.icons} />
+        <ProgressCards total={3} active={0} y={CARDS.y} w={CARDS.w} labels={CARDS_L.labels} icons={CARDS.icons} />
       </>;
     },
 
@@ -125,7 +136,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
           <Servo pos={P0} angle={ang} cable={false} strain={(t) => 0.3 * ramp(t, 0.3, 0.8)} />
           <Lift />
         </Stage>
-        <ProgressCards total={3} flips={[S(dur) - 0.5]} active={0} y={CARDS.y} w={CARDS.w} labels={CARDS.labels} icons={CARDS.icons} />
+        <ProgressCards total={3} flips={[S(dur) - 0.5]} active={0} y={CARDS.y} w={CARDS.w} labels={CARDS_L.labels} icons={CARDS.icons} />
         <Counter from={0} to={1000} start={0.3} end={S(dur) * 0.8} suffix=" g" lang={lang} y={0.74} size={120} />
       </>;
     },
@@ -146,7 +157,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
           <Servo pos={[0, 1.6, 0]} s={0.9} angle={ang} xray={1} potGlow={(t) => ramp(t, 0.2, 0.8)} cable={false} />
           <Radio pos={[0.2, 0, 1.4]} s={0.8} knob={(t) => -(ang(t) - 30) * Math.PI / 180 * 2} />
         </Stage>
-        <ProgressCards total={3} flips={[-1, S(dur) - 0.5]} active={1} y={CARDS.y} w={CARDS.w} labels={CARDS.labels} icons={CARDS.icons} />
+        <ProgressCards total={3} flips={[-1, S(dur) - 0.5]} active={1} y={CARDS.y} w={CARDS.w} labels={CARDS_L.labels} icons={CARDS.icons} />
         <Counter from={30} to={150} start={0.4} end={S(dur) * 0.8} suffix="°" lang={lang} y={0.74} size={120} />
       </>;
     },
@@ -193,7 +204,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
         <TechStage />
         <Servo pos={[0, 1.0, 0]} angle={(t) => 150 - 90 * ease(ramp(t, 0.8, S(dur) * 0.85))} xray={0.85} pcbGlow={(t) => 0.5 + 0.5 * ramp(t, 0.1, 0.5)} ghost={60} spin={(t) => (t > 0.8 && t < S(dur) * 0.85 ? t * 40 : 0)} cable={false} />
       </Stage>
-      <ProgressCards total={3} flips={[-1, -1]} active={2} y={CARDS.y} w={CARDS.w} labels={CARDS.labels} icons={CARDS.icons} />
+      <ProgressCards total={3} flips={[-1, -1]} active={2} y={CARDS.y} w={CARDS.w} labels={CARDS_L.labels} icons={CARDS.icons} />
       <Counter from={150} to={60} start={0.8} end={S(dur) * 0.85} suffix="°" lang={lang} y={0.74} size={120} />
     </>,
 
@@ -206,7 +217,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
           <Servo pos={SV} angle={ang} ghost={HOME} strain={(t) => ramp(t, 0.4, 1.4)} />
           <Pusher servo={SV} angle={ang} face="scream" />
         </Stage>
-        <ProgressCards total={3} flips={[-1, -1, S(dur) - 0.5]} active={2} y={CARDS.y} w={CARDS.w} labels={CARDS.labels} icons={CARDS.icons} />
+        <ProgressCards total={3} flips={[-1, -1, S(dur) - 0.5]} active={2} y={CARDS.y} w={CARDS.w} labels={CARDS_L.labels} icons={CARDS.icons} />
       </>;
     },
 
@@ -226,7 +237,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
         <Maker pos={onBench(-1.5)} h={1.9} pose={{ face: "proud", armR: "point", look: 0.6 }} />
         <Friend pos={onBench(1.85)} h={1.85} pose={{ face: "lol", armL: "point", look: -0.6 }} />
       </Stage>
-      <ProgressCards total={3} flips={[-1, -1, -1]} y={CARDS.y} w={CARDS.w} labels={CARDS.labels} icons={CARDS.icons} />
+      <ProgressCards total={3} flips={[-1, -1, -1]} y={CARDS.y} w={CARDS.w} labels={CARDS_L.labels} icons={CARDS.icons} />
     </>,
 
     // 16 CTA — comment keyword: the phone on the bench types «SERVO», sends it, the DM lands

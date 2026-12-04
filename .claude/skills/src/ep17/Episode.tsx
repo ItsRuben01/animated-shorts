@@ -2,14 +2,14 @@ import React from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile, useVideoConfig } from "remotion";
 import { Captions } from "../engine/Captions";
 import esTiming from "../../episodes/ep17_es/timing.json";
+import enTiming from "../../episodes/ep17_en/timing.json";
 import { makeShots, type Lang } from "./shots";
 
 export const TAIL = 0.7;
 const EP: Record<Lang, string> = { en: "ep17_en", es: "ep17_es" };
-// Spanish only for now (the reference was Spanish); an EN version would add episodes/ep17_en and its timing here
-const SHOTS = { es: makeShots("es"), en: makeShots("es") };
+const SHOTS = { es: makeShots("es"), en: makeShots("en") };
 
-const timingFor = (_lang: Lang) => esTiming;
+const timingFor = (lang: Lang) => (lang === "es" ? esTiming : enTiming);
 
 export const totalFrames = (fps: number, lang: Lang = "es") => Math.ceil((timingFor(lang).total + TAIL) * fps);
 
@@ -47,6 +47,7 @@ const makeEpisode = (lang: Lang): React.FC<EpisodeProps> => {
 };
 
 export const Ep17ES = makeEpisode("es");
+export const Ep17EN = makeEpisode("en");
 
 const makeShotStill = (lang: Lang): React.FC<{ id: number }> => {
   const Still: React.FC<{ id: number }> = ({ id }) => {
@@ -58,3 +59,4 @@ const makeShotStill = (lang: Lang): React.FC<{ id: number }> => {
 };
 
 export const Ep17ShotES = makeShotStill("es");
+export const Ep17ShotEN = makeShotStill("en");

@@ -1,0 +1,173 @@
+{
+  "cardWidth": 1080,
+  "cardHeight": 1920,
+  "hooks": [
+    {
+      "index": 1,
+      "archetype": "The Impossible Paradox",
+      "theme": "cream",
+      "topPill": "PUSH IT",
+      "headlineTop": "THIS MOTOR",
+      "headlineSerif": "PUSHES BACK",
+      "highlightBox": true,
+      "refImage": "thumb_refs/ep17_en/short_ref_1.png",
+      "bottomPill": "AND SNAPS BACK",
+      "characterPose": "shocked",
+      "characterSpec": {
+        "hat": "none",
+        "outfit": "plaid",
+        "coat": "#d45a4a",
+        "plaid": "#7a2a22",
+        "hair": "#4a2e1e",
+        "hairline": "mop",
+        "face": "troll",
+        "pants": "#2f4e8a",
+        "freckles": true
+      },
+      "characterSide": "right",
+      "arrow": true
+    },
+    {
+      "index": 2,
+      "archetype": "Big Number Centerpiece",
+      "theme": "cream",
+      "topPill": "ONLY 9 GRAMS",
+      "headlineTop": "LIFTS",
+      "headlineSerif": "A LITER",
+      "highlightBox": true,
+      "refImage": "thumb_refs/ep17_en/short_ref_3.png",
+      "bigMetric": "1 L",
+      "bottomPill": "MICRO SERVO"
+    },
+    {
+      "index": 3,
+      "archetype": "CAD Selection Box Mystery",
+      "theme": "dark",
+      "topPill": "INSIDE",
+      "headlineTop": "IT KNOWS WHERE",
+      "headlineSerif": "IT POINTS",
+      "highlightBox": true,
+      "refImage": "thumb_refs/ep17_en/short_ref_4.png",
+      "bottomPill": "SERVO MOTOR",
+      "stampText": "NO EYES"
+    },
+    {
+      "index": 4,
+      "archetype": "Stop Paying / Stop Doing X",
+      "theme": "cream",
+      "topPill": "DON'T FORCE IT",
+      "headlineTop": "YOU CAN'T",
+      "headlineSerif": "BEAT IT",
+      "highlightBox": true,
+      "refImage": "thumb_refs/ep17_en/short_ref_5.png",
+      "bottomPill": "IT ALWAYS FIGHTS BACK",
+      "characterPose": "shocked",
+      "characterSpec": {
+        "hat": "none",
+        "hair": "#6b4426",
+        "hairline": "brush",
+        "headphones": true,
+        "goggles": true,
+        "outfit": "polo",
+        "coat": "#22345a",
+        "pants": "#3a4a5a",
+        "face": "rage"
+      }
+    },
+    {
+      "index": 5,
+      "archetype": "Before vs. After / Myth vs. Reality",
+      "theme": "dark",
+      "topPill": "NORMAL MOTOR / SERVO",
+      "headlineTop": "JUST SPINS",
+      "headlineSerif": "VS. OBEYS",
+      "highlightBox": true,
+      "refImage": "thumb_refs/ep17_en/short_ref_4.png",
+      "bottomPill": "THE DIFFERENCE"
+    },
+    {
+      "index": 6,
+      "archetype": "1-Line / 1-Piece Secret",
+      "theme": "cream",
+      "topPill": "THE SECRET",
+      "headlineTop": "ONE LITTLE KNOB",
+      "headlineSerif": "KNOWS IT ALL",
+      "highlightBox": true,
+      "refImage": "thumb_refs/ep17_en/short_ref_4.png",
+      "bigMetric": "1",
+      "bottomPill": "POTENTIOMETER",
+      "characterPose": "amazed",
+      "characterSpec": {
+        "hat": "none",
+        "hair": "#6b4426",
+        "hairline": "brush",
+        "headphones": true,
+        "goggles": true,
+        "outfit": "polo",
+        "coat": "#22345a",
+        "pants": "#3a4a5a",
+        "face": "happy"
+      }
+    },
+    {
+      "index": 7,
+      "archetype": "The Price / Scale Shock",
+      "theme": "dark",
+      "topPill": "THE ORDER",
+      "headlineTop": "ONE PULSE",
+      "headlineSerif": "50 TIMES/S",
+      "highlightBox": true,
+      "refImage": "thumb_refs/ep17_en/short_ref_1.png",
+      "bigMetric": "50 /s",
+      "bottomPill": "DOWN A WIRE"
+    },
+    {
+      "index": 8,
+      "archetype": "Time-Limit Challenge",
+      "theme": "dark",
+      "topPill": "IN 1 SECOND",
+      "headlineTop": "LET GO",
+      "headlineSerif": "IT RETURNS",
+      "highlightBox": true,
+      "refImage": "thumb_refs/ep17_en/short_ref_1.png",
+      "bigMetric": "160°",
+      "footerHandwritten": "to the exact degree!"
+    },
+    {
+      "index": 9,
+      "archetype": "Hidden Error / What Went Wrong",
+      "theme": "cream",
+      "topPill": "REAL TEST",
+      "headlineTop": "PUSH IT",
+      "headlineSerif": "IT PUSHES MORE",
+      "highlightBox": true,
+      "refImage": "thumb_refs/ep17_en/short_ref_5.png",
+      "bottomPill": "THE GAP COMES BACK",
+      "stampText": "RESISTS",
+      "characterPose": "shocked",
+      "characterSpec": {
+        "hat": "none",
+        "outfit": "plaid",
+        "coat": "#d45a4a",
+        "plaid": "#7a2a22",
+        "hair": "#4a2e1e",
+        "hairline": "mop",
+        "face": "troll",
+        "pants": "#2f4e8a",
+        "freckles": true
+      }
+    },
+    {
+      "index": 10,
+      "archetype": "The 4th Missing Piece",
+      "theme": "dark",
+      "topPill": "3 PARTS",
+      "headlineTop": "MOTOR, KNOB",
+      "headlineSerif": "AND BRAIN",
+      "highlightBox": true,
+      "refImage": "thumb_refs/ep17_en/short_ref_2.png",
+      "bigMetric": "?",
+      "bottomPill": "SERVO MOTOR"
+    }
+  ]
+}

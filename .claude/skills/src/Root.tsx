@@ -13,7 +13,7 @@ import { Ep11EN, Ep11ES, Ep11ShotEN, Ep11ShotES, totalFrames as ep11Frames } fro
 import { Ep12EN, Ep12ES, Ep12ShotEN, Ep12ShotES, totalFrames as ep12Frames } from "./ep12/Episode";
 import { Ep13EN, Ep13ES, Ep13ShotEN, Ep13ShotES, totalFrames as ep13Frames } from "./ep13/Episode";
 import { Ep14EN, Ep14ES, Ep14ShotEN, Ep14ShotES, totalFrames as ep14Frames } from "./ep14/Episode";
-import { Ep17ES, Ep17ShotES, totalFrames as ep17Frames } from "./ep17/Episode";
+import { Ep17EN, Ep17ES, Ep17ShotEN, Ep17ShotES, totalFrames as ep17Frames } from "./ep17/Episode";
 import { Ep15EN, Ep15ES, Ep15ShotEN, Ep15ShotES, totalFrames as ep15Frames } from "./ep15/Episode";
 import { Ep7LongES, Ep7LongShotES, totalFrames as ep7LongFrames } from "./ep7long/Episode";
 import { Ep16LongES, Ep16LongEN, Ep16ShotES, Ep16ShotEN, Ep16VShotES, Ep16ShortES, Ep16ShortEN, shortFrames as ep16ShortFrames, totalFrames as ep16Frames } from "./ep16/Episode";
@@ -102,9 +102,11 @@ export const Root: React.FC = () => (
     <Composition id="RetDemoShort" component={RetDemo} width={1080} height={1920} fps={30} durationInFrames={retDemoFrames(30)} defaultProps={{ captions: true, music: true }} />
     <Composition id="RetDemoShot" component={RetDemoShot} width={1080} height={1920} fps={30} durationInFrames={300} defaultProps={{ id: 1 }} />
 
-    {/* ep17 — el servomotor (Short ES, flujo de retención de 8 piezas) */}
+    {/* ep17 — el servomotor (Short bilingüe ES/EN, flujo de retención de 8 piezas) */}
     <Composition id="Ep17Short-ES" component={Ep17ES} width={1080} height={1920} fps={30} durationInFrames={ep17Frames(30, "es")} defaultProps={{ captions: true, music: true }} />
     <Composition id="Ep17Shot-ES" component={Ep17ShotES} width={1080} height={1920} fps={30} durationInFrames={300} defaultProps={{ id: 1 }} />
+    <Composition id="Ep17Short-EN" component={Ep17EN} width={1080} height={1920} fps={30} durationInFrames={ep17Frames(30, "en")} defaultProps={{ captions: true, music: true }} />
+    <Composition id="Ep17Shot-EN" component={Ep17ShotEN} width={1080} height={1920} fps={30} durationInFrames={300} defaultProps={{ id: 1 }} />
     {/* ep15 — crema inyectada en el bollo (Short bilingüe, flujo de retención de 8 piezas) */}
     <Composition id="Ep15Short-ES" component={Ep15ES} width={1080} height={1920} fps={30} durationInFrames={ep15Frames(30, "es")} defaultProps={{ captions: true, music: true }} />
     <Composition id="Ep15Short-EN" component={Ep15EN} width={1080} height={1920} fps={30} durationInFrames={ep15Frames(30, "en")} defaultProps={{ captions: true, music: true }} />
