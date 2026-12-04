@@ -10,7 +10,7 @@
    "headlineTop": "SE MUEVE CON",
    "headlineSerif": "TU HUMO",
    "highlightBox": true,
-   "refImage": "thumb_refs/ep16_es/short_ref_1.png",
+   "refImage": "thumb_refs/ep16_es/short_cov_1.png",
    "bottomPill": "200.000 RPM",
    "characterPose": "shocked",
    "characterSide": "right",
@@ -43,12 +43,12 @@
    "index": 4,
    "archetype": "Stop Paying / Stop Doing X",
    "theme": "cream",
-   "topPill": "TU COCHE",
-   "headlineTop": "NO APAGUES",
-   "headlineSerif": "EN SECO",
+   "topPill": "¿LLEVAS TURBO?",
+   "headlineTop": "MIRA ESTAS",
+   "headlineSerif": "LETRAS",
    "highlightBox": true,
-   "refImage": "thumb_refs/ep16_es/short_ref_1.png",
-   "bottomPill": "SI LLEVAS TURBO"
+   "refImage": "thumb_refs/ep16_es/short_cov_4.png",
+   "bottomPill": "TSI · TDI · ECOBOOST"
   },
   {
    "index": 5,
@@ -58,7 +58,7 @@
    "headlineTop": "230 CV →",
    "headlineSerif": "356 CV",
    "highlightBox": true,
-   "refImage": "thumb_refs/ep16_es/short_ref_4.png",
+   "refImage": "thumb_refs/ep16_es/short_cov_2.png",
    "bottomPill": "MISMO MOTOR"
   },
   {
@@ -108,7 +108,7 @@
    "headlineTop": "«TURBO»",
    "headlineSerif": "AL REVÉS",
    "highlightBox": true,
-   "refImage": "thumb_refs/ep16_es/short_ref_2.png",
+   "refImage": "thumb_refs/ep16_es/short_cov_3.png",
    "bottomPill": "¿POR QUÉ?"
   },
   {
