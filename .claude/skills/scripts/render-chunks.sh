@@ -28,7 +28,7 @@ for COMP in "$@"; do
   done
   [ -s "$D/audio.wav" ] || npx remotion render src/index.ts "$COMP" "$D/audio.wav" --codec=wav --log=error >> "$D/log.txt" 2>&1
   ffmpeg -loglevel error -y -f concat -safe 0 -i "$D/list.txt" -i "$D/audio.wav" -map 0:v -map 1:a \
-    -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart "$FINAL.tmp.mp4" && mv "$FINAL.tmp.mp4" "$FINAL"
+    -c:v copy -af "alimiter=limit=0.7:level=false" -c:a aac -b:a 192k -shortest -movflags +faststart "$FINAL.tmp.mp4" && mv "$FINAL.tmp.mp4" "$FINAL"
   echo "[$(date +%T)] $COMP -> $FINAL"
 done
 echo "[$(date +%T)] ALL DONE"
