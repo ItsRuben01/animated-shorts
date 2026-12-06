@@ -24,6 +24,8 @@ Tools are `mcp__Windsor_ai_for_Social_Media__*` (load them with ToolSearch `+win
    - **Instagram discovery vs. conversion:** `date, views, views_followers, views_non_followers, reach` plus the `followers_count` change. Compute followers gained per 1,000 views.
    - **YouTube traffic:** `traffic_source, views, engaged_views` (SHORTS feed vs. YT_SEARCH vs. others).
    - **Coverage check:** list every episode that is missing on any of the 3 platforms.
+   - **Reach-collapse alarm (added 6 Dec):** if an Instagram Reel older than 48 h has `media_reach` < 20 % of the median of the previous 10 Reels (ep15 and the secador: reach 9 vs ~1,200), the account is not being recommended to non-followers. Tell the user at the top of the report to open *Settings → Account status → "Can be recommended"* and the Reel's insights, and pause new IG posts until it is clear. Never blame the hook for a reach collapse: compare its skip rate only when reach is normal.
+   - **Posting time:** read the `timestamp` (IG) / `published_at` (YT) of each video, note the time slot (mañana / mediodía / tarde-noche) and flag two posts on the same account the same day.
 5. Pass a short `reasoning` (no personal data), e.g. "pre-production review for next animated short".
 
 ## 2. Match videos across platforms and episodes
@@ -45,7 +47,7 @@ Tag each video **top / medio / flojo** within its platform (top third / middle /
 ## 4. Find the patterns
 
 For each video record these attributes (from the caption, `story.md`, `timing.json` or `video_duration`):
-- **duration** (s), **hook type** (pregunta "¿Por qué…?", objeto cotidiano vs. jerga técnica, número/fecha, doble sentido), **topic family** (vehículos, electrónica, fábricas/comida, estructuras, materiales/baterías…), **CTA** (etiqueta a un amigo, pregunta a comentarios, sígueme, ninguno), **first words of the hook**.
+- **hook voice length** (end of shot 1 in `timing.json`, s), **hook angle** (dolor / curiosidad / polémico / rompe-patrón), **posting slot**, **duration** (s), **hook type** (pregunta "¿Por qué…?", objeto cotidiano vs. jerga técnica, número/fecha, doble sentido), **topic family** (vehículos, electrónica, fábricas/comida, estructuras, materiales/baterías…), **CTA** (etiqueta a un amigo, pregunta a comentarios, sígueme, ninguno), **first words of the hook**.
 Compare top vs. flojo groups. A pattern becomes a **rule** only if it holds in ≥3 videos and on ≥2 platforms; otherwise it is a **hipótesis**. Correlation over ~10 videos is weak: say so, never present it as certain.
 
 ## 5. Update the playbook

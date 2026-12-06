@@ -1,12 +1,24 @@
 # Playbook de rendimiento (se actualiza en cada Paso 0)
 
 ## Última revisión
-- Fecha: 2026-11-29 · Rango: 2026-10-31 → 2026-11-29 (límite de 30 días de la prueba de Windsor)
-- Vídeos analizados: 12 Reels (Instagram @nebuu3d, **44 seguidores, −1**), 12 TikToks (Nebu3D), 11 Shorts recientes (YouTube NebuES/NebuEN)
-- Nuevos desde la revisión anterior: Salchichas (28 nov, 83 s) y la recuperación de Submarinos en YouTube (de 4 a 1.142 vistas)
+- Fecha: **2026-12-06** · Rango: 2026-11-23 → 2026-12-06 · foco: **los 3 últimos vídeos** (Lata 3/12, Bollo 4/12, Secador 5/12) + Plátanos (2/12) y Aviones (30/11) como referencia
+- Instagram @nebuu3d **47 seguidores (+3 desde el 29/11)** · TikTok Nebu3D · YouTube «Nebu · ¿Cómo se hace?» (ES) y «Nebu · How Is It Made?» (EN)
+- Fuente externa aplicada: guía *How to Get More Views on Your Reels & Photo Content on Instagram in 2026-2027* (OrganicSales.io, 13 puntos), contrastada con nuestros datos.
 - Muestra pequeña: las reglas son tendencias, no certezas.
 
-## Diagnóstico general (2026-11-29)
+## Diagnóstico 2026-12-06 (los 3 últimos vídeos)
+1. **🚨 Instagram ha dejado de recomendar la cuenta.** Bollo (2 días publicado): **alcance 9**, 27 vistas, 71 % de saltos. Secador: alcance 9, 23 vistas, 73 %. Hasta el 1/12 cada Reel llegaba a ~1.100–1.300 cuentas (99 % no seguidores). La caída fue en escalera: Plátanos 663 → Lata 517 → 9 → 9. Un alcance de 9 con 47 seguidores significa que no se enseña fuera de la cuenta. **No es un problema del gancho:** en TikTok esos mismos vídeos tienen la retención normal. Hay que mirar *Configuración → Estado de la cuenta → ¿Se te puede recomendar?* antes de publicar más en IG. Sospechosos: dos Reels a la misma hora el 1/12 (chicle + tornillo, 12:30:05), y que Bollo y Secador son los dos primeros con «Comenta PALABRA y te mando…» en el texto.
+2. **El gancho sigue siendo largo y el primer segundo lo castiga.** Los 3 ganchos duran entre 3,6 y 4,2 s, y la regla pide 1,5 s. TikTok, retención a 1 s / 3 s / 10 s:
+   - Lata (15 palabras, 4,2 s **+ frase puente «Tranquilo: hoy te enseño…»**): **65 / 38 / 16 %**, la peor de la serie.
+   - Bollo (13 palabras, 4,0 s): 74 / 54 / 25 %.
+   - Secador (10 palabras, 3,6 s): 78 / 52 / 28 %.
+   - Referencia Aviones (12 palabras, 3,4 s, segunda frase con datos): 76 / 53 / **34 %**, 5,2 % completado, la mejor de las recientes.
+   La frase puente volvió a colarse (Lata) porque `check.mjs` solo avisaba. **Desde hoy bloquea.**
+3. **TikTok sigue en el lote de prueba:** 667–713 vistas, 0 seguidores nuevos en los 3 vídeos, completado del 1,5–2,1 %. Ninguno sale de la banda de ~700.
+4. **YouTube ES también tiene techo:** todos los Shorts ES desde el 23/11 se quedan entre 1.214 y 1.291 vistas (55–70 % de vistas comprometidas). Plátanos solo 262. Lata (3 vistas) aún no tiene datos: YouTube Analytics va con 2–3 días de retraso. **Bollo y Secador no están subidos al canal ES.** El Secador EN (30/11) solo tiene 2 vistas en 6 días: revisarlo en Studio.
+5. **Señales de comunidad:** Bollo es el primero desde Pepinillo con compartidos en TikTok (7). La lista de pasos («el cuarto paso…») y el CTA «CREMA» generaron 2 comentarios en IG con un alcance de 9.
+
+## Diagnóstico anterior (2026-11-29)
 1. **El problema principal son los primeros 10 segundos.** Curvas de TikTok:
    en el segundo 1 ya se ha ido el 20–27 % (brazo 80 %, salchicha 75 %, pepinillo 73 %, batería 58 % siguen viendo);
    en el segundo 3 solo queda el 51–59 % (batería: 25 %);
@@ -43,7 +55,20 @@
 7. **Temas tangibles (vehículos, fábricas, comida, objetos de casa) por delante de materiales o laboratorio.** — confianza **media**
    Las baterías fracasaron en las 3 plataformas (en TikTok, 25 % en el segundo 3).
 
+8. **El gancho es ≤ 9 palabras y termina antes de 3,0 s (objetivo 2,5 s); nada de frase puente en los planos 1–3.** — confianza **alta**. Ahora es un bloqueo de `check.mjs` (❌).
+   Lata, Bollo y Secador fallarían hoy; ep17 (servo: 6 palabras, 2,4 s) pasa.
+
+9. **CTA en la primera línea del texto, no al final** (guía #7). — confianza **baja** (sin medir aún). El título + «👇 Comenta PALABRA…» tienen que caber en los ~125 caracteres visibles. `check.mjs` lo bloquea.
+
+10. **Un post al día por cuenta, nunca dos el mismo día y siempre ≥ 3 h de separación** (guía #4 y #6). — confianza **baja**. El 1/12 salieron dos Reels a la vez y a partir de ahí cae el alcance de IG (correlación, no prueba).
+
+11. **Medir retención, guardados y compartidos, no likes** (guía #13). Ya es así en el Paso 0.
+
 ## Hipótesis en prueba (una variable por episodio)
+- **H-ángulo (prioritaria desde el 6/12):** hasta ahora el 100 % de los ganchos son de *curiosidad*. Siguientes episodios: **dolor** («Tu secador se está quemando por dentro… y es culpa tuya»), luego **polémico/lo haces mal** y luego **rompe-patrón** (≤ 5 palabras). Medir la retención a 1 s y 3 s en TikTok.
+- **H-horario:** todo ha salido a las 13:30 (hora de España). Rotar 19:30 → 09:00 → 13:30 y comparar alcance de IG y vistas de YT por franja. ep17 = 19:30.
+- **H-texto-en-pantalla:** un titular del gancho de 2–5 palabras en el fotograma 0 (además de los subtítulos) para quien ve sin sonido (guía #8). Falta el componente `HookTitle` en el motor.
+- **H-reciclar:** volver a subir Salchichas y Pepinillo recortados a ≤ 50 s, con gancho nuevo de ≤ 9 palabras (los dos tuvieron el menor % de saltos en IG y los más compartidos). No el mismo archivo (guía #10–#11).
 - H-EN: NebuEN tiene 176 suscriptores (NebuES 28) con casi solo contenido antiguo. ¿Subir los Shorts EN (epN_en) allí rinde más que en NebuES? Ojo: esa base viene del gaming de 2018.
 - **H-ep9 (prioritaria):** un vídeo de 45 s, con el gancho visual en el fotograma 0 y sin frase puente. ¿Supera el 65 % en el segundo 3 de TikTok y rompe el techo de ~700 vistas?
 - H-serie: un nombre de serie fijo ("¿Cómo se hace? #N") y un cierre "mañana: cómo se hace X". ¿Mejora la conversión a seguidores (ahora ~0 por cada 1.000 vistas)?
@@ -66,8 +91,17 @@
 | Batería sólida (ep6) | 100 s | **146 / 56 %** | 643 / **25 %** / 0,1 % | 163 / 52 % (ES) · 410 / 25 % (EN) | flojo |
 | Pepinillos (ep7) | 84 s | 1.480 / **24 %** | 721 / 56 % / 0,4 % | **no subido** | top gancho, retención floja |
 | Salchichas | 83 s | 1.410 / **22 %** | 649 / 59 % / 1,0 % | **no subido** | top gancho, la mejor curva media |
+| Aviones nitrógeno (ep11) | 47 s | 1.485 / 27 % | 646 / 53 % / 5,2 % (10 s: 34 %) | 1.245 / 48 % | referencia: mejor curva reciente |
+| Plátanos (ep13) | 49 s | 734 / 39 % | 704 / — / 1,8 % | 262 / 38 % (EN 279 / 45 %) | flojo |
+| Lata (ep14) | 50 s | 572 / 37 % | 675 / **38 %** / 1,7 % (10 s: 16 %) | 3 (datos con retraso) | flojo: gancho de 15 palabras + frase puente |
+| Bollo (ep15) | 59 s | **27 / 71 %, alcance 9** | 713 / 54 % / 1,5 % · 7 compartidos | **no subido en ES** (EN 2) | IG sin distribución; TikTok medio |
+| Secador (piloto) | 49 s | **23 / 73 %, alcance 9** | 667 / 52 % / 2,1 % | **no subido en ES** (EN 2 en 6 días) | IG sin distribución (menos de 48 h) |
 
 ## Acciones pendientes (necesitan tu OK)
+- **URGENTE · Instagram:** abrir *Estado de la cuenta* y las estadísticas de Bollo y Secador (¿«no se puede recomendar», música sin licencia, contenido no original?). No publicar más Reels hasta saberlo; ep17 queda en espera solo en IG.
+- YouTube ES: subir Bollo y Secador (≤ 60 s, 9:16). Revisar en Studio el *What's INSIDE your hair dryer?* EN (2 vistas en 6 días).
+- Reciclar Salchichas y Pepinillo (H-reciclar) cuando haya hueco en el calendario.
+- Revisar en IG *Estadísticas → Seguidores → Horas de más actividad* y apuntar aquí la mejor hora.
 - YouTube: subir Pepinillo y Salchichas como Shorts recortados a ≤60 s.
 - YouTube: *Un micro-poro puede matar una batería sólida* se subió como vídeo largo. Si se reutiliza, que sea como Short de ≤60 s.
 - Instagram: fijar en la app el comentario propio del pepinillo (si no se ha hecho ya) y leer las respuestas para sacar ideas de temas.

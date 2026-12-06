@@ -4,8 +4,9 @@ Canal: ES. Serie: **«¿Cómo se hace? #17»** (cartel «#17» en el último pla
 
 Título (igual en IG, TikTok y YouTube; primera línea del texto): Empuja este motor… y te empuja de vuelta
 
-Descripción:
-¿Cómo se hace? #17 — Un servo de 9 g sabe siempre hacia dónde apunta: engranajes que le dan fuerza, una ruedecita (potenciómetro) que le dice el ángulo y un circuito que compara la orden con la realidad. Por eso, si lo empujas, empuja más 💪 Comenta SERVO y te mando cómo moverlo con un Arduino.
+Descripción (la 1.ª línea es el CTA, se lee sin pulsar «más»):
+👇 Comenta SERVO y te mando gratis cómo moverlo con un Arduino (guía + código).
+¿Cómo se hace? #17 — Un servo de 9 g sabe siempre hacia dónde apunta: engranajes que le dan fuerza, una ruedecita (potenciómetro) que le dice el ángulo y un circuito que compara la orden con la realidad. Por eso, si lo empujas, empuja más 💪
 Fuentes: hoja de datos SG90 (TowerPro) · https://learn.sparkfun.com/tutorials/hobby-servo-tutorial/all · https://en.wikipedia.org/wiki/Servomechanism#History
 
 Tags: #servomotor #arduino #robotica #ingenieria
@@ -23,4 +24,5 @@ Vídeo: `episodes/ep17_es/out/episode_17_es.mp4` (9:16, 16 planos, 57,3 s + 0,7 
 Experimento: **réplica de un formato de la competencia (servo de 9 g) con nuestro estilo** frente a temas propios. Medir retención a 3 s (TikTok), % visto (YouTube), comentarios por 1.000 vistas y DMs enviados; comparar con ep15.
 
 ## Publicación
+Hora de publicación: **19:30 (hora de España)**, franja «tarde-noche» del test de horarios (revisión del 6 dic): hasta ahora todo salía a las 13:30. Deja **≥ 3 h** con cualquier otro post de la misma cuenta. Nunca dos Reels/TikToks en la misma cuenta el mismo día.
 - [ ] YouTube Short (ID: …)  - [ ] Instagram Reel (ID: …)  - [ ] TikTok (ID: …)

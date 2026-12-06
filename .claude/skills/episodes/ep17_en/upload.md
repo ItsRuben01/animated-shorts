@@ -5,8 +5,9 @@ Series: **«How Is It Made? #17»** (the «#17» sign is in the last shot).
 
 Title (same on IG, TikTok and YouTube; first line of the caption): Push this motor… and it pushes back
 
-Description:
-How Is It Made? #17 — A 9-gram servo always knows where it's pointing: gears for force, a little knob (potentiometer) that reads the angle, and a circuit that compares the order with reality. That's why it pushes back 💪 Comment SERVO and I'll DM you how to drive one with an Arduino.
+Description (line 1 is the CTA, readable without tapping «more»):
+👇 Comment SERVO and I'll DM you how to drive one with an Arduino (guide + code).
+How Is It Made? #17 — A 9-gram servo always knows where it's pointing: gears for force, a little knob (potentiometer) that reads the angle, and a circuit that compares the order with reality. That's why it pushes back 💪
 Sources: SG90 datasheet (TowerPro) · https://learn.sparkfun.com/tutorials/hobby-servo-tutorial/all · https://en.wikipedia.org/wiki/Servomechanism#History
 
 Tags: #servo #arduino #robotics #engineering
@@ -24,4 +25,5 @@ Video: `episodes/ep17_en/out/episode_17_en.mp4` (9:16, 16 shots, 55.3 s + 0.7 s 
 Experiment: same as ep17_es (a competitor format remade in our style) + H-EN from the playbook: does the EN Short do better on NebuEN?
 
 ## Publishing
+Posting time: **14:00 US Eastern (20:00 Spain)**, the evening slot of the timing test (6 Dec review). At least 3 h after any other post on the same account.
 - [ ] YouTube Short (ID: …)  - [ ] Instagram Reel (ID: …)  - [ ] TikTok (ID: …)

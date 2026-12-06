@@ -14,7 +14,9 @@ const LIMITS = {
   pace: [3.0, 3.6],                 // words per second
   shots: [10, 16], avgShot: [3.5, 5], maxShot: 6.5,
   firstWord: 0.35,                  // s until the first spoken word (frame 0 must already talk)
-  hookWords: 9,                     // shot 1 line (29 Nov review: hook ≤ 1.5 s of voice, 6–9 words)
+  hookWords: 9,                     // shot 1 line (29 Nov review: hook ≤ 1.5 s of voice, 6–9 words) — FAIL since 6 Dec (lata: 13 words → 38 % at 3 s)
+  hookEnd: [2.5, 3.0],              // s: hook voice line ends by 2.5 (WARN above) / 3.0 (FAIL above). 6 Dec: servo 2.4 s; aviones 3.4 s → 53 % at 3 s; lata 4.2 s → 38 %
+  captionCta: 125,                  // chars: the comment keyword must be inside the visible part of the caption (IG cuts at ~125). OrganicSales guide #7
   secondLine: 2.5,                  // s: the 2nd voice line starts before this
   titleMax: 60, tags: [3, 5],
   lufs: [-16, -12], truePeak: -1,   // what IG / TikTok / YouTube normalise to (≈ -14 LUFS)
@@ -58,12 +60,21 @@ if (timing) {
   add("Gancho", `La voz arranca en ≤ ${LIMITS.firstWord} s`, w0 <= LIMITS.firstWord, `primera palabra a ${w0.toFixed(2)} s`);
   const l2 = timing.shots[1]?.words?.[0]?.start ?? timing.shots[1]?.start;
   if (l2 != null) add("Gancho", `La 2.ª frase empieza antes de ${LIMITS.secondLine} s`, l2 <= LIMITS.secondLine, `a ${l2.toFixed(2)} s`, true);
+  const h1 = timing.shots[0]?.words?.at(-1)?.end ?? timing.shots[0]?.end;
+  if (h1 != null) {
+    add("Gancho", `La frase del gancho termina en ≤ ${LIMITS.hookEnd[1]} s (bloqueo)`, h1 <= LIMITS.hookEnd[1], `termina a ${h1.toFixed(2)} s`);
+    add("Gancho", `La frase del gancho termina en ≤ ${LIMITS.hookEnd[0]} s (objetivo)`, h1 <= LIMITS.hookEnd[0], `termina a ${h1.toFixed(2)} s`, true);
+  }
   if (timing.tempo) add("Voz", "Voz sin acelerar más de ×1,15 (regla del paso 5)", timing.tempo <= 1.15, `tempo ×${timing.tempo}`, true);
 }
 if (shots) {
   const s1 = shots[0]?.text || "";
   const n1 = s1.split(/\s+/).filter(Boolean).length;
-  add("Gancho", `Frase 1 ≤ ${LIMITS.hookWords} palabras`, n1 <= LIMITS.hookWords, `${n1} palabras: «${s1}»`, true);
+  add("Gancho", `Frase 1 ≤ ${LIMITS.hookWords} palabras`, n1 <= LIMITS.hookWords, `${n1} palabras: «${s1}»`);
+  // bridge lines without information (playbook rule 3): lata «Tranquilo: hoy te enseño cómo la hacen» → 16 % left at 10 s
+  const bridge = /(tranquil[oa]|no te preocupes|hoy te (enseño|traigo|cuento|explico)|te voy a (enseñar|contar|explicar)|don'?t worry|today i'?ll|i'?m going to show|let me show you)/i;
+  const early = shots.slice(0, 3).find((s) => bridge.test(s.text || ""));
+  add("Gancho", "Sin frase puente sin datos en los planos 1–3", !early, early ? `plano ${early.id}: «${early.text}»` : "ok");
   const greet = /^(hola|hoy (os|te) (voy|cuento)|bienvenid|hi\b|hey\b|today i|welcome|in this video|en este v[ií]deo)/i;
   add("Gancho", "Sin saludo ni «hoy os cuento» al principio", !greet.test(s1.trim()), greet.test(s1.trim()) ? "empieza saludando" : "ok");
   const loops = lang === "es" ? /(pero eso no es|lo m[aá]s loco|aqu[ií] viene|y ahora|lo mejor|el truco|espera|alguien me pregunt|pero hay|el secreto)/i : /(but that'?s not|crazy part|here'?s the|wait|the trick|it gets)/i;
@@ -103,6 +114,16 @@ if (upload) {
   const tags = (upload.match(/#\p{L}[\p{L}\d_]*/gu) || []).length;
   add("Publicación", `${LIMITS.tags.join("–")} hashtags`, inR(tags, LIMITS.tags), `${tags} hashtags`, true);
   add("Publicación", "Etiqueta de serie «¿Cómo se hace? #N» / «How Is It Made? #N»", /c[oó]mo se hace\?\s*#\d+|how is it made\?\s*#\d+/i.test(upload), /c[oó]mo se hace\?\s*#\d+|how is it made\?\s*#\d+/i.test(upload) ? "ok" : "falta en upload.md", true);
+  // OrganicSales guide #7: the CTA goes in the first lines of the caption, not at the end (most people never tap «más»)
+  const kw = shots?.find((x) => x.cta)?.cta?.keyword;
+  const desc = upload.match(/(?:Descripci[oó]n|Description)[^:\n]*:\s*\n?([^\n]+)/i)?.[1] || "";
+  if (kw) {
+    const visible = `${title || ""} ${desc}`.slice(0, (title || "").length + 1 + LIMITS.captionCta);
+    const ctaRe = new RegExp(`(comenta|comment)\\W{0,3}${kw.normalize("NFD").replace(/\p{M}/gu, "")}`, "i");
+    const hit = ctaRe.test(visible.normalize("NFD").replace(/\p{M}/gu, ""));
+    add("CTA", `«Comenta ${kw}» en las primeras ${LIMITS.captionCta} letras del texto (bajo el título)`, hit, hit ? "ok" : `la descripción empieza: «${desc.slice(0, 70)}…»`);
+  }
+  add("Publicación", "Hora de publicación planificada (≥ 3 h entre posts de la misma cuenta)", /Hora de publicaci[oó]n|Posting time/i.test(upload), /Hora de publicaci[oó]n|Posting time/i.test(upload) ? "ok" : "falta «Hora de publicación:» en upload.md", true);
   add("Publicación", "Fuentes en la descripción", /https?:\/\//.test(upload), /https?:\/\//.test(upload) ? "ok" : "sin enlaces");
   const thumb = upload.match(/thumbnail_(short|long)_\d+\.png/)?.[0];
   const thumbPath = thumb && path.join(dir, "out", thumb);
