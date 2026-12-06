@@ -75,6 +75,10 @@ if (shots) {
   const bridge = /(tranquil[oa]|no te preocupes|hoy te (enseño|traigo|cuento|explico)|te voy a (enseñar|contar|explicar)|don'?t worry|today i'?ll|i'?m going to show|let me show you)/i;
   const early = shots.slice(0, 3).find((s) => bridge.test(s.text || ""));
   add("Gancho", "Sin frase puente sin datos en los planos 1–3", !early, early ? `plano ${early.id}: «${early.text}»` : "ok");
+  // HookTitle (src/engine/HookTitle.tsx): 2–5 word headline on frame 0 for viewers on mute (6 Dec review, guide #8)
+  const ht = shots[0]?.hookTitle;
+  const htWords = ht ? `${ht.top || ""} ${ht.accent || ""}`.split(/\s+/).filter(Boolean).length : 0;
+  add("Gancho", "Titular del gancho en el fotograma 0 (hookTitle en el plano 1, 2–5 palabras)", !!ht && htWords >= 2 && htWords <= 5, ht ? `«${ht.top} / ${ht.accent}» (${htWords} palabras)` : "falta \"hookTitle\" en el plano 1 de shots.json");
   const greet = /^(hola|hoy (os|te) (voy|cuento)|bienvenid|hi\b|hey\b|today i|welcome|in this video|en este v[ií]deo)/i;
   add("Gancho", "Sin saludo ni «hoy os cuento» al principio", !greet.test(s1.trim()), greet.test(s1.trim()) ? "empieza saludando" : "ok");
   const loops = lang === "es" ? /(pero eso no es|lo m[aá]s loco|aqu[ií] viene|y ahora|lo mejor|el truco|espera|alguien me pregunt|pero hay|el secreto)/i : /(but that'?s not|crazy part|here'?s the|wait|the trick|it gets)/i;

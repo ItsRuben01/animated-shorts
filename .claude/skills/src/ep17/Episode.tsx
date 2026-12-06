@@ -1,6 +1,9 @@
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile, useVideoConfig } from "remotion";
 import { Captions } from "../engine/Captions";
+import { HookTitle, type HookTitleSpec } from "../engine/HookTitle";
+import esShots from "../../episodes/ep17_es/shots.json";
+import enShots from "../../episodes/ep17_en/shots.json";
 import esTiming from "../../episodes/ep17_es/timing.json";
 import enTiming from "../../episodes/ep17_en/timing.json";
 import { makeShots, type Lang } from "./shots";
@@ -10,6 +13,8 @@ const EP: Record<Lang, string> = { en: "ep17_en", es: "ep17_es" };
 const SHOTS = { es: makeShots("es"), en: makeShots("en") };
 
 const timingFor = (lang: Lang) => (lang === "es" ? esTiming : enTiming);
+const hookTitleFor = (lang: Lang) => ((lang === "es" ? esShots : enShots)[0] as { hookTitle?: HookTitleSpec }).hookTitle ?? null;
+const hookEndFor = (lang: Lang) => { const w = timingFor(lang).shots[0].words; return w.length ? w[w.length - 1].end : timingFor(lang).shots[0].end; };
 
 export const totalFrames = (fps: number, lang: Lang = "es") => Math.ceil((timingFor(lang).total + TAIL) * fps);
 
@@ -38,6 +43,7 @@ const makeEpisode = (lang: Lang): React.FC<EpisodeProps> => {
             <ShotView id={s.id} dur={s.dur} lang={lang} />
           </Sequence>
         ))}
+        <HookTitle spec={hookTitleFor(lang)} hookEnd={hookEndFor(lang)} />
         {captions ? <Captions words={words} mode="karaoke" /> : null}
         {audio ? <Audio src={staticFile(music ? `${EP[lang]}/mix.wav` : `${EP[lang]}/voice.wav`)} /> : null}
       </AbsoluteFill>

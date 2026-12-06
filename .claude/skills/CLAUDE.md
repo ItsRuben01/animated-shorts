@@ -12,6 +12,7 @@ The workflow is the skill in `.claude/skills/animated-shorts/SKILL.md`. Read it 
 - 9:16 safe zone is checked automatically by `stills.mjs` on vertical comps (an invisible `SafeProbe` measures the overlay text): any hit in the top bar, caption strip or right action rail is printed and saved to `out/stills/<prefix>safe.json`; `--safe-overlay` draws the zones.
 - Music lands on every cut: `"sync": "cuts"` (+ `"breaks": [ids]` before the twists) in `sound.json` (skill step 7.3).
 - Nothing is posted without the pre-publish check: `node scripts/check.mjs <ep>` → `check.md` + `out/check_sheet.png`; any ❌ blocks (skill step 10b).
+- Every Short opens with the hook headline on frame 0: `"hookTitle"` on shot 1 of `shots.json` + `<HookTitle>` (`src/engine/HookTitle.tsx`), required by `check.mjs`.
 - Every Short/Long ends with the comment-keyword CTA ("Comenta «PALABRA»" → auto DM): `src/engine/CommentCTA.tsx`, rules in the skill (Step 5).
 - New video, new chat. Start from the latest `main`, and at the end of each step remind the user the work is only on the session branch and offer to merge it into `main` (see "One shared project" in the skill).
 - **Voice master (default, ES): Cartesia** (Sonic 3.6, the owner's clone, ~1 credit/character): `node scripts/cartesia-voice.mjs clone` once, then `node scripts/cartesia-voice.mjs <ep> --dry-run` and `--target=<s>`. One clone per mood sample in `voice-refs/` (Cartesia emotion tags are English-only). Same `voice.wav` + `timing.json` output. Skill step 6C.

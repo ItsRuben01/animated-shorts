@@ -1,5 +1,5 @@
 [
-  {"id": 1, "piece": 1, "voice": "am_michael", "gap": 0.05, "emotion": "intrigued", "text": "Push it… and it pushes back.", "sayTts": "[mischievously] Push it, and it pushes back!"},
+  {"id": 1, "hookTitle": {"top": "THIS MOTOR", "accent": "PUSHES BACK"}, "piece": 1, "voice": "am_michael", "gap": 0.05, "emotion": "intrigued", "text": "Push it… and it pushes back.", "sayTts": "[mischievously] Push it, and it pushes back!"},
   {"id": 2, "piece": 1, "voice": "am_michael", "gap": 0.3, "emotion": "amazed", "text": "Let go, and it snaps back to the exact spot.", "sayTts": "[amazed] Let go, and it snaps back to the exact spot!"},
   {"id": 3, "piece": 2, "voice": "am_michael", "gap": 0.08, "emotion": "playful", "text": "A normal motor just spins; this one knows where it's pointing.", "sayTts": "[playfully] A normal motor just spins; this one knows where it's pointing."},
   {"id": 4, "piece": 3, "voice": "am_michael", "gap": 0.08, "emotion": "curious", "text": "Inside, a tiny motor spins insanely fast. The gears work like a bike's low gear: less speed, more force.", "sayTts": "[curious] Inside, a tiny motor spins insanely fast. The gears work like a bike's low gear: less speed, more force.", "merged": [4, 5]},

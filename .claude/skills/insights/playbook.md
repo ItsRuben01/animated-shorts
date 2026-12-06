@@ -67,7 +67,7 @@
 ## Hipótesis en prueba (una variable por episodio)
 - **H-ángulo (prioritaria desde el 6/12):** hasta ahora el 100 % de los ganchos son de *curiosidad*. Siguientes episodios: **dolor** («Tu secador se está quemando por dentro… y es culpa tuya»), luego **polémico/lo haces mal** y luego **rompe-patrón** (≤ 5 palabras). Medir la retención a 1 s y 3 s en TikTok.
 - **H-horario:** todo ha salido a las 13:30 (hora de España). Rotar 19:30 → 09:00 → 13:30 y comparar alcance de IG y vistas de YT por franja. ep17 = 19:30.
-- **H-texto-en-pantalla:** un titular del gancho de 2–5 palabras en el fotograma 0 (además de los subtítulos) para quien ve sin sonido (guía #8). Falta el componente `HookTitle` en el motor.
+- **H-texto-en-pantalla:** un titular del gancho de 2–5 palabras en el fotograma 0 (además de los subtítulos) para quien ve sin sonido (guía #8). Componente `HookTitle` listo (`src/engine/HookTitle.tsx`, 6/12); primera prueba en ep17.
 - **H-reciclar:** volver a subir Salchichas y Pepinillo recortados a ≤ 50 s, con gancho nuevo de ≤ 9 palabras (los dos tuvieron el menor % de saltos en IG y los más compartidos). No el mismo archivo (guía #10–#11).
 - H-EN: NebuEN tiene 176 suscriptores (NebuES 28) con casi solo contenido antiguo. ¿Subir los Shorts EN (epN_en) allí rinde más que en NebuES? Ojo: esa base viene del gaming de 2018.
 - **H-ep9 (prioritaria):** un vídeo de 45 s, con el gancho visual en el fotograma 0 y sin frase puente. ¿Supera el 65 % en el segundo 3 de TikTok y rompe el techo de ~700 vistas?
