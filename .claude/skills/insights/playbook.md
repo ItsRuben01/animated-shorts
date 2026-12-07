@@ -29,6 +29,9 @@
 4. **YouTube es la mejor plataforma y los dos mejores ganchos no están subidos.** El 92 % de las vistas de YouTube llegan desde el feed de Shorts y el 4 % desde la búsqueda. Pepinillo y Salchichas no están en YouTube.
 5. **Los vídeos mueren en 24 h.** Las vistas diarias de Instagram coinciden con el reel publicado ese día, así que no hay cola larga. Cada vídeo tiene una sola oportunidad.
 
+## YouTube Shorts (revisión 2026-12-07)
+Detalle y reglas propias de YouTube: `insights/youtube-shorts_2026-12-07.md`. En resumen: techo fijo de ~1.150–1.440 vistas en ES sea cual sea el % visto (29–75 %) → se queda en el lote de prueba; todos pierden más que la competencia en los segundos ~3–12; Aviones (75 %) es el único con bucle (retención de 1,48 al inicio); en YouTube el CTA no puede prometer un DM; nunca varios Shorts en el mismo minuto; Pepinillo, Salchicha y Bollo **sí** están subidos en ES (la tabla de abajo ya está corregida).
+
 ## Reglas activas
 
 1. **Duración 45–55 s, máximo 60 s. Es un bloqueo, no una recomendación.** — confianza **alta**
@@ -89,12 +92,12 @@
 | Arduino (ep3) | 77 s | 1.177 / 27 % | 715 / — / 0,4 % | 135 (resubida del 26 nov) / 32 % | medio |
 | Cinta transportadora (ep4) | 77 s | 1.215 / 28 % | 711 / — / 0,8 % | — | medio |
 | Batería sólida (ep6) | 100 s | **146 / 56 %** | 643 / **25 %** / 0,1 % | 163 / 52 % (ES) · 410 / 25 % (EN) | flojo |
-| Pepinillos (ep7) | 84 s | 1.480 / **24 %** | 721 / 56 % / 0,4 % | **no subido** | top gancho, retención floja |
-| Salchichas | 83 s | 1.410 / **22 %** | 649 / 59 % / 1,0 % | **no subido** | top gancho, la mejor curva media |
+| Pepinillos (ep7) | 84 s | 1.480 / **24 %** | 721 / 56 % / 0,4 % | 1.215 / 29 % (+ duplicado del 3/12: 9 vistas) | top gancho, retención floja |
+| Salchichas | 83 s | 1.410 / **22 %** | 649 / 59 % / 1,0 % | 1.270 / 46 % · 5 subs (la mejor conversión) | top gancho, la mejor curva media |
 | Aviones nitrógeno (ep11) | 47 s | 1.485 / 27 % | 646 / 53 % / 5,2 % (10 s: 34 %) | 1.245 / 48 % | referencia: mejor curva reciente |
 | Plátanos (ep13) | 49 s | 734 / 39 % | 704 / — / 1,8 % | 262 / 38 % (EN 279 / 45 %) | flojo |
 | Lata (ep14) | 50 s | 572 / 37 % | 675 / **38 %** / 1,7 % (10 s: 16 %) | 3 (datos con retraso) | flojo: gancho de 15 palabras + frase puente |
-| Bollo (ep15) | 59 s | **27 / 71 %, alcance 9** | 713 / 54 % / 1,5 % · 7 compartidos | **no subido en ES** (EN 2) | IG sin distribución; TikTok medio |
+| Bollo (ep15) | 59 s | **27 / 71 %, alcance 9** | 713 / 54 % / 1,5 % · 7 compartidos | 1.262 / 41 % (EN 2, con retraso) | IG sin distribución; TikTok medio |
 | Secador (piloto) | 49 s | **23 / 73 %, alcance 9** | 667 / 52 % / 2,1 % | **no subido en ES** (EN 2 en 6 días) | IG sin distribución (menos de 48 h) |
 
 ## Acciones pendientes (necesitan tu OK)
