@@ -75,7 +75,7 @@ Detalle y reglas propias de YouTube: `insights/youtube-shorts_2026-12-07.md`. En
 - H-EN: NebuEN tiene 176 suscriptores (NebuES 28) con casi solo contenido antiguo. ¿Subir los Shorts EN (epN_en) allí rinde más que en NebuES? Ojo: esa base viene del gaming de 2018.
 - **H-ep9 (prioritaria):** un vídeo de 45 s, con el gancho visual en el fotograma 0 y sin frase puente. ¿Supera el 65 % en el segundo 3 de TikTok y rompe el techo de ~700 vistas?
 - H-serie: un nombre de serie fijo ("¿Cómo se hace? #N") y un cierre "mañana: cómo se hace X". ¿Mejora la conversión a seguidores (ahora ~0 por cada 1.000 vistas)?
-- H-YT: subir Pepinillo y Salchichas a YouTube Shorts recortados a ≤60 s. ¿Superan las ~1.400 vistas de los mejores?
+- ~~H-YT~~ cerrada el 7/12: Pepinillo (1.215) y Salchichas (1.270) ya estaban en YouTube ES y se quedaron en el mismo techo.
 - H1 (sigue abierta): ¿un primer fotograma con el objeto en primer plano baja el % de saltos en IG? (Condensador: 49 % en IG, pero el mejor en YouTube.)
 
 ## Tabla de rendimiento (últimos 30 días)
@@ -98,14 +98,13 @@ Detalle y reglas propias de YouTube: `insights/youtube-shorts_2026-12-07.md`. En
 | Plátanos (ep13) | 49 s | 734 / 39 % | 704 / — / 1,8 % | 262 / 38 % (EN 279 / 45 %) | flojo |
 | Lata (ep14) | 50 s | 572 / 37 % | 675 / **38 %** / 1,7 % (10 s: 16 %) | 3 (datos con retraso) | flojo: gancho de 15 palabras + frase puente |
 | Bollo (ep15) | 59 s | **27 / 71 %, alcance 9** | 713 / 54 % / 1,5 % · 7 compartidos | 1.262 / 41 % (EN 2, con retraso) | IG sin distribución; TikTok medio |
-| Secador (piloto) | 49 s | **23 / 73 %, alcance 9** | 667 / 52 % / 2,1 % | **no subido en ES** (EN 2 en 6 días) | IG sin distribución (menos de 48 h) |
+| Secador (piloto) | 49 s | **23 / 73 %, alcance 9** | 667 / 52 % / 2,1 % | ES subido el 5/12 (1 vista, datos con retraso) · EN 2 | IG sin distribución (menos de 48 h) |
 
 ## Acciones pendientes (necesitan tu OK)
 - **URGENTE · Instagram:** abrir *Estado de la cuenta* y las estadísticas de Bollo y Secador (¿«no se puede recomendar», música sin licencia, contenido no original?). No publicar más Reels hasta saberlo; ep17 queda en espera solo en IG.
 - YouTube ES: subir Bollo y Secador (≤ 60 s, 9:16). Revisar en Studio el *What's INSIDE your hair dryer?* EN (2 vistas en 6 días).
 - Reciclar Salchichas y Pepinillo (H-reciclar) cuando haya hueco en el calendario.
 - Revisar en IG *Estadísticas → Seguidores → Horas de más actividad* y apuntar aquí la mejor hora.
-- YouTube: subir Pepinillo y Salchichas como Shorts recortados a ≤60 s.
 - YouTube: *Un micro-poro puede matar una batería sólida* se subió como vídeo largo. Si se reutiliza, que sea como Short de ≤60 s.
 - Instagram: fijar en la app el comentario propio del pepinillo (si no se ha hecho ya) y leer las respuestas para sacar ideas de temas.
 - Instagram: nueva portada o primer fotograma para Condensador y Tacoma (skill `thumbnails-hooks`).
