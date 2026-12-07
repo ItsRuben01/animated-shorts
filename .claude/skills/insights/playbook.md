@@ -97,6 +97,9 @@
 | Bollo (ep15) | 59 s | **27 / 71 %, alcance 9** | 713 / 54 % / 1,5 % · 7 compartidos | **no subido en ES** (EN 2) | IG sin distribución; TikTok medio |
 | Secador (piloto) | 49 s | **23 / 73 %, alcance 9** | 667 / 52 % / 2,1 % | **no subido en ES** (EN 2 en 6 días) | IG sin distribución (menos de 48 h) |
 
+## Ideas pedidas por la audiencia
+- 2026-12-02 · YouTube (@JohnFrederickSánchez, Short de las ruedas de avión): "por qué los loros pueden imitar a las personas". Ojo: es biología, no fábrica; habría que buscarle un enfoque de "cómo funciona" (la siringe como "altavoz" del pájaro).
+
 ## Acciones pendientes (necesitan tu OK)
 - **URGENTE · Instagram:** abrir *Estado de la cuenta* y las estadísticas de Bollo y Secador (¿«no se puede recomendar», música sin licencia, contenido no original?). No publicar más Reels hasta saberlo; ep17 queda en espera solo en IG.
 - YouTube ES: subir Bollo y Secador (≤ 60 s, 9:16). Revisar en Studio el *What's INSIDE your hair dryer?* EN (2 vistas en 6 días).
