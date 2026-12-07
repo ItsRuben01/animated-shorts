@@ -788,8 +788,40 @@ export type StageProps = {
   children?: React.ReactNode;
 };
 
-export const Stage: React.FC<StageProps> = ({ look, cam, dur, focus, focusTarget, children }) => {
-  const { width, height } = useVideoConfig();
+// ---- coverage cuts: a long shot is split into 2–3 s pieces, each one a hard cut to another framing of the same
+// action (push-in, orbit right, low orbit left), like a second and third camera. Off unless an episode provides
+// CoverageCtx (`every` = target piece length in s). The first piece is always the designed framing.
+export const CoverageCtx = React.createContext<{ every: number } | null>(null);
+export const coverageCuts = (durFrames: number, fps: number, every: number) => {
+  const sec = durFrames / fps, n = sec < every * 1.35 ? 1 : Math.max(2, Math.round(sec / every));
+  return Array.from({ length: n }, (_, k) => Math.round((k * durFrames) / n));
+};
+const COVER = [
+  { a: 0, s: 1, dy: 0, f: 1 },
+  { a: 0.0, s: 0.74, dy: 0.04, f: 0.9 },    // closer, a hair higher
+  { a: 0.15, s: 0.9, dy: 0.0, f: 0.95 },    // orbit right
+  { a: -0.12, s: 0.94, dy: -0.07, f: 0.96 }, // low, a little to the left
+];
+const coverOne = (p: V3, l: V3, v: (typeof COVER)[number]): V3 => {
+  const dx = p[0] - l[0], dy = p[1] - l[1], dz = p[2] - l[2], len = Math.hypot(dx, dy, dz);
+  const c = Math.cos(v.a), sn = Math.sin(v.a);
+  const rx = (dx * c + dz * sn) * v.s, rz = (-dx * sn + dz * c) * v.s;
+  return [l[0] + rx, Math.max(0.35, l[1] + dy * v.s + v.dy * len), l[2] + rz];
+};
+const coverCam = (cam: CamKeys, idx: number, seed: number): CamKeys => {
+  if (idx === 0) return cam;
+  const v = COVER[1 + ((idx - 1 + seed) % (COVER.length - 1))];
+  const lf = cam.lookFrom, lt = cam.lookTo ?? cam.lookFrom;
+  return { ...cam, from: coverOne(cam.from, lf, v), to: coverOne(cam.to ?? cam.from, lt, v), fov: (cam.fov ?? 48) * v.f };
+};
+
+export const Stage: React.FC<StageProps> = ({ look, cam: cam0, dur, focus, focusTarget, children }) => {
+  const { width, height, fps } = useVideoConfig();
+  const cov = React.useContext(CoverageCtx);
+  const frame = useCurrentFrame();
+  const idx = cov ? coverageCuts(dur, fps, cov.every).filter((c) => frame >= c).length - 1 : 0;
+  const seed = Math.abs(Math.round((cam0.from[0] * 7 + cam0.from[2] * 3 + dur) )) % 3;
+  const cam = useMemo(() => coverCam(cam0, idx, seed), [cam0, idx, seed]);
   return (
     <ThreeCanvas
       width={width}

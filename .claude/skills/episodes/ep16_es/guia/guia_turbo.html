@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Las 5 costumbres del turbo</title>
+<style>
+@font-face { font-family: "Montserrat"; src: url("montserrat-latin.woff2") format("woff2"); font-weight: 100 900; }
+@page { size: A4; margin: 0; }
+:root { --cream:#f6efe2; --ink:#1d1a17; --orange:#f26b1d; --soft:#fbe3cf; --muted:#6b6258; --line:#e3d6c2; }
+* { box-sizing: border-box; }
+html, body { margin:0; background:var(--cream); color:var(--ink); font-family:"Montserrat", sans-serif; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.page { width:210mm; height:297mm; padding:16mm 16mm 14mm; position:relative; overflow:hidden; page-break-after:always; }
+.page:last-child { page-break-after:auto; }
+.pill { display:inline-block; background:var(--ink); color:#fff; font-weight:800; font-size:8.5pt; letter-spacing:.12em; padding:5px 12px; border-radius:99px; text-transform:uppercase; }
+h1 { font-size:34pt; line-height:1.02; font-weight:900; margin:10px 0 6px; letter-spacing:-.02em; }
+h1 .hl { background:var(--orange); color:#fff; padding:0 10px; border-radius:8px; }
+h2 { font-size:17pt; font-weight:900; margin:0 0 8px; letter-spacing:-.01em; }
+h2 .n { display:inline-flex; width:30px; height:30px; border-radius:8px; background:var(--orange); color:#fff; align-items:center; justify-content:center; font-size:13pt; margin-right:8px; vertical-align:2px; }
+h3 { font-size:10.5pt; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:var(--orange); margin:12px 0 6px; }
+p, li { font-size:10pt; line-height:1.5; }
+.lead { font-size:11.5pt; color:var(--muted); margin:0 0 14px; max-width:160mm; }
+img.hero { width:100%; height:92mm; object-fit:cover; border-radius:14px; border:3px solid var(--ink); display:block; }
+img.side { width:100%; border-radius:12px; border:3px solid var(--ink); display:block; }
+.cols { display:grid; grid-template-columns: 1fr 1fr; gap:10mm; }
+.card { background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:10px 14px; }
+.card ul, .card ol { margin:4px 0 0; padding-left:18px; }
+.ing li { padding:2px 0; border-bottom:1px dashed var(--line); list-style:none; margin-left:-18px; display:flex; justify-content:space-between; gap:8px; }
+.ing li b { white-space:nowrap; }
+ol.steps { padding-left:20px; margin:4px 0; }
+ol.steps li { margin-bottom:5px; }
+.tip { background:var(--soft); border-left:5px solid var(--orange); border-radius:8px; padding:9px 12px; margin:10px 0; font-size:9.8pt; }
+.tip b { color:var(--orange); }
+.big { font-size:44pt; font-weight:900; color:var(--orange); line-height:1; }
+.foot { position:absolute; bottom:9mm; left:16mm; right:16mm; display:flex; justify-content:space-between; font-size:8pt; color:var(--muted); border-top:1px solid var(--line); padding-top:5px; }
+.promise { display:flex; gap:8px; margin:12px 0 0; }
+.promise div { flex:1; background:var(--ink); color:#fff; border-radius:10px; padding:9px 10px; font-size:9pt; font-weight:700; }
+.promise div span { color:var(--orange); font-weight:900; font-size:12pt; display:block; }
+table { width:100%; border-collapse:collapse; font-size:9.5pt; }
+td { padding:6px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+td:first-child { font-weight:800; width:38%; }
+
+.habit { display:grid; grid-template-columns: 34px 1fr; gap:10px; background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:9px 12px; margin-bottom:7px; }
+.habit .num { width:34px; height:34px; border-radius:9px; background:var(--orange); color:#fff; font-weight:900; font-size:15pt; display:flex; align-items:center; justify-content:center; }
+.habit p { margin:0; }
+.habit .t { font-weight:900; font-size:11pt; margin-bottom:2px; }
+.habit .why { color:var(--muted); font-size:9.3pt; }
+.badges td:first-child { width:30%; }
+.badges b.tag { display:inline-block; background:var(--ink); color:#fff; border-radius:6px; padding:1px 7px; margin:1px 2px; font-size:9pt; }
+.badges b.no { background:#cfc4b4; color:var(--ink); }
+.how .card h3 { margin-top:2px; }
+.how .card p { margin:0; font-size:9.6pt; }
+</style>
+
+</head>
+<body>
+
+<!-- PÁGINA 1 -->
+<section class="page">
+  <span class="pill">Guía «TURBO» · nebuu3d</span>
+  <h1>Las 5 costumbres<br><span class="hl">que salvan tu turbo</span></h1>
+  <p class="lead">Tu turbo gira a decenas de miles de vueltas por minuto movido por el humo del escape. Casi nunca se rompe «porque sí»: lo que lo mata es el aceite y la forma de conducir. Estas 5 costumbres no cuestan nada.</p>
+  <img class="hero" src="turbo.jpg" alt="Turbo abierto en el taller con el mecánico">
+  <div class="promise">
+    <div><span>1</span>Cómo funciona, en 30 segundos</div>
+    <div><span>2</span>Cómo saber si tu coche lleva turbo</div>
+    <div><span>3</span>Las 5 costumbres y las señales de avería</div>
+  </div>
+
+  <h3>Cómo funciona, en 30 segundos</h3>
+  <div class="cols how" style="grid-template-columns:1fr 1fr 1fr; gap:5mm">
+    <div class="card"><h3>La turbina</h3><p>El humo que sale del motor la hace girar. Es energía que antes se tiraba a la calle.</p></div>
+    <div class="card"><h3>El eje</h3><p>Une turbina y compresor. Gira tan rápido que <b>flota sobre una película de aceite</b>.</p></div>
+    <div class="card"><h3>El compresor</h3><p>Mete aire a presión en el motor: más aire, más potencia con un motor más pequeño.</p></div>
+  </div>
+  <div class="tip"><b>La clave de toda la guía:</b> el eje vive del aceite. Si el aceite llega frío, sucio o tarde, o se queda quemándose dentro, el turbo se desgasta. Las 5 costumbres van de eso.</div>
+  <div class="foot"><span>Comentaste «TURBO» → aquí la tienes 🔧</span><span>1/3</span></div>
+</section>
+
+<!-- PÁGINA 2 -->
+<section class="page">
+  <h2><span class="n">?</span>¿Lleva turbo mi coche?</h2>
+  <p style="margin:0 0 8px">Mira las letras de la parte de atrás o el nombre del motor en la ficha técnica. Estas siglas llevan turbo:</p>
+  <table class="badges">
+    <tr><td>Volkswagen, Audi, Seat, Skoda</td><td><b class="tag">TSI</b><b class="tag">TFSI</b><b class="tag">TDI</b></td></tr>
+    <tr><td>Ford</td><td><b class="tag">EcoBoost</b><b class="tag">TDCi</b></td></tr>
+    <tr><td>Renault, Dacia</td><td><b class="tag">TCe</b><b class="tag">dCi</b></td></tr>
+    <tr><td>Peugeot, Citroën</td><td><b class="tag">THP</b><b class="tag">HDi</b><b class="tag">BlueHDi</b><b class="tag">PureTech 100/110/130</b></td></tr>
+    <tr><td>Opel</td><td><b class="tag">Turbo</b><b class="tag">CDTI</b></td></tr>
+    <tr><td>Hyundai, Kia</td><td><b class="tag">T-GDi</b><b class="tag">CRDi</b></td></tr>
+    <tr><td>Fiat</td><td><b class="tag">T-Jet</b><b class="tag">MultiJet</b></td></tr>
+  </table>
+  <div class="tip"><b>Atajo:</b> casi todos los diésel modernos llevan turbo, y hoy también la mayoría de los gasolina pequeños. Si dudas, busca «turbo» o «turboalimentado» en el manual o en la ficha técnica.</div>
+
+  <h2 style="margin-top:14px"><span class="n">5</span>Las 5 costumbres</h2>
+  <div class="habit"><div class="num">1</div><div>
+    <p class="t">Con el motor frío, suave.</p>
+    <p>Los primeros kilómetros, sin acelerones ni muchas vueltas, hasta que el aceite coja temperatura.</p>
+    <p class="why">Por qué: el aceite frío es espeso y tarda en llegar al eje, que ya está girando a toda velocidad.</p>
+  </div></div>
+  <div class="habit"><div class="num">2</div><div>
+    <p class="t">Tras un tramo exigente, 30–60 s al ralentí antes de apagar.</p>
+    <p>Autopista rápida, un puerto de montaña, remolque… Al parar, deja el motor en marcha un momento. En ciudad tranquila no hace falta.</p>
+    <p class="why">Por qué: la turbina está muy caliente. Si apagas de golpe, el aceite deja de circular y se puede quemar dentro del turbo.</p>
+  </div></div>
+  <div class="habit"><div class="num">3</div><div>
+    <p class="t">El aceite que pide el fabricante, cuando lo pide.</p>
+    <p>La especificación exacta del manual (no «uno cualquiera») y sin estirar los cambios. Mira el nivel una vez al mes.</p>
+    <p class="why">Por qué: un aceite gastado o equivocado protege peor el eje y deja residuos que tapan los conductos del turbo.</p>
+  </div></div>
+  <div class="foot"><span>Guía «TURBO» · nebuu3d</span><span>2/3</span></div>
+</section>
+
+<!-- PÁGINA 3 -->
+<section class="page">
+  <div class="habit"><div class="num">4</div><div>
+    <p class="t">El filtro de aire, a tiempo.</p>
+    <p>Cámbialo cuando diga el manual, y antes si circulas mucho por caminos con polvo.</p>
+    <p class="why">Por qué: el compresor aspira todo lo que pasa el filtro. A esas vueltas, un grano de arena golpea los álabes como un perdigón.</p>
+  </div></div>
+  <div class="habit"><div class="num">5</div><div>
+    <p class="t">No arrastres el motor en marcha larga.</p>
+    <p>Si vas en 5.ª a muy pocas vueltas y pisas a fondo para subir una cuesta, reduce una o dos marchas.</p>
+    <p class="why">Por qué: el turbo empuja mucho aire con el motor muy bajo de vueltas, y eso castiga el motor y el propio turbo.</p>
+  </div></div>
+
+  <div class="cols" style="margin-top:6px; grid-template-columns: 1fr 62mm; gap:6mm; align-items:start">
+    <div>
+      <h3 style="margin-top:4px">Señales de que algo va mal</h3>
+      <table>
+        <tr><td>Silbido agudo, como una sirena, que sube con las vueltas</td><td>Holgura en el eje o una fuga de aire a presión.</td></tr>
+        <tr><td>Humo azulado por el escape</td><td>Se está quemando aceite: puede ser el turbo o el motor.</td></tr>
+        <tr><td>Pierde fuerza de golpe y se enciende el testigo del motor</td><td>No llega presión de turbo. Muchas veces es solo un manguito suelto o roto.</td></tr>
+        <tr><td>Aceite dentro de los manguitos de admisión</td><td>Retenes del turbo gastados.</td></tr>
+      </table>
+    </div>
+    <div>
+      <img class="side" src="rodete.jpg" alt="Rodete del compresor del turbo">
+      <p style="font-size:8.5pt;color:var(--muted);margin:5px 2px 0">El compresor: todo el aire que respira tu motor pasa por aquí.</p>
+    </div>
+  </div>
+  <div class="tip" style="margin-top:10px"><b>Si notas alguna:</b> no lo sigas exigiendo y llévalo al taller pronto. Un turbo que se rompe del todo puede dañar el motor; revisarlo a tiempo suele salir mucho más barato.</div>
+
+  <div class="cols" style="margin-top:8px; grid-template-columns: 52mm 1fr; gap:6mm; align-items:center">
+    <img class="side" src="mecanico.jpg" alt="El mecánico de la serie">
+    <div>
+      <p style="font-size:12pt;font-weight:900;margin:0 0 4px">¿Qué pieza del coche quieres en el próximo episodio?</p>
+      <p style="margin:0">Déjalo en los comentarios y síguenos en <b>@nebuu3d</b>: cada episodio, la historia y el funcionamiento de una pieza que llevas en el coche.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Guía «TURBO» · nebuu3d</span><span>3/3</span></div>
+</section>
+</body>
+</html>

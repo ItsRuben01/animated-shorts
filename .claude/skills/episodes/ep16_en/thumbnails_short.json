@@ -10,7 +10,7 @@
    "headlineTop": "IT RUNS ON",
    "headlineSerif": "YOUR SMOKE",
    "highlightBox": true,
-   "refImage": "thumb_refs/ep16_en/short_ref_1.png",
+   "refImage": "thumb_refs/ep16_en/short_cov_1.png",
    "bottomPill": "200,000 RPM",
    "characterPose": "shocked",
    "characterSide": "right",
@@ -43,12 +43,12 @@
    "index": 4,
    "archetype": "Stop Paying / Stop Doing X",
    "theme": "cream",
-   "topPill": "YOUR CAR",
-   "headlineTop": "STOP SWITCHING",
-   "headlineSerif": "OFF HOT",
+   "topPill": "IS YOURS A TURBO?",
+   "headlineTop": "READ THESE",
+   "headlineSerif": "LETTERS",
    "highlightBox": true,
-   "refImage": "thumb_refs/ep16_en/short_ref_1.png",
-   "bottomPill": "IF IT'S TURBO"
+   "refImage": "thumb_refs/ep16_en/short_cov_4.png",
+   "bottomPill": "TSI · TDI · ECOBOOST"
   },
   {
    "index": 5,
@@ -58,7 +58,7 @@
    "headlineTop": "230 HP →",
    "headlineSerif": "356 HP",
    "highlightBox": true,
-   "refImage": "thumb_refs/ep16_en/short_ref_4.png",
+   "refImage": "thumb_refs/ep16_en/short_cov_2.png",
    "bottomPill": "SAME ENGINE"
   },
   {
@@ -108,7 +108,7 @@
    "headlineTop": "«TURBO»",
    "headlineSerif": "BACKWARDS",
    "highlightBox": true,
-   "refImage": "thumb_refs/ep16_en/short_ref_2.png",
+   "refImage": "thumb_refs/ep16_en/short_cov_3.png",
    "bottomPill": "WHY?"
   },
   {
