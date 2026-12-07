@@ -29,6 +29,11 @@
 4. **YouTube es la mejor plataforma y los dos mejores ganchos no están subidos.** El 92 % de las vistas de YouTube llegan desde el feed de Shorts y el 4 % desde la búsqueda. Pepinillo y Salchichas no están en YouTube.
 5. **Los vídeos mueren en 24 h.** Las vistas diarias de Instagram coinciden con el reel publicado ese día, así que no hay cola larga. Cada vídeo tiene una sola oportunidad.
 
+## YouTube Shorts (revisión 2026-12-07)
+Detalle y reglas propias de YouTube: `insights/youtube-shorts_2026-12-07.md`. En resumen: techo fijo de ~1.150–1.440 vistas en ES sea cual sea el % visto (29–75 %) → se queda en el lote de prueba; todos pierden más que la competencia en los segundos ~3–12; Aviones (75 %) es el único con bucle (retención de 1,48 al inicio); en YouTube el CTA no puede prometer un DM; nunca varios Shorts en el mismo minuto; Pepinillo, Salchicha y Bollo **sí** están subidos en ES (la tabla de abajo ya está corregida).
+
+**Studio 7/12:** «se quedaron viendo» entre el 46 % y el 63 % en los 8 Shorts revisados (objetivo ~75 %). La caída en escalón llega justo en la 2.ª frase, cuando es relleno («Tranquilo: hoy te enseño…») o regala la respuesta (Bollo: «Se la inyectan»). Aviones (2.ª frase = datos) tiene la mejor curva. Regla 12 nueva.
+
 ## Reglas activas
 
 1. **Duración 45–55 s, máximo 60 s. Es un bloqueo, no una recomendación.** — confianza **alta**
@@ -62,6 +67,8 @@
 
 10. **Un post al día por cuenta, nunca dos el mismo día y siempre ≥ 3 h de separación** (guía #4 y #6). — confianza **baja**. El 1/12 salieron dos Reels a la vez y a partir de ahí cae el alcance de IG (correlación, no prueba).
 
+12. **La 2.ª frase ni rellena ni responde: sube la apuesta con un dato que se ve** (Studio 7/12, 8 Shorts). — confianza **alta**.
+
 11. **Medir retención, guardados y compartidos, no likes** (guía #13). Ya es así en el Paso 0.
 
 ## Hipótesis en prueba (una variable por episodio)
@@ -72,7 +79,7 @@
 - H-EN: NebuEN tiene 176 suscriptores (NebuES 28) con casi solo contenido antiguo. ¿Subir los Shorts EN (epN_en) allí rinde más que en NebuES? Ojo: esa base viene del gaming de 2018.
 - **H-ep9 (prioritaria):** un vídeo de 45 s, con el gancho visual en el fotograma 0 y sin frase puente. ¿Supera el 65 % en el segundo 3 de TikTok y rompe el techo de ~700 vistas?
 - H-serie: un nombre de serie fijo ("¿Cómo se hace? #N") y un cierre "mañana: cómo se hace X". ¿Mejora la conversión a seguidores (ahora ~0 por cada 1.000 vistas)?
-- H-YT: subir Pepinillo y Salchichas a YouTube Shorts recortados a ≤60 s. ¿Superan las ~1.400 vistas de los mejores?
+- ~~H-YT~~ cerrada el 7/12: Pepinillo (1.215) y Salchichas (1.270) ya estaban en YouTube ES y se quedaron en el mismo techo.
 - H1 (sigue abierta): ¿un primer fotograma con el objeto en primer plano baja el % de saltos en IG? (Condensador: 49 % en IG, pero el mejor en YouTube.)
 
 ## Tabla de rendimiento (últimos 30 días)
@@ -89,13 +96,13 @@
 | Arduino (ep3) | 77 s | 1.177 / 27 % | 715 / — / 0,4 % | 135 (resubida del 26 nov) / 32 % | medio |
 | Cinta transportadora (ep4) | 77 s | 1.215 / 28 % | 711 / — / 0,8 % | — | medio |
 | Batería sólida (ep6) | 100 s | **146 / 56 %** | 643 / **25 %** / 0,1 % | 163 / 52 % (ES) · 410 / 25 % (EN) | flojo |
-| Pepinillos (ep7) | 84 s | 1.480 / **24 %** | 721 / 56 % / 0,4 % | **no subido** | top gancho, retención floja |
-| Salchichas | 83 s | 1.410 / **22 %** | 649 / 59 % / 1,0 % | **no subido** | top gancho, la mejor curva media |
+| Pepinillos (ep7) | 84 s | 1.480 / **24 %** | 721 / 56 % / 0,4 % | 1.215 / 29 % (+ duplicado del 3/12: 9 vistas) | top gancho, retención floja |
+| Salchichas | 83 s | 1.410 / **22 %** | 649 / 59 % / 1,0 % | 1.270 / 46 % · 5 subs (la mejor conversión) | top gancho, la mejor curva media |
 | Aviones nitrógeno (ep11) | 47 s | 1.485 / 27 % | 646 / 53 % / 5,2 % (10 s: 34 %) | 1.245 / 48 % | referencia: mejor curva reciente |
 | Plátanos (ep13) | 49 s | 734 / 39 % | 704 / — / 1,8 % | 262 / 38 % (EN 279 / 45 %) | flojo |
 | Lata (ep14) | 50 s | 572 / 37 % | 675 / **38 %** / 1,7 % (10 s: 16 %) | 3 (datos con retraso) | flojo: gancho de 15 palabras + frase puente |
-| Bollo (ep15) | 59 s | **27 / 71 %, alcance 9** | 713 / 54 % / 1,5 % · 7 compartidos | **no subido en ES** (EN 2) | IG sin distribución; TikTok medio |
-| Secador (piloto) | 49 s | **23 / 73 %, alcance 9** | 667 / 52 % / 2,1 % | **no subido en ES** (EN 2 en 6 días) | IG sin distribución (menos de 48 h) |
+| Bollo (ep15) | 59 s | **27 / 71 %, alcance 9** | 713 / 54 % / 1,5 % · 7 compartidos | 1.262 / 41 % (EN 2, con retraso) | IG sin distribución; TikTok medio |
+| Secador (piloto) | 49 s | **23 / 73 %, alcance 9** | 667 / 52 % / 2,1 % | ES subido el 5/12 (1 vista, datos con retraso) · EN 2 | IG sin distribución (menos de 48 h) |
 
 ## Ideas pedidas por la audiencia
 - 2026-12-02 · YouTube (@JohnFrederickSánchez, Short de las ruedas de avión): "por qué los loros pueden imitar a las personas". Ojo: es biología, no fábrica; habría que buscarle un enfoque de "cómo funciona" (la siringe como "altavoz" del pájaro).
@@ -105,7 +112,6 @@
 - YouTube ES: subir Bollo y Secador (≤ 60 s, 9:16). Revisar en Studio el *What's INSIDE your hair dryer?* EN (2 vistas en 6 días).
 - Reciclar Salchichas y Pepinillo (H-reciclar) cuando haya hueco en el calendario.
 - Revisar en IG *Estadísticas → Seguidores → Horas de más actividad* y apuntar aquí la mejor hora.
-- YouTube: subir Pepinillo y Salchichas como Shorts recortados a ≤60 s.
 - YouTube: *Un micro-poro puede matar una batería sólida* se subió como vídeo largo. Si se reutiliza, que sea como Short de ≤60 s.
 - Instagram: fijar en la app el comentario propio del pepinillo (si no se ha hecho ya) y leer las respuestas para sacar ideas de temas.
 - Instagram: nueva portada o primer fotograma para Condensador y Tacoma (skill `thumbnails-hooks`).
