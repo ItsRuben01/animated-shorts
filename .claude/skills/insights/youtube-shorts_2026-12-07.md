@@ -124,3 +124,95 @@ Pepinillo, Salchicha y Bollo **sí están subidos** en YouTube ES (ver tabla). C
 - [ ] Crear la lista «¿Cómo se hace?» en los dos canales y meter todos los Shorts.
 - [ ] ep17 YT: título con «servomotor», CTA sin «privado» y recorte del final para el bucle.
 - [ ] ep18: comprobar la demanda (después del 8/12) → si pasa, producir con el guion de arriba.
+
+---
+
+# Actualización 2026-12-07 (tarde): datos de Studio, competencia y nuevo ep18
+
+## 7. «Se quedaron viendo» (Studio → Interacción, desde la publicación)
+| Short | Se quedaron | Saltaron | % visto | Siguen a 0:30 | Forma de la curva |
+|---|---|---|---|---|---|
+| Submarino | **63,3 %** | 36,7 % | 61 % | — | bajada suave, empieza ~135 % |
+| Tornillo | 62,1 % | 37,9 % | 38 % | — | **plana hasta ~0:04 y luego cae** |
+| Bollo | 60,0 % | 40,0 % | 40 % | 37,0 % | **plana hasta ~0:07 y luego cae** |
+| Condensador | 58,4 % | 41,6 % | 53 % | 46,3 % | bajada suave, empieza ~125 % |
+| Pepinillo | 56,9 % | 43,1 % | 29 % | 26,1 % | **plana hasta ~0:04 y luego cae** |
+| Aviones (ep11) | 55,5 % | 44,5 % | **75 %** | **69,6 %** | bajada suave, empieza ~150 % |
+| Secador | 50,2 % | 49,8 % | 31 % | — | **plana hasta ~0:03 y luego cae** |
+| Lata | **46,4 %** | 53,6 % | 47 % | — | **plana hasta ~0:05 y luego cae** |
+
+**Lectura:**
+1. **Parar (el primer peldaño): entre el 46 % y el 63 % se queda, en todos.** El objetivo de la skill es ~75 %. Ninguno llega, y por eso ninguno sale del lote de prueba (~620–765 vistas comprometidas en todos). Lo peor: Lata (gancho de 15 palabras) y Secador.
+2. **Quedarse no basta: hay vídeos que se quedan mucho (Tornillo 62 %) y luego se hunden.** La curva «plana y luego cae» aparece justo en la **2.ª frase**. Lo comprobé en los guiones:
+   - Pepinillo: «No te preocupes: hoy te traigo la solución…»
+   - Lata y Plátanos: «Tranquilo: hoy te enseño…»
+   - Salchicha, Bolas y Chicle: «No te preocupes / Tranquilo…»
+   - Bollo: «Se la inyectan. Literal.» → **regala la respuesta en el segundo 3** y luego «En un minuto sabrás cómo…».
+   - **Aviones (ep11), la mejor curva:** la 2.ª frase son **datos con imagen**: «Más de 60 toneladas, frenos ardiendo… y un gas que lo cambia todo».
+   **Regla nueva (confianza alta, 8 vídeos):** la 2.ª frase **ni rellena ni responde**: sube la apuesta con un dato que se ve. La respuesta llega después del primer bucle abierto. `check.mjs` ya bloquea el relleno desde el 6/12; falta bloquear también «dar la respuesta en la frase 2» (lo reviso a mano en el Paso 5).
+3. Los que empiezan por encima del 125 % (Aviones, Condensador, Submarino) son los que la gente **vuelve a ver**: el bucle funciona y hay que provocarlo siempre.
+
+## 8. Competencia (los 3 canales que elegiste, datos públicos del 7/12)
+| Canal | Suscriptores | Qué funciona | Qué nos llevamos |
+|---|---|---|---|
+| **Mentalidad de Ingeniería** | 909 mil · 112 vídeos | Sus Shorts son **«¿Qué es un X?»** de componentes: diodo **1 M**, MOSFET 729 K, LED 493 K, potenciómetro 361 K, resistencia 254 K, condensador 155 K. Pero **el canal lo han hecho los vídeos largos**: transmisión manual 7,5 M, transistor 4,2 M, motores eléctricos 3,4 M, alternador 3,3 M, inversor 2,4 M. | 1) Hay **demanda probada de electrónica cotidiana** en español. 2) Títulos sencillos que se buscan («¿Qué es un diodo?»). 3) **La monetización llega con vídeos largos**, no con Shorts (ver §10). |
+| **NoLimits (nolimits-spain)** | **1,87 mil · 32 vídeos** (tamaño parecido al tuyo) | 3D de motores raros: «El diseño de motor más extremo jamás construido» **655 K**, inyección 162 K, Deltic 131 K, Stirling 71 K. Muchos otros se quedan en 2–6 K. | **Plantilla fija** en la portada y el fotograma 0: el nombre de la pieza arriba en un recuadro («NAPIER DELTIC») + subtítulo con el dato («3 cigüeñales en triángulo») + **el mecanismo gigante, numerado y moviéndose**, sobre fondo oscuro. Un canal de tu tamaño puede tener un Short de 655 K: el techo no es por tener pocos suscriptores. |
+| **Yo soy Chavito** | 159 mil · 955 vídeos | Volumen enorme y temas variados. Los de ingeniería funcionan: «Así funcionan las esclusas del canal de Panamá» **5,1 M**, «Así puedes ocultar clavos en una unión de madera» 6 M. Títulos con **«Así…»** + emoji delante. | La fórmula **«Así funciona/se hace X»** con una escena 3D realista que ya se mueve en el fotograma 0. Su volumen (casi 1.000 vídeos) no es copiable para ti. |
+
+**Lo que tienen en común los 3 y nosotros no:** en el fotograma 0, **el mecanismo ocupa toda la pantalla y se mueve**, con el nombre de la cosa escrito. En los nuestros el objeto comparte plano con los personajes en el banco. **Experimento ep18:** fotograma 0 = el objeto abierto a pantalla completa + `HookTitle` con el nombre y el dato; los personajes entran a partir del plano 2.
+
+## 9. Temas: decisión
+- **Cremallera: descartada.** En YouTube hay demanda para *arreglarla* (Cómo reparar cierre 1,4 M, truco del tenedor 980 K, alfiler 525 K), pero son vídeos de manos reales. El ángulo animado «por qué se abre detrás» ya lo hizo Textti hace 1 mes (2,6 K en YT y 1.355 me gusta en TikTok). Tú también lo veías poco curioso. Coincidimos.
+- **1.º Cargador (transformador) → ep18.** Lo enchufas cada noche (`proximity: hand`), se puede ver por dentro y aporta información nueva: antes pesaba como un ladrillo y ahora cabe en la mano porque pica la corriente miles de veces por segundo. Además, la energía salta por un imán, y por eso los falsos son peligrosos (ángulo «dolor»). Demanda adyacente probada (Mentalidad: componentes 155 K–1 M, inversor 2,4 M). Hace de puente con nuestro Short del condensador.
+- **2.º Bombilla LED → ep19.** No está quemada si el ángulo no es «cómo funciona una bombilla», sino **«tu bombilla LED en realidad da luz azul»** (LED azul + fósforo amarillo = blanco). Demanda: Mentalidad «¿Qué es un LED?» 493 K.
+- **3.º Televisión → ep20.** Ángulo con número: una tele 4K tiene 3.840 × 2.160 = 8.294.400 píxeles × 3 subpíxeles = **24.883.200 lucecitas** (cuenta propia, verificable).
+- ⚠️ Comprobación de demanda específica (Shorts ≤ 70 s de «cómo funciona un cargador», «LED azul», «píxeles tele») pendiente: NexLev se renueva el **8/12 a las 21:04 (España)**.
+
+## 10. Monetización: las cuentas claras
+Requisitos del Programa de Partners (compruébalos en Studio → Ganar dinero, porque YouTube los cambia):
+- **Nivel con anuncios:** 1.000 suscriptores + **10 M de vistas de Shorts en 90 días** *o* **4.000 horas de vídeos largos en 12 meses**.
+- **Nivel inicial (sin anuncios: Super Thanks, membresías):** 500 suscriptores + 3 subidas en 90 días + 3 M de vistas de Shorts en 90 días *o* 3.000 horas.
+
+Hoy: canal ES **32 suscriptores**, 30.213 vistas en total; canal EN **179 suscriptores**. Con el techo actual (~1.250 vistas por Short × 5 a la semana) salen **~80 K vistas cada 90 días: menos del 1 % de los 10 M**. Solo con Shorts, monetizar necesita varios Shorts virales seguidos, y eso no se puede planificar.
+**La vía realista (la de Mentalidad):** los Shorts para que te descubran y **vídeos largos de 6–10 min para las horas**. 4.000 h ≈ 240.000 min ≈ unas 75.000 vistas de un vídeo de 8 min con un 40 % visto. Ya tienes la composición `Long` (16:9) y los mundos 3D hechos. Propuesta compatible con exámenes: **3 Shorts a la semana + 1 vídeo largo cada 2–3 semanas** que junte 3 Shorts del mismo tema. Ejemplo: «Qué hay dentro de tu cargador, tu bombilla y tu tele».
+
+## 11. Guion ep18 — «El cargador» (sustituye a la cremallera)
+**Duración objetivo:** 46–50 s · ~155 palabras · 3,1–3,3 palabras/s.
+**Fotograma 0 (experimento NoLimits):** el cubo del cargador **abierto en rayos X a pantalla completa**, la corriente entrando en rojo y saliendo en verde. `HookTitle`: **«230 V → 5 V»**. Sin personajes hasta el plano 2.
+
+| # | Pieza | VO (Nebu) | En pantalla | Plano |
+|---|---|---|---|---|
+| 1 | Gancho | Tu cargador baja 230 voltios a 5. *(7 palabras; cronometrar ≤ 3,0 s)* | contador `230 V → 5 V` | Cargador en rayos X a pantalla completa, flujo rojo → verde. |
+| 2 | Gancho (sube la apuesta, sin responder) | Antes, para eso hacía falta un ladrillo de hierro. | `punchZoom` | Un transformador antiguo **cae con golpe** junto al cubo; el personaje entra y se aparta. |
+| 3 | Promesa | Tres trucos lo meten en este cubo. | 3 tarjetas `? ? ?` | Ladrillo frente a cubo. |
+| 4 | Cuerpo 1 | La corriente de tu casa va y viene cincuenta veces por segundo. | onda `50 /s` | La onda alterna recorre el cable. |
+| 5 | Cuerpo 1 | Unos diodos la ponen en un solo sentido, y un condensador la alisa: el mismo que explotaba en nuestro otro vídeo. | tarjeta 1 → **DIODOS** | Puente de diodos + condensador que se llena (guiño al Short del condensador). |
+| 6 | Bucle 1 | Pero eso no es lo más loco. | — | `whipPan` al chip. |
+| 7 | Cuerpo 2 | La pica: la enciende y la apaga decenas de miles de veces por segundo. | contador `0 → 100.000 /s` | Un interruptor (el transistor) parpadea como una luz estroboscópica. |
+| 8 | Cuerpo 2 | Cuanto más rápido picas, más pequeño puede ser el transformador. Adiós, ladrillo. | tarjeta 2 → **PICAR** | El ladrillo se encoge hasta el tamaño del transformador del cubo. |
+| 9 | Bucle 2 | Y aquí viene el truco final. | — | Zoom lento a las dos bobinas. |
+| 10 | Cuerpo 3 | La energía no viaja por un cable hasta tu móvil: salta por un campo magnético, de una bobina a otra. | tarjeta 3 → **BOBINAS** | Líneas de campo saltando un hueco visible entre bobinas; lado rojo / lado verde. |
+| 11 | Cuerpo 3 | Por eso los 230 voltios se quedan a un lado. Y por eso los cargadores falsos son peligrosos: se ahorran esa separación. | aro rojo en el falso | Cargador bueno frente a falso: el hueco entre bobinas desaparece en el falso. |
+| 12 | Cuerpo 3 | Y lo que se pierde por el camino… es el calor que notas al tocarlo. | — | El cubo se pone naranja; mano que lo toca. |
+| 13 | CTA | Guárdalo para cuando vayas a comprar uno baratísimo. | YT: «Guárdalo 📌» · IG/TikTok: `<CommentCTA>` «Comenta CARGADOR» | El personaje guarda el cargador bueno. |
+| 14 | Bucle | Ahora vuelve a enchufarlo… | — | El enchufe entra en la pared → corte al fotograma 0. |
+
+**Comprobar antes de grabar la voz:**
+| Afirmación | Fuente a citar |
+|---|---|
+| Red en España: 230 V, 50 Hz; USB básico: 5 V | REE / IEC 60038; especificación USB |
+| Los cargadores conmutados trabajan a decenas o cientos de kHz; a más frecuencia, menor transformador | Wikipedia «Switched-mode power supply» |
+| Aislamiento galvánico: la energía pasa por el transformador, no por conexión directa | Wikipedia «Galvanic isolation» / «Flyback converter» |
+| Los cargadores falsificados recortan la distancia de aislamiento | Desmontajes de Ken Shirriff (righto.com) · avisos de Electrical Safety First (UK) |
+| `100.000 /s` en pantalla | Ilustrativo y dentro del rango típico (65–130 kHz); la VO dice «decenas de miles» |
+
+**Título YT:** `Qué hay DENTRO de tu cargador: así baja 230 V a 5 V 🔌`
+**Descripción, 1.ª línea:** `📌 Guárdalo antes de comprar un cargador baratísimo. ¿Bombilla LED o tele para el #19?`
+**Experimento (1 variable):** fotograma 0 al estilo NoLimits (mecanismo a pantalla completa + nombre, sin personajes) frente a los anteriores. Medir en Studio «Se quedaron viendo» (hoy entre el 46 % y el 63 %).
+
+## 12. Hecho / pendiente (7/12 tarde)
+- [x] Pepinillo duplicado `noeIVkGr_Ac` → **privado** (Windsor, 7/12). Sigue público el bueno (`betW1lcidCk`, 1.215 vistas). ⚠️ Si borraste alguno en Studio, comprueba que no fuera este.
+- [x] Comunión: ya privado. Vídeos antiguos de gaming del canal EN: **ya estaban todos en privado**, no hacía falta tocar nada.
+- [ ] Lista «¿Cómo se hace?»: la API no deja crearla. **Créala tú vacía en Studio** y la lleno yo con los Shorts (Windsor `add_video_to_playlist`).
+- [ ] Descripciones EN que prometen un DM que YouTube no puede enviar: servo `uehNMGtC5G0`, secador `DYN1bBCdDgg`, bollo `2_lmRj5S0u0` → cambiar a «Comment X and I'll reply with the free guide» (con tu OK).
+- [ ] ep18 cargador: comprobar la demanda (8/12) → producir.

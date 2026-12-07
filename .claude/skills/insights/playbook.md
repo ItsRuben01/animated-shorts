@@ -32,6 +32,8 @@
 ## YouTube Shorts (revisión 2026-12-07)
 Detalle y reglas propias de YouTube: `insights/youtube-shorts_2026-12-07.md`. En resumen: techo fijo de ~1.150–1.440 vistas en ES sea cual sea el % visto (29–75 %) → se queda en el lote de prueba; todos pierden más que la competencia en los segundos ~3–12; Aviones (75 %) es el único con bucle (retención de 1,48 al inicio); en YouTube el CTA no puede prometer un DM; nunca varios Shorts en el mismo minuto; Pepinillo, Salchicha y Bollo **sí** están subidos en ES (la tabla de abajo ya está corregida).
 
+**Studio 7/12:** «se quedaron viendo» entre el 46 % y el 63 % en los 8 Shorts revisados (objetivo ~75 %). La caída en escalón llega justo en la 2.ª frase, cuando es relleno («Tranquilo: hoy te enseño…») o regala la respuesta (Bollo: «Se la inyectan»). Aviones (2.ª frase = datos) tiene la mejor curva. Regla 12 nueva.
+
 ## Reglas activas
 
 1. **Duración 45–55 s, máximo 60 s. Es un bloqueo, no una recomendación.** — confianza **alta**
@@ -64,6 +66,8 @@ Detalle y reglas propias de YouTube: `insights/youtube-shorts_2026-12-07.md`. En
 9. **CTA en la primera línea del texto, no al final** (guía #7). — confianza **baja** (sin medir aún). El título + «👇 Comenta PALABRA…» tienen que caber en los ~125 caracteres visibles. `check.mjs` lo bloquea.
 
 10. **Un post al día por cuenta, nunca dos el mismo día y siempre ≥ 3 h de separación** (guía #4 y #6). — confianza **baja**. El 1/12 salieron dos Reels a la vez y a partir de ahí cae el alcance de IG (correlación, no prueba).
+
+12. **La 2.ª frase ni rellena ni responde: sube la apuesta con un dato que se ve** (Studio 7/12, 8 Shorts). — confianza **alta**.
 
 11. **Medir retención, guardados y compartidos, no likes** (guía #13). Ya es así en el Paso 0.
 
