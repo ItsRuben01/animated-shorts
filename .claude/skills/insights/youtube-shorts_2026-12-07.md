@@ -216,3 +216,16 @@ Hoy: canal ES **32 suscriptores**, 30.213 vistas en total; canal EN **179 suscri
 - [ ] Lista «¿Cómo se hace?»: la API no deja crearla. **Créala tú vacía en Studio** y la lleno yo con los Shorts (Windsor `add_video_to_playlist`).
 - [ ] Descripciones EN que prometen un DM que YouTube no puede enviar: servo `uehNMGtC5G0`, secador `DYN1bBCdDgg`, bollo `2_lmRj5S0u0` → cambiar a «Comment X and I'll reply with the free guide» (con tu OK).
 - [ ] ep18 cargador: comprobar la demanda (8/12) → producir.
+
+## 13. Comprobación de demanda (7/12 noche, búsqueda de YouTube con yt-dlp, vídeos < 4 min)
+| Tema | Lo mejor que aparece | Veredicto |
+|---|---|---|
+| Cargador (explicador) | Cortos en ES: «Tu cargador por dentro» 2,3 K, «Huele a quemado» 10,6 K, Apple 40W 24,9 K. Solo superan 100 K los vídeos largos: «Así te estafan con los cargadores» 195 K, «SMPS cargador 5V» 263 K. Noticia «Portable charger explodes» 416 K | ⚠️ **< 100 K en corto** (regla del CLAUDE.md). El ángulo «falso = peligro» sí tiene demanda en vídeo largo. |
+| Bombilla LED | «How an LED works» **1,5 M** · «Sneaky Reason LED Bulbs are Dying Faster than Advertised» **1,9 M** · reparar bombilla LED 3,2 M / 508 K · Mentalidad «¿Qué es un LED?» 493 K | ✅ **> 100 K, con ángulo de dolor probado** (por qué se mueren antes de tiempo). |
+| Tele (píxeles) | Píxeles al microscopio 13–41 K; «Dead pixel test» 1,2 M (es una herramienta, no un explicador) | ❌ débil |
+
+**Cambio de orden recomendado:** **ep18 = bombilla LED** (ángulo: «tu bombilla LED se muere antes de lo que pone la caja… y la culpa es del calor», con el LED azul + fósforo como dato del cuerpo), **ep19 = cargador** (ángulo falso frente a original), y la tele se queda en reserva.
+
+## 14. Hecho (7/12 noche)
+- [x] Descripciones EN (servo, secador, bollo): «I'll DM you» → «I'll reply with…». Ahora hay que **responder a mano** a quien comente la palabra.
+- [ ] Lista «¿Cómo se hace?»: está creada, pero no se ve por la API (si es privada o está vacía no aparece). Hace falta el enlace (`…list=PL…`) para añadir los Shorts.
