@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The 5 turbo habits</title>
+<style>
+@font-face { font-family: "Montserrat"; src: url("montserrat-latin.woff2") format("woff2"); font-weight: 100 900; }
+@page { size: A4; margin: 0; }
+:root { --cream:#f6efe2; --ink:#1d1a17; --orange:#f26b1d; --soft:#fbe3cf; --muted:#6b6258; --line:#e3d6c2; }
+* { box-sizing: border-box; }
+html, body { margin:0; background:var(--cream); color:var(--ink); font-family:"Montserrat", sans-serif; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.page { width:210mm; height:297mm; padding:16mm 16mm 14mm; position:relative; overflow:hidden; page-break-after:always; }
+.page:last-child { page-break-after:auto; }
+.pill { display:inline-block; background:var(--ink); color:#fff; font-weight:800; font-size:8.5pt; letter-spacing:.12em; padding:5px 12px; border-radius:99px; text-transform:uppercase; }
+h1 { font-size:34pt; line-height:1.02; font-weight:900; margin:10px 0 6px; letter-spacing:-.02em; }
+h1 .hl { background:var(--orange); color:#fff; padding:0 10px; border-radius:8px; }
+h2 { font-size:17pt; font-weight:900; margin:0 0 8px; letter-spacing:-.01em; }
+h2 .n { display:inline-flex; width:30px; height:30px; border-radius:8px; background:var(--orange); color:#fff; align-items:center; justify-content:center; font-size:13pt; margin-right:8px; vertical-align:2px; }
+h3 { font-size:10.5pt; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:var(--orange); margin:12px 0 6px; }
+p, li { font-size:10pt; line-height:1.5; }
+.lead { font-size:11.5pt; color:var(--muted); margin:0 0 14px; max-width:160mm; }
+img.hero { width:100%; height:92mm; object-fit:cover; border-radius:14px; border:3px solid var(--ink); display:block; }
+img.side { width:100%; border-radius:12px; border:3px solid var(--ink); display:block; }
+.cols { display:grid; grid-template-columns: 1fr 1fr; gap:10mm; }
+.card { background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:10px 14px; }
+.card ul, .card ol { margin:4px 0 0; padding-left:18px; }
+.ing li { padding:2px 0; border-bottom:1px dashed var(--line); list-style:none; margin-left:-18px; display:flex; justify-content:space-between; gap:8px; }
+.ing li b { white-space:nowrap; }
+ol.steps { padding-left:20px; margin:4px 0; }
+ol.steps li { margin-bottom:5px; }
+.tip { background:var(--soft); border-left:5px solid var(--orange); border-radius:8px; padding:9px 12px; margin:10px 0; font-size:9.8pt; }
+.tip b { color:var(--orange); }
+.big { font-size:44pt; font-weight:900; color:var(--orange); line-height:1; }
+.foot { position:absolute; bottom:9mm; left:16mm; right:16mm; display:flex; justify-content:space-between; font-size:8pt; color:var(--muted); border-top:1px solid var(--line); padding-top:5px; }
+.promise { display:flex; gap:8px; margin:12px 0 0; }
+.promise div { flex:1; background:var(--ink); color:#fff; border-radius:10px; padding:9px 10px; font-size:9pt; font-weight:700; }
+.promise div span { color:var(--orange); font-weight:900; font-size:12pt; display:block; }
+table { width:100%; border-collapse:collapse; font-size:9.5pt; }
+td { padding:6px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+td:first-child { font-weight:800; width:38%; }
+
+.habit { display:grid; grid-template-columns: 34px 1fr; gap:10px; background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:9px 12px; margin-bottom:7px; }
+.habit .num { width:34px; height:34px; border-radius:9px; background:var(--orange); color:#fff; font-weight:900; font-size:15pt; display:flex; align-items:center; justify-content:center; }
+.habit p { margin:0; }
+.habit .t { font-weight:900; font-size:11pt; margin-bottom:2px; }
+.habit .why { color:var(--muted); font-size:9.3pt; }
+.badges td:first-child { width:30%; }
+.badges b.tag { display:inline-block; background:var(--ink); color:#fff; border-radius:6px; padding:1px 7px; margin:1px 2px; font-size:9pt; }
+.badges b.no { background:#cfc4b4; color:var(--ink); }
+.how .card h3 { margin-top:2px; }
+.how .card p { margin:0; font-size:9.6pt; }
+</style>
+
+</head>
+<body>
+
+<!-- PÁGINA 1 -->
+<section class="page">
+  <span class="pill">“TURBO” guide · nebuu3d</span>
+  <h1>The 5 habits<br><span class="hl">that save your turbo</span></h1>
+  <p class="lead">Your turbo spins at tens of thousands of rpm, driven by your exhaust. It almost never fails “just because”: what kills it is the oil and the way you drive. These 5 habits cost nothing.</p>
+  <img class="hero" src="turbo.jpg" alt="Open turbo in the workshop with the mechanic">
+  <div class="promise">
+    <div><span>1</span>How it works, in 30 seconds</div>
+    <div><span>2</span>How to tell if your car has one</div>
+    <div><span>3</span>The 5 habits and the warning signs</div>
+  </div>
+
+  <h3>How it works, in 30 seconds</h3>
+  <div class="cols how" style="grid-template-columns:1fr 1fr 1fr; gap:5mm">
+    <div class="card"><h3>The turbine</h3><p>The exhaust leaving the engine spins it. That’s energy that used to be thrown away.</p></div>
+    <div class="card"><h3>The shaft</h3><p>It joins turbine and compressor. It spins so fast it <b>floats on a film of oil</b>.</p></div>
+    <div class="card"><h3>The compressor</h3><p>It forces air into the engine: more air, more power from a smaller engine.</p></div>
+  </div>
+  <div class="tip"><b>The key to this whole guide:</b> the shaft lives on oil. If the oil arrives cold, dirty or late, or is left cooking inside, the turbo wears out. All 5 habits are about that.</div>
+  <div class="foot"><span>You commented “TURBO” → here it is 🔧</span><span>1/3</span></div>
+</section>
+
+<!-- PÁGINA 2 -->
+<section class="page">
+  <h2><span class="n">?</span>Does my car have a turbo?</h2>
+  <p style="margin:0 0 8px">Check the badge on the back or the engine name in your registration or spec sheet. These letters mean turbo:</p>
+  <table class="badges">
+    <tr><td>Volkswagen, Audi, Seat, Skoda</td><td><b class="tag">TSI</b><b class="tag">TFSI</b><b class="tag">TDI</b></td></tr>
+    <tr><td>Ford</td><td><b class="tag">EcoBoost</b><b class="tag">TDCi</b></td></tr>
+    <tr><td>Renault, Dacia</td><td><b class="tag">TCe</b><b class="tag">dCi</b></td></tr>
+    <tr><td>Peugeot, Citroën</td><td><b class="tag">THP</b><b class="tag">HDi</b><b class="tag">BlueHDi</b><b class="tag">PureTech 100/110/130</b></td></tr>
+    <tr><td>Opel</td><td><b class="tag">Turbo</b><b class="tag">CDTI</b></td></tr>
+    <tr><td>Hyundai, Kia</td><td><b class="tag">T-GDi</b><b class="tag">CRDi</b></td></tr>
+    <tr><td>Fiat</td><td><b class="tag">T-Jet</b><b class="tag">MultiJet</b></td></tr>
+  </table>
+  <div class="tip"><b>Shortcut:</b> almost every modern diesel has a turbo, and today so do most small petrol engines. If in doubt, look for “turbo” or “turbocharged” in the owner’s manual or spec sheet.</div>
+
+  <h2 style="margin-top:14px"><span class="n">5</span>The 5 habits</h2>
+  <div class="habit"><div class="num">1</div><div>
+    <p class="t">Cold engine? Go easy.</p>
+    <p>For the first few miles, no hard acceleration and no high revs until the oil warms up.</p>
+    <p class="why">Why: cold oil is thick and slow to reach the shaft, which is already spinning at full speed.</p>
+  </div></div>
+  <div class="habit"><div class="num">2</div><div>
+    <p class="t">After a hard drive, idle 30–60 s before switching off.</p>
+    <p>A fast motorway run, a mountain pass, towing… When you stop, leave the engine running for a moment. Gentle town driving doesn’t need it.</p>
+    <p class="why">Why: the turbine is very hot. Switch off at once and the oil stops flowing and can cook inside the turbo.</p>
+  </div></div>
+  <div class="habit"><div class="num">3</div><div>
+    <p class="t">The oil your manufacturer specifies, when it says.</p>
+    <p>The exact spec in the manual (not “any oil”), and don’t stretch the change interval. Check the level once a month.</p>
+    <p class="why">Why: old or wrong oil protects the shaft less and leaves deposits that block the turbo’s oil passages.</p>
+  </div></div>
+  <div class="foot"><span>“TURBO” guide · nebuu3d</span><span>2/3</span></div>
+</section>
+
+<!-- PÁGINA 3 -->
+<section class="page">
+  <div class="habit"><div class="num">4</div><div>
+    <p class="t">Change the air filter on time.</p>
+    <p>When the manual says, and sooner if you drive a lot on dusty roads.</p>
+    <p class="why">Why: the compressor breathes everything that gets past the filter. At those speeds a grain of sand hits the blades like a pellet.</p>
+  </div></div>
+  <div class="habit"><div class="num">5</div><div>
+    <p class="t">Don’t lug the engine in a high gear.</p>
+    <p>If you’re in 5th at very low revs with your foot down on a hill, shift down one or two gears.</p>
+    <p class="why">Why: the turbo forces lots of air into an engine turning very slowly, which strains the engine and the turbo itself.</p>
+  </div></div>
+
+  <div class="cols" style="margin-top:6px; grid-template-columns: 1fr 62mm; gap:6mm; align-items:start">
+    <div>
+      <h3 style="margin-top:4px">Signs something is wrong</h3>
+      <table>
+        <tr><td>A high whistle, like a siren, rising with revs</td><td>Play in the shaft, or a boost air leak.</td></tr>
+        <tr><td>Bluish smoke from the exhaust</td><td>Oil is burning: it may be the turbo or the engine.</td></tr>
+        <tr><td>Sudden loss of power and the engine light comes on</td><td>No boost pressure. Often it’s just a loose or split hose.</td></tr>
+        <tr><td>Oil inside the intake hoses</td><td>Worn turbo seals.</td></tr>
+      </table>
+    </div>
+    <div>
+      <img class="side" src="rodete.jpg" alt="Turbo compressor wheel">
+      <p style="font-size:8.5pt;color:var(--muted);margin:5px 2px 0">The compressor: every breath your engine takes goes through here.</p>
+    </div>
+  </div>
+  <div class="tip" style="margin-top:10px"><b>If you notice one:</b> stop driving hard and get it to a garage soon. A turbo that fails completely can damage the engine; catching it early is usually far cheaper.</div>
+
+  <div class="cols" style="margin-top:8px; grid-template-columns: 52mm 1fr; gap:6mm; align-items:center">
+    <img class="side" src="mecanico.jpg" alt="The series’ mechanic">
+    <div>
+      <p style="font-size:12pt;font-weight:900;margin:0 0 4px">Which car part do you want in the next episode?</p>
+      <p style="margin:0">Tell us in the comments and follow <b>@nebuu3d</b>: every episode, the story of a part in your car and how it works.</p>
+    </div>
+  </div>
+  <div class="foot"><span>“TURBO” guide · nebuu3d</span><span>3/3</span></div>
+</section>
+</body>
+</html>
