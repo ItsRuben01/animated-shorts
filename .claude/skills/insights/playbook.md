@@ -6,6 +6,11 @@
 - Fuente externa aplicada: guía *How to Get More Views on Your Reels & Photo Content on Instagram in 2026-2027* (OrganicSales.io, 13 puntos), contrastada con nuestros datos.
 - Muestra pequeña: las reglas son tendencias, no certezas.
 
+## Revisión rápida 2026-12-09 (YouTube + TikTok, últimos 14 días; IG no consultado)
+1. **Ni el servo (ep17, réplica de competencia) ni la serie Turbo (ep16) rompen el techo.** Servo: YT ES 1.236 / 36 % · EN 1.233 / 47 % (3 subs, el mejor EN) · TikTok 722 / 12,2 s de media / 0,9 % completado. Turbo (3 Shorts, 47–55 s): TikTok 639–720, **media de 4,7–7,8 s**, la peor retención en segundos de la serie. Replicar un tema de la competencia con nuestro guion **no** basta por sí solo.
+2. **Techo intacto:** YT ES 1.215–1.351 y TikTok 639–731 en todos los vídeos con datos. Es el lote de prueba: la retención de los primeros segundos sigue sin bastar.
+3. **Contraste externo:** SabiooEsp (*Ese COCHE eléctrico no GASTA batería al FRENAR*, 146 s) hizo 311 K en ~1 día con la fórmula «construye X desde cero, problema → así que → solución» y un bucle perfecto (último plano = primero). Un solo dato de otra cuenta: no cambia la regla 1 (≤ 60 s), pero la **fórmula en cadena** pasa a hipótesis (H-cadena) para ep19.
+
 ## Diagnóstico 2026-12-06 (los 3 últimos vídeos)
 1. **🚨 Instagram ha dejado de recomendar la cuenta.** Bollo (2 días publicado): **alcance 9**, 27 vistas, 71 % de saltos. Secador: alcance 9, 23 vistas, 73 %. Hasta el 1/12 cada Reel llegaba a ~1.100–1.300 cuentas (99 % no seguidores). La caída fue en escalera: Plátanos 663 → Lata 517 → 9 → 9. Un alcance de 9 con 47 seguidores significa que no se enseña fuera de la cuenta. **No es un problema del gancho:** en TikTok esos mismos vídeos tienen la retención normal. Hay que mirar *Configuración → Estado de la cuenta → ¿Se te puede recomendar?* antes de publicar más en IG. Sospechosos: dos Reels a la misma hora el 1/12 (chicle + tornillo, 12:30:05), y que Bollo y Secador son los dos primeros con «Comenta PALABRA y te mando…» en el texto.
 2. **El gancho sigue siendo largo y el primer segundo lo castiga.** Los 3 ganchos duran entre 3,6 y 4,2 s, y la regla pide 1,5 s. TikTok, retención a 1 s / 3 s / 10 s:
@@ -72,6 +77,7 @@ Detalle y reglas propias de YouTube: `insights/youtube-shorts_2026-12-07.md`. En
 11. **Medir retención, guardados y compartidos, no likes** (guía #13). Ya es así en el Paso 0.
 
 ## Hipótesis en prueba (una variable por episodio)
+- **H-cadena (ep19):** guion en cadena «construye X desde cero: pero <problema> → así que <solución> → esa es la <pieza>», con el objeto que se desmonta en el fotograma 0 y el último plano igual al primero (bucle). ¿Sube la media de segundos vistos en TikTok (>12 s) y el % visto en YT (>50 %) frente a Servo y Turbo?
 - **H-ángulo (prioritaria desde el 6/12):** hasta ahora el 100 % de los ganchos son de *curiosidad*. Siguientes episodios: **dolor** («Tu secador se está quemando por dentro… y es culpa tuya»), luego **polémico/lo haces mal** y luego **rompe-patrón** (≤ 5 palabras). Medir la retención a 1 s y 3 s en TikTok.
 - **H-horario:** todo ha salido a las 13:30 (hora de España). Rotar 19:30 → 09:00 → 13:30 y comparar alcance de IG y vistas de YT por franja. ep17 = 19:30.
 - **H-texto-en-pantalla:** un titular del gancho de 2–5 palabras en el fotograma 0 (además de los subtítulos) para quien ve sin sonido (guía #8). Componente `HookTitle` listo (`src/engine/HookTitle.tsx`, 6/12); primera prueba en ep17.
@@ -102,6 +108,8 @@ Detalle y reglas propias de YouTube: `insights/youtube-shorts_2026-12-07.md`. En
 | Plátanos (ep13) | 49 s | 734 / 39 % | 704 / — / 1,8 % | 262 / 38 % (EN 279 / 45 %) | flojo |
 | Lata (ep14) | 50 s | 572 / 37 % | 675 / **38 %** / 1,7 % (10 s: 16 %) | 3 (datos con retraso) | flojo: gancho de 15 palabras + frase puente |
 | Bollo (ep15) | 59 s | **27 / 71 %, alcance 9** | 713 / 54 % / 1,5 % · 7 compartidos | 1.262 / 41 % (EN 2, con retraso) | IG sin distribución; TikTok medio |
+| Servo (ep17) | 58 s | en espera | 722 / — / 0,9 % (12,2 s de media) | ES 1.236 / 36 % · EN 1.233 / 47 %, 3 subs | medio: la réplica no rompe el techo |
+| Turbo (ep16, 3 Shorts) | 47–55 s | — | 639–720 / — / 0,9–1,6 % (4,7–7,8 s de media) | sin datos aún | flojo en TikTok |
 | Secador (piloto) | 49 s | **23 / 73 %, alcance 9** | 667 / 52 % / 2,1 % | ES subido el 5/12 (1 vista, datos con retraso) · EN 2 | IG sin distribución (menos de 48 h) |
 
 ## Ideas pedidas por la audiencia
