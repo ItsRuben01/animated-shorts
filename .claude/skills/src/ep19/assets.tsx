@@ -13,7 +13,7 @@ const tex = (name: string) => staticFile(`ep19/tex/${name}`);
 
 // Everything is loaded BEFORE the 3D scene mounts (AssetGate + delayRender) and then read synchronously:
 // suspending inside the canvas hid the 2D characters (they never came back after the Suspense fallback).
-const MODELS = ["car", "motor_housing", "traffic_light", "shop", "bike", "brake", "coilover", "cell", "heatsink", "charger"];
+const MODELS = ["car", "motor_housing", "traffic_light", "shop", "shop2", "shop3", "bike", "brake", "coilover", "cell", "heatsink", "charger"];
 const TEXTURES = ["white_stucco", "red_brick_03", "roof_planks", "oak_wood_planks", "concrete_tiles"];
 const CACHE: { gltf: Record<string, GLTF>; tex: Record<string, THREE.Texture> } = { gltf: {}, tex: {} };
 let loading: Promise<void> | null = null;

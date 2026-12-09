@@ -59,12 +59,22 @@ export const SeriesSign: React.FC<{ pos?: V3; s?: number; rotY?: number }> = ({ 
   );
 };
 
+const SHOP_ROW: { x: number; name: string; rotY: number; s: number; tint?: string }[] = [
+  { x: -21, name: "shop3", rotY: 0, s: 1 },
+  { x: -14, name: "shop2", rotY: 0, s: 1 },
+  { x: -7, name: "shop", rotY: -Math.PI / 2, s: 1.05, tint: "#ffd0d8" },
+  { x: 0, name: "shop2", rotY: 0, s: 1 },
+  { x: 7, name: "shop3", rotY: 0, s: 1 },
+  { x: 14, name: "shop", rotY: -Math.PI / 2, s: 1.05, tint: "#fff2c8" },
+  { x: 21, name: "shop2", rotY: 0, s: 1 },
+];
 export const Street: React.FC<{ red?: N; sign?: boolean; facade?: boolean; city?: boolean }> = ({ red = 1, sign = true, facade = true, city = false }) => (
   <>
     <TownEnv seed={4} />
     <CreamPaving />
     {facade && !city ? <Facade /> : null}
-    {city ? [-12, -6, 0, 6, 12].map((x, i) => <Model key={x} name="shop" pos={[x, 0.16, -7.2]} rot={[0, -Math.PI / 2, 0]} s={1.05} tint={["#ffd0d8", "#fff2c8", "#ffffff", "#d8ecff", "#ffe0c8"][i]} />) : null}
+    {/* city row: three different downloaded shops (flower shop by mah.in, Korean bakery by stokhuis, coffee shop by ottobite), alternated */}
+    {city ? SHOP_ROW.map(({ x, name, rotY, s, tint }) => <Model key={x} name={name} pos={[x, 0.16, -7.4]} rot={[0, rotY, 0]} s={s} tint={tint} />) : null}
     <TrafficLight red={red} />
     {sign ? <SeriesSign /> : null}
   </>
