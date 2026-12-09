@@ -265,7 +265,8 @@ export const Motor: React.FC<{ pos?: V3; s?: number; rot?: N; phase?: N; glow?: 
         {/* open-front housing: back plate + outer ring */}
         <CCyl r={1.55} h={0.2} p={[0, 0, -0.45]} rot={[Math.PI / 2, 0, 0]} c="#4a5060" metal={0.5} />
         <mesh rotation={[0, 0, 0]} castShadow><torusGeometry args={[1.55, 0.16, 12, 48]} /><Cel c="#6a7282" metal={0.5} /></mesh>
-        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <CBox key={"f" + i} s={[0.08, 0.5, 0.7]} p={[Math.cos(i * Math.PI / 4) * 1.66, Math.sin(i * Math.PI / 4) * 1.66, -0.2]} r={[0, 0, i * Math.PI / 4]} c="#5a6272" />)}
+        {/* 6 radial lugs on the outer ring (top, bottom and the four diagonals) */}
+        {[0, 1, 2, 3, 4, 5].map((i) => { const la = Math.PI / 6 + (i * Math.PI) / 3; return <CBox key={"f" + i} s={[0.42, 0.34, 0.62]} p={[Math.cos(la) * 1.78, Math.sin(la) * 1.78, -0.12]} r={[0, 0, la]} c="#5d6573" metal={0.55} rough={0.45} />; })}
         <CBox s={[1.6, 0.3, 1.2]} p={[0, -1.85, -0.2]} c="#3a4250" />
       </> : null}
       {/* coils */}
@@ -273,11 +274,12 @@ export const Motor: React.FC<{ pos?: V3; s?: number; rot?: N; phase?: N; glow?: 
         const a = (i / n) * Math.PI * 2 + Math.PI / 2;
         const d = ph < 0 ? 0 : Math.max(0, 1 - Math.abs(((((ph - i) % n) + n + n / 2) % n) - n / 2) * 1.1);
         const lit = Math.max(gl * 0.35, d * gl);
-        const e = regen ? "#5ad8ff" : "#ff9a3a";
+        const e = "#ffbe44"; // warm gold when the coil carries current
+        const halo = regen ? "#38bdf8" : "#ffbe44"; // electric cyan when charging the battery
         return <group key={i} position={[Math.cos(a) * 1.12, Math.sin(a) * 1.12, 0]} rotation={[0, 0, a]}>
-          <CBox s={[0.42, 0.36, 0.5]} c={COPPER} e={lit > 0.05 ? e : undefined} ei={lit * 2.2} metal={0.6} />
-          {[-0.12, 0, 0.12].map((x) => <CBox key={x} s={[0.05, 0.4, 0.54]} p={[x, 0, 0]} c="#a85e28" e={lit > 0.05 ? e : undefined} ei={lit * 1.6} />)}
-          {lit > 0.3 ? <GlowBulb p={[0.0, 0, 0.35]} r={0.01} c={e} intensity={4 * lit} dist={2.5} halo={0.35 * lit} /> : null}
+          <CBox s={[0.42, 0.36, 0.5]} c="#d9903a" e={lit > 0.05 ? e : undefined} ei={lit * 2.6} metal={0.55} rough={0.4} />
+          {[-0.12, 0, 0.12].map((x) => <CBox key={x} s={[0.05, 0.4, 0.54]} p={[x, 0, 0]} c="#b8702c" e={lit > 0.05 ? e : undefined} ei={lit * 2.2} />)}
+          {lit > 0.3 ? <GlowBulb p={[0.0, 0, 0.35]} r={0.01} c={halo} intensity={4 * lit} dist={2.5} halo={0.4 * lit} /> : null}
         </group>;
       })}
       {/* rotor: N (red) / S (blue) disc on the shaft */}
@@ -393,6 +395,87 @@ export const DynamoBike: React.FC<{ pos?: V3; s?: number; spin?: N; light?: N }>
       </group>
     </group>
   );
+};
+
+// ---------- gearbox: a small pinion drives a big wheel (curved arrows show the turning) ----------
+const gearCache = new Map<string, THREE.ExtrudeGeometry>();
+const gearGeo = (r: number, teeth: number, th: number, holes: number) => {
+  const key = `${r}:${teeth}:${th}:${holes}`;
+  if (gearCache.has(key)) return gearCache.get(key)!;
+  const sh = new THREE.Shape();
+  const td = r * 0.11, steps = teeth * 4;
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * Math.PI * 2, q = i % 4, rr = q === 1 || q === 2 ? r : r - td;
+    if (i === 0) sh.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); else sh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  const hub = new THREE.Path(); hub.absarc(0, 0, r * 0.12, 0, Math.PI * 2, true); sh.holes.push(hub);
+  for (let i = 0; i < holes; i++) { const a = (i / holes) * Math.PI * 2; const h = new THREE.Path(); h.absarc(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, r * 0.17, 0, Math.PI * 2, true); sh.holes.push(h); }
+  const g = new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 2, curveSegments: 10 });
+  g.translate(0, 0, -th / 2); gearCache.set(key, g); return g;
+};
+/** curved 3D arrow in the x-y plane: an arc of radius r from a0 to a1 (rad) with a cone head */
+const ArcArrow: React.FC<{ r: number; a0: number; a1: number; color: string; th?: number }> = ({ r, a0, a1, color, th = 0.05 }) => {
+  const dir = Math.sign(a1 - a0);
+  return <group>
+    <mesh rotation={[0, 0, Math.min(a0, a1)]} layers={LAYER_FX}><torusGeometry args={[r, th, 8, 40, Math.abs(a1 - a0)]} /><meshBasicMaterial color={color} toneMapped={false} /></mesh>
+    <mesh position={[Math.cos(a1) * r, Math.sin(a1) * r, 0]} rotation={[0, 0, a1 + (dir > 0 ? 0 : Math.PI)]} layers={LAYER_FX}><coneGeometry args={[th * 2.6, th * 5, 14]} /><meshBasicMaterial color={color} toneMapped={false} /></mesh>
+  </group>;
+};
+/** big bronze wheel + small steel pinion, meshing on the x axis. rot(t) = pinion angle; ratio = teeth ratio */
+export const GearPair: React.FC<{ pos?: V3; s?: number; rot?: N; ratio?: number; arrows?: boolean }> = ({ pos = [0, 0, 0], s = 1, rot = 0, ratio = 3, arrows = true }) => {
+  const t = useT();
+  const a = num(rot, t);
+  const R = 1.2, r = R / ratio;
+  return <group position={pos} scale={s}>
+    <group position={[-r * 0.98, 0, 0]} rotation={[0, 0, -a / ratio]}><mesh geometry={gearGeo(R, 36, 0.18, 5)} castShadow><Cel c="#c47a3c" metal={0.55} rough={0.42} /></mesh></group>
+    <group position={[R * 0.98, 0, 0.0]} rotation={[0, 0, a]}><mesh geometry={gearGeo(r, 12, 0.22, 0)} castShadow><Cel c="#c9ced8" metal={0.75} rough={0.3} /></mesh></group>
+    <CCyl r={0.06} h={0.5} p={[-r * 0.98, 0, 0]} rot={[Math.PI / 2, 0, 0]} c="#8a8d96" metal={0.7} />
+    <CCyl r={0.05} h={0.5} p={[R * 0.98, 0, 0]} rot={[Math.PI / 2, 0, 0]} c="#8a8d96" metal={0.7} />
+    {arrows ? <>
+      <group position={[-r * 0.98, 0, 0.2]}><ArcArrow r={R * 0.85} a0={Math.PI * 0.95} a1={Math.PI * 0.2} color="#3ab4f2" th={0.06} /></group>
+      <group position={[R * 0.98, 0, 0.25]}><ArcArrow r={r * 1.45} a0={-Math.PI * 0.6} a1={Math.PI * 0.6} color="#f2c230" th={0.045} /></group>
+    </> : null}
+  </group>;
+};
+
+// ---------- cutaway car: red shell cut open over the tubular chassis, springs, inverter box ----------
+const Spring: React.FC<{ p: V3; h?: number }> = ({ p, h = 0.55 }) => (
+  <group position={p}>{Array.from({ length: 7 }).map((_, i) => <mesh key={i} position={[0, i * (h / 7), 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.11, 0.022, 6, 18]} /><Cel c="#d6342c" /></mesh>)}
+    <CCyl r={0.04} h={h + 0.1} p={[0, h / 2, 0]} c="#c9ced8" metal={0.7} /></group>
+);
+export const Inverter: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (
+  <group position={p} scale={s}>
+    <CBox s={[0.7, 0.32, 0.5]} c="#d8dce4" metal={0.6} rough={0.35} />
+    {Array.from({ length: 7 }).map((_, i) => <CBox key={i} s={[0.03, 0.12, 0.46]} p={[-0.3 + i * 0.1, 0.22, 0]} c="#c9ced8" metal={0.6} />)}
+    {[-0.2, 0, 0.2].map((x) => <CCyl key={x} r={0.04} h={0.12} p={[x, -0.05, 0.28]} rot={[Math.PI / 2, 0, 0]} c="#f07a2a" />)}
+  </group>
+);
+export const CutawayCar: React.FC<{ pos?: V3; spin?: N; rot?: N; glow?: N; flow?: number; regen?: boolean }> = ({ pos = [0, 0, 0], ...rest }) => (
+  <group position={pos}>
+    <Chassis {...rest} />
+    {/* red bodywork cut at the belt line: sills, nose and tail, seats behind */}
+    {[-1, 1].map((sd) => <CBox key={sd} s={[4.3, 0.55, 0.1]} p={[0, 0.72, sd * 0.95]} c={RED} rough={0.42} />)}
+    <CBox s={[0.6, 0.6, 1.95]} p={[2.15, 0.72, 0]} c={RED} rough={0.42} />
+    <CBox s={[0.5, 0.75, 1.95]} p={[-2.15, 0.8, 0]} c={RED} rough={0.42} />
+    {[0.0, 0.9].map((x) => <group key={x} position={[x, 0.5, -0.45]}><CBox s={[0.55, 0.14, 0.55]} p={[0, 0.07, 0]} c="#e6e6ea" /><CBox s={[0.14, 0.7, 0.55]} p={[-0.27, 0.42, 0]} c="#e6e6ea" /></group>)}
+    <Spring p={[-1.45, 0.3, 0.75]} /><Spring p={[1.5, 0.3, 0.75]} />
+    <Inverter p={[-0.35, 1.05, 0.3]} s={0.9} />
+  </group>
+);
+
+// ---------- charging post + the blue-dashed cable to the car's rear ----------
+export const ChargePost: React.FC<{ p: V3; to: V3 }> = ({ p, to }) => {
+  const curve = useMemo(() => new THREE.CatmullRomCurve3([new THREE.Vector3(p[0], p[1] + 1.0, p[2] + 0.1), new THREE.Vector3((p[0] + to[0]) / 2, 0.08, (p[2] + to[2]) / 2 + 0.4), new THREE.Vector3(...to)]), [p, to]);
+  const segs = 22;
+  return <>
+    <group position={p}><CBox s={[0.35, 1.3, 0.25]} p={[0, 0.65, 0]} c="#e8ecf2" metal={0.3} /><CBox s={[0.25, 0.12, 0.02]} p={[0, 1.05, 0.13]} c="#42c778" e="#42c778" ei={1.2} /></group>
+    {Array.from({ length: segs }).map((_, i) => {
+      const a = curve.getPoint(i / segs), b = curve.getPoint((i + 1) / segs);
+      const m = a.clone().add(b).multiplyScalar(0.5), len = a.distanceTo(b);
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+      return <mesh key={i} position={m} quaternion={q}><cylinderGeometry args={[0.035, 0.035, len, 8]} /><Cel c={i % 2 ? "#2f7fd8" : "#23262e"} /></mesh>;
+    })}
+  </>;
 };
 
 // ---------- the tech room ----------
