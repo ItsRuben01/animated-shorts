@@ -11,6 +11,7 @@ import { maker } from "./cast";
 import type { V3 } from "../engine/Stage";
 import { CommentCTA, ctaFor, type CtaSpec } from "../engine/CommentCTA";
 import { CBox } from "../engine/kit2";
+import { Model } from "./assets";
 import { CreamCard, DarkPanel, Draw, InfoPill, REF, Tag, esInt, tween } from "../engine/ExplainerHud";
 import {
   Backpack, Board, BrakeDisc, CarBurst, Cell, CellRain, ChargePost, CutawayCar, DynamoBike, GearPair, FlowLine, LANE_Z, Motor, Pack,
@@ -156,7 +157,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
 
     // 2 PROMISE — the car bursts into pieces: a plank on four wheels is left, then one cell drops on it
     2: ({ dur }) => {
-      const Drop: React.FC = () => { const t = useT(); const y = Math.max(0.62, 3.5 - 18 * Math.max(0, t - S(dur) * 0.6) ** 2); return t > S(dur) * 0.6 ? <Cell pos={[STOP_X + 0.4, y, LANE_Z]} s={1.4} /> : null; };
+      const Drop: React.FC = () => { const t = useT(); const y = Math.max(0.62, 3.5 - 18 * Math.max(0, t - S(dur) * 0.6) ** 2); return t > S(dur) * 0.6 ? <Model name="cell" pos={[STOP_X + 0.4, y - 0.08, LANE_Z]} s={1.5} /> : null; };
       return <Stage look={streetLook} dur={dur} focusTarget={[STOP_X, 0.6, LANE_Z]} cam={cam([3.0, 2.4, 8.0], [STOP_X, 0.7, LANE_Z], 42, [3.0, 2.7, 7.0], [STOP_X, 0.6, LANE_Z])}>
         <Street />
         <CarBurst x={STOP_X} t0={0.3} />
@@ -169,7 +170,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
     // 3 BODY 1 — one cell can't even move a backpack; it takes 4,416 (they rain onto the plank)
     3: ({ dur }) => {
       const d = S(dur);
-      const Shake: React.FC = () => { const t = useT(); const j = t < d * 0.4 ? Math.sin(t * 60) * 0.02 : 0; return <Cell pos={[STOP_X + 0.9 + j, 0.68, LANE_Z]} s={1.4} />; };
+      const Shake: React.FC = () => { const t = useT(); const j = t < d * 0.4 ? Math.sin(t * 60) * 0.02 : 0; return <Model name="cell" pos={[STOP_X + 0.9 + j, 0.55, LANE_Z]} s={1.5} />; };
       const Rain: React.FC = () => { const t = useT(); return <CellRain base={[STOP_X - 0.6, 0.55, LANE_Z]} k={ramp(t, d * 0.45, d)} />; };
       return <>
         <Stage look={closeLook} dur={dur} focusTarget={[STOP_X, 0.9, LANE_Z]} cam={cam([3.4, 2.4, 6.8], [STOP_X, 0.9, LANE_Z], 42, [3.0, 2.8, 7.4], [STOP_X, 1.1, LANE_Z])}>
@@ -284,8 +285,8 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
     },
 
     // 11 LOOP 2 — "now the weird part: braking": punch into the red light
-    11: ({ dur }) => <Stage look={closeLook} dur={dur} focusTarget={[6.2, 3.8, 4.3]} cam={punchZoom(cam([3.2, 2.6, 9.0], [5.4, 3.0, 4.3], 40, [3.6, 2.8, 8.4], [6.0, 3.6, 4.3]), 0.15, 0.2)}>
-      <Street sign={false} />
+    11: ({ dur }) => <Stage look={closeLook} dur={dur} focusTarget={[6.2, 3.7, 1.7]} cam={punchZoom(cam([1.2, 2.2, 8.8], [4.6, 3.0, 1.6], 40, [1.8, 2.4, 8.2], [5.6, 3.4, 1.6]), 0.15, 0.2)}>
+      <Street sign={false} city />
       <RedCar x={(t) => STOP_X - 1.6 + 1.6 * ease(ramp(t, 0, S(dur) * 0.8))} brake={1} />
     </Stage>,
 
@@ -295,7 +296,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
       const Card: React.FC = () => { const t = useT(); return <GlassCard k={ease(ramp(t, 0.2, d * 0.9))} />; };
       return <>
         <Stage look={closeLook} dur={dur} focusTarget={[0.4, 2.0, 3.4]} cam={cam([0.8, 2.3, 7.4], [0.4, 1.6, 3.4], 40, [0.6, 2.2, 6.8], [0.4, 1.7, 3.4])}>
-          <Street sign={false} />
+          <Street sign={false} city />
           <Stand p={[0.4, 0.16, 3.4]} />
           <BrakeDisc pos={[0.4, 2.0, 3.4]} s={0.75} spin={(t) => -t * 14 * (1 - ease(ramp(t, 0.3, d * 0.8)))} squeeze={(t) => ramp(t, 0.2, 0.5)} heat={(t) => ease(ramp(t, 0.3, d * 0.85))} />
         </Stage>
@@ -334,7 +335,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
       const d = S(dur);
       return <>
         <Stage look={closeLook} dur={dur} focusTarget={[0.5, 1.0, 3.2]} cam={cam([2.2, 1.9, 8.2], [0.5, 1.0, 3.2], 42, [1.8, 1.8, 7.6], [0.5, 1.0, 3.2])}>
-          <Street sign={false} />
+          <Street sign={false} city />
           <DynamoBike pos={[0, 0.16, 3.2]} spin={(t) => -t * (8 - 4 * ramp(t, d * 0.3, d * 0.7))} light={(t) => ramp(t, d * 0.25, d * 0.45)} />
           <Maker pos={[-0.55, 0.16, 3.6]} h={1.7} pose={{ face: "rage", armL: "hold", armR: "hold", talk: false }} />
         </Stage>
@@ -348,7 +349,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
       const d = S(dur);
       return <>
         <Stage look={streetLook} dur={dur} focusTarget={[STOP_X, 0.9, LANE_Z]} cam={cam([3.4, 2.4, 8.4], [1.4, 0.9, LANE_Z], 42, [4.0, 2.4, 8.0], [2.6, 0.9, LANE_Z])}>
-          <Street />
+          <Street city />
           <RedCar x={(t) => X0 + (STOP_X + 1.2 - X0) * (1 - (1 - Math.min(1, t / (d * 0.95))) ** 1.4)} brake={1} />
           <Maker pos={[STOP_X - 2.2, 0.16, 3.7]} pose={{ face: "skeptical", armL: "shrug", armR: "shrug" }} />
         </Stage>

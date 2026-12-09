@@ -10,7 +10,7 @@ import type { V3 } from "../engine/Stage";
 import { LAYER_FX } from "../engine/Stage";
 import { useT } from "../ep6/sets";
 import { ease, ramp } from "./world";
-import { CarGLB, CreamPaving, Facade, MotorHousing, useOak } from "./assets";
+import { CarGLB, CreamPaving, Facade, Model, MotorHousing, useOak } from "./assets";
 
 export { useT };
 type N = number | ((t: number) => number);
@@ -29,22 +29,17 @@ export const STOP_X = 2.4;    // where the car's centre stops before the light
 export const TrafficLight: React.FC<{ pos?: V3; red?: N }> = ({ pos = [LIGHT_X, 0.16, 4.3], red = 1 }) => {
   const t = useT();
   const r = Math.max(0, Math.min(1, num(red, t)));
+  // downloaded mast-arm light (ASA21, CC-BY): pole on the near sidewalk, arm over the lane, two heads
   return (
-    <group position={pos} rotation={[0, -Math.PI / 2, 0]}>
-      <CCyl r={0.07} h={3.2} p={[0, 1.6, 0]} c="#3a4250" />
-      <CBox s={[0.5, 1.3, 0.34]} p={[0, 3.6, 0]} c="#1e2228" />
-      {[0, 1, 2].map((i) => {
-        const on = i === 0 ? r : i === 2 ? 1 - r : 0;
-        const col = ["#ff3b30", "#ffb020", "#34d058"][i];
-        return <mesh key={i} position={[0, 4.0 - i * 0.4, 0.18]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.14, 0.14, 0.04, 20]} />
-          {on > 0.5 ? <Glow c={col} /> : <Cel c="#2a2e36" />}
-        </mesh>;
-      })}
-      {r > 0.5 ? <GlowBulb p={[0, 4.0, 0.35]} r={0.01} c="#ff3b30" intensity={6} dist={5} halo={0.5} /> : null}
+    <group position={[pos[0], pos[1], pos[2] - 2.8]}>
+      <Model name="traffic_light" rot={[0, Math.PI / 2, 0]} />
+      {[0.2, -2.2].map((z) => <group key={z} position={[0, HEAD_Y, z]}>
+        {r > 0.5 ? <GlowBulb p={[-0.25, 0, 0]} r={0.09} c="#ff3b30" intensity={6} dist={5} halo={0.5} /> : <GlowBulb p={[-0.25, 0, 0]} r={0.09} c="#34d058" intensity={4} dist={4} halo={0.3} />}
+      </group>)}
     </group>
   );
 };
+export const HEAD_Y = 3.75;
 
 /** a small in-world series sign "#19" on the near sidewalk */
 export const SeriesSign: React.FC<{ pos?: V3; s?: number; rotY?: number }> = ({ pos = [-1.5, 0.16, 4.6], s = 0.8, rotY = 0 }) => {
@@ -64,11 +59,12 @@ export const SeriesSign: React.FC<{ pos?: V3; s?: number; rotY?: number }> = ({ 
   );
 };
 
-export const Street: React.FC<{ red?: N; sign?: boolean; facade?: boolean }> = ({ red = 1, sign = true, facade = true }) => (
+export const Street: React.FC<{ red?: N; sign?: boolean; facade?: boolean; city?: boolean }> = ({ red = 1, sign = true, facade = true, city = false }) => (
   <>
     <TownEnv seed={4} />
     <CreamPaving />
-    {facade ? <Facade /> : null}
+    {facade && !city ? <Facade /> : null}
+    {city ? [-12, -6, 0, 6, 12].map((x, i) => <Model key={x} name="shop" pos={[x, 0.16, -7.2]} rot={[0, -Math.PI / 2, 0]} s={1.05} tint={["#ffd0d8", "#fff2c8", "#ffffff", "#d8ecff", "#ffe0c8"][i]} />) : null}
     <TrafficLight red={red} />
     {sign ? <SeriesSign /> : null}
   </>
@@ -317,16 +313,18 @@ export const BrakeDisc: React.FC<{ pos?: V3; s?: number; heat?: N; squeeze?: N; 
   const hot = h > 0.05 ? new THREE.Color("#3a3d46").lerp(new THREE.Color("#ff5a1a"), h).getStyle() : undefined;
   return (
     <group position={pos} scale={s}>
-      <group rotation={[0, 0, num(spin, t)]}>
+      <group position={[0, -1.3, 0]}><Model name="brake" rot={[0, -Math.PI / 2, 0]} s={2.6} /></group>
+      <group rotation={[0, 0, num(spin, t)]} visible={false}>
         <mesh rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[1.3, 1.3, 0.14, 48]} /><Cel c="#9aa0aa" metal={0.7} rough={0.35} emissive={hot} ei={h * 1.8} /></mesh>
         {Array.from({ length: 12 }).map((_, i) => <mesh key={i} position={[Math.cos(i * Math.PI / 6) * 0.95, Math.sin(i * Math.PI / 6) * 0.95, 0.075]}><circleGeometry args={[0.06, 10]} /><meshBasicMaterial color="#2a2c34" /></mesh>)}
         <mesh position={[0, 0, 0.08]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.45, 0.45, 0.06, 32]} /><Cel c="#6a7282" metal={0.6} /></mesh>
       </group>
       {/* caliper on top, pads squeeze in */}
-      <group position={[0, 1.05, 0]}>
+      <group position={[0, 1.05, 0]} visible={false}>
         <CBox s={[0.9, 0.5, 0.62]} c="#f2c230" />
         {[-1, 1].map((sd) => <CBox key={sd} s={[0.7, 0.32, 0.08]} p={[0, -0.1, sd * (0.18 - 0.08 * sq)]} c="#3a2a22" e={h > 0.3 ? "#ff6a20" : undefined} ei={h} />)}
       </group>
+      {h > 0.05 ? <mesh position={[0, 0, 0.12]} layers={LAYER_FX}><ringGeometry args={[0.55, 1.25, 48]} /><meshBasicMaterial color="#ff5a1a" transparent opacity={0.55 * h} toneMapped={false} /></mesh> : null}
       {h > 0.25 ? <GlowBulb p={[0, 0.6, 0.5]} r={0.01} c="#ff6a20" intensity={8 * h} dist={4} halo={0.7 * h} /> : null}
     </group>
   );
@@ -377,27 +375,17 @@ export const FlowLine: React.FC<{ a: V3; b: V3; color?: string; n?: number; spee
 };
 
 // ---------- bike with a dynamo (the "it costs effort to make current" analogy) ----------
-export const DynamoBike: React.FC<{ pos?: V3; s?: number; spin?: N; light?: N }> = ({ pos = [0, 0, 0], s = 1, spin = 0, light = 0 }) => {
+export const DynamoBike: React.FC<{ pos?: V3; s?: number; spin?: N; light?: N }> = ({ pos = [0, 0, 0], s = 1, light = 0 }) => {
   const t = useT();
-  const sp = num(spin, t), li = Math.max(0, Math.min(1, num(light, t)));
-  const tube = (p: V3, len: number, rz: number, c = "#2f6fbf", rr = 0.045) => <CCyl r={rr} h={len} p={p} rot={[0, 0, rz]} c={c} />;
+  const li = Math.max(0, Math.min(1, num(light, t)));
+  // downloaded bicycle (nayem, CC-BY) + a dynamo on the rear tyre and a lamp on the handlebar
   return (
     <group position={pos} scale={s}>
-      {[-0.85, 0.85].map((x) => <group key={x} position={[x, 0.52, 0]}><CarWheel r={0.52} w={0.08} spin={sp} spokes={12} rim="#c9ced8" /></group>)}
-      {tube([0, 0.78, 0], 1.0, Math.PI / 2)}
-      {tube([-0.42, 0.66, 0], 0.62, -0.95)}
-      {tube([0.42, 0.66, 0], 0.62, 0.95)}
-      {tube([-0.2, 0.95, 0], 0.55, 0.15)}
-      {tube([0.78, 0.95, 0], 0.6, -0.3)}
-      <CBox s={[0.3, 0.06, 0.12]} p={[-0.25, 1.24, 0]} c="#2a2c34" />
-      <CBox s={[0.06, 0.06, 0.6]} p={[0.86, 1.25, 0]} c="#2a2c34" />
-      <group rotation={[0, 0, sp * 0.4]} position={[0, 0.52, 0]}><CBox s={[0.42, 0.05, 0.05]} c="#3a4250" /></group>
-      {/* dynamo touching the rear tyre + lamp */}
-      <CCyl r={0.06} h={0.22} p={[-0.85, 1.06, 0.1]} c="#c9ced8" metal={0.6} />
-      <CCyl r={0.012} h={1.7} p={[0, 1.15, 0.12]} rot={[0, 0, Math.PI / 2]} c="#2a2c34" />
-      <group position={[1.06, 1.1, 0]}>
-        <CCyl r={0.1} h={0.16} rot={[0, 0, Math.PI / 2]} c="#2a2c34" />
-        <mesh position={[0.09, 0, 0]} rotation={[0, Math.PI / 2, 0]}><circleGeometry args={[0.085, 16]} />{li > 0.05 ? <Glow c="#fff2b0" opacity={li} /> : <Cel c="#e8e4d8" />}</mesh>
+      <Model name="bike" tint="#3f7fd8" />
+      <CCyl r={0.06} h={0.2} p={[-0.62, 0.72, 0.1]} c="#c9ced8" metal={0.6} />
+      <group position={[0.72, 0.95, 0]}>
+        <CCyl r={0.08} h={0.14} rot={[0, 0, Math.PI / 2]} c="#2a2c34" />
+        <mesh position={[0.08, 0, 0]} rotation={[0, Math.PI / 2, 0]}><circleGeometry args={[0.07, 16]} />{li > 0.05 ? <Glow c="#fff2b0" opacity={li} /> : <Cel c="#e8e4d8" />}</mesh>
         {li > 0.2 ? <GlowBulb p={[0.25, 0, 0]} r={0.01} c="#fff2b0" intensity={10 * li} dist={6} halo={0.8 * li} /> : null}
       </group>
     </group>
@@ -453,7 +441,7 @@ const Spring: React.FC<{ p: V3; h?: number }> = ({ p, h = 0.55 }) => (
 export const Inverter: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (
   <group position={p} scale={s}>
     <CBox s={[0.7, 0.32, 0.5]} c="#d8dce4" metal={0.6} rough={0.35} />
-    {Array.from({ length: 7 }).map((_, i) => <CBox key={i} s={[0.03, 0.12, 0.46]} p={[-0.3 + i * 0.1, 0.22, 0]} c="#c9ced8" metal={0.6} />)}
+    <Model name="heatsink" pos={[0, 0.16, 0]} s={0.95} />
     {[-0.2, 0, 0.2].map((x) => <CCyl key={x} r={0.04} h={0.12} p={[x, -0.05, 0.28]} rot={[Math.PI / 2, 0, 0]} c="#f07a2a" />)}
   </group>
 );
@@ -465,7 +453,7 @@ export const CutawayCar: React.FC<{ pos?: V3; spin?: N; rot?: N; glow?: N; flow?
     <CBox s={[0.6, 0.6, 1.95]} p={[2.15, 0.72, 0]} c={RED} rough={0.42} />
     <CBox s={[0.5, 0.75, 1.95]} p={[-2.15, 0.8, 0]} c={RED} rough={0.42} />
     {[0.0, 0.9].map((x) => <group key={x} position={[x, 0.5, -0.45]}><CBox s={[0.55, 0.14, 0.55]} p={[0, 0.07, 0]} c="#e6e6ea" /><CBox s={[0.14, 0.7, 0.55]} p={[-0.27, 0.42, 0]} c="#e6e6ea" /></group>)}
-    <Spring p={[-1.45, 0.3, 0.75]} /><Spring p={[1.5, 0.3, 0.75]} />
+    <Model name="coilover" pos={[-1.45, 0.25, 0.7]} s={1.05} /><Model name="coilover" pos={[1.5, 0.25, 0.7]} s={1.05} />
     <Inverter p={[-0.35, 1.05, 0.3]} s={0.9} />
   </group>
 );
@@ -475,7 +463,7 @@ export const ChargePost: React.FC<{ p: V3; to: V3 }> = ({ p, to }) => {
   const curve = useMemo(() => new THREE.CatmullRomCurve3([new THREE.Vector3(p[0], p[1] + 1.0, p[2] + 0.1), new THREE.Vector3((p[0] + to[0]) / 2, 0.08, (p[2] + to[2]) / 2 + 0.4), new THREE.Vector3(...to)]), [p, to]);
   const segs = 22;
   return <>
-    <group position={p}><CBox s={[0.35, 1.3, 0.25]} p={[0, 0.65, 0]} c="#e8ecf2" metal={0.3} /><CBox s={[0.25, 0.12, 0.02]} p={[0, 1.05, 0.13]} c="#42c778" e="#42c778" ei={1.2} /></group>
+    <group position={p}><Model name="charger" rot={[0, Math.PI / 2, 0]} /></group>
     {Array.from({ length: segs }).map((_, i) => {
       const a = curve.getPoint(i / segs), b = curve.getPoint((i + 1) / segs);
       const m = a.clone().add(b).multiplyScalar(0.5), len = a.distanceTo(b);

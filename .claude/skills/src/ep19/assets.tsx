@@ -13,7 +13,7 @@ const tex = (name: string) => staticFile(`ep19/tex/${name}`);
 
 // Everything is loaded BEFORE the 3D scene mounts (AssetGate + delayRender) and then read synchronously:
 // suspending inside the canvas hid the 2D characters (they never came back after the Suspense fallback).
-const MODELS = ["car", "motor_housing"];
+const MODELS = ["car", "motor_housing", "traffic_light", "shop", "bike", "brake", "coilover", "cell", "heatsink", "charger"];
 const TEXTURES = ["white_stucco", "red_brick_03", "roof_planks", "oak_wood_planks", "concrete_tiles"];
 const CACHE: { gltf: Record<string, GLTF>; tex: Record<string, THREE.Texture> } = { gltf: {}, tex: {} };
 let loading: Promise<void> | null = null;
@@ -92,6 +92,30 @@ export const MotorHousing: React.FC<{ pos?: V3; s?: number }> = ({ pos = [0, 0, 
     return r;
   }, [gltf.scene]);
   return <primitive object={root} position={pos} rotation={[0, Math.PI / 2, 0]} scale={s} />;
+};
+
+// ---------- any other downloaded model, cloned per use (ground at y = 0, centred on x/z) ----------
+export const Model: React.FC<{ name: string; pos?: V3; rot?: V3; s?: number | V3; tint?: string }> = ({ name, pos = [0, 0, 0], rot = [0, 0, 0], s = 1, tint }) => {
+  const gltf = CACHE.gltf[name];
+  const root = useMemo(() => {
+    const r = gltf.scene.clone(true);
+    r.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      m.castShadow = true; m.receiveShadow = true; m.layers.set(0);
+      const mats = (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[];
+      m.material = mats.map((mm) => {
+        const c = mm.clone();
+        if (c.map) c.map.colorSpace = THREE.SRGBColorSpace;
+        c.roughness = Math.max(0.15, c.roughness); c.userData.surf = "none";
+        if (tint) c.color.set(tint);
+        return c;
+      }) as unknown as THREE.Material;
+      if (mats.length === 1) m.material = (m.material as unknown as THREE.Material[])[0];
+    });
+    return r;
+  }, [gltf.scene, tint]);
+  return <primitive object={root} position={pos} rotation={rot} scale={s as number} />;
 };
 
 // ---------- the cream house facade with a brick plinth and a red planked eave (Poly Haven textures) ----------
