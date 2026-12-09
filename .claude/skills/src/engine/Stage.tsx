@@ -63,7 +63,7 @@ export type Look = {
   contrast?: number;
   grain?: number;
   grade?: number;
-  // DEPRECATED, ignored: the 3D world never gets ink (Blender maquette look). Kept so old looks still type-check.
+  // Opt-in (ep19+, illustrated look): depth-edge outlines on the 3D world, 0..1. Default 0 = no world ink (every older episode).
   worldInk?: number;
   worldInkWidth?: number;
   // Blender/Eevee maquette lighting (all optional, engine defaults are tuned):
@@ -120,7 +120,26 @@ uniform sampler2D tMainDepth;
 uniform sampler2D tCharDepth;
 uniform float px;
 uniform float strength;
+uniform float worldInk;   // 0 = off (default, every episode before ep19); >0 = depth-edge outlines on the 3D world
+uniform float cNear;
+uniform float cFar;
 varying vec2 vUv;
+
+float linZ(float z) { return pow(2.0, z * log2(cFar + 1.0)) - 1.0; }   // three.js logarithmicDepthBuffer (same decode as the DOF pass)
+float worldEdge(vec2 uv) {
+  float d = linZ(texture2D(tMainDepth, uv).x);
+  float m = 0.0;
+  vec2 o[8];
+  o[0] = vec2(px, 0.0); o[1] = vec2(-px, 0.0); o[2] = vec2(0.0, px); o[3] = vec2(0.0, -px);
+  o[4] = vec2(px, px) * 0.72; o[5] = vec2(-px, px) * 0.72; o[6] = vec2(px, -px) * 0.72; o[7] = vec2(-px, -px) * 0.72;
+  for (int i = 0; i < 8; i++) {
+    // two radii (1x and 2x) give a ~2-3 px line at 1080 p; only the NEARER side draws it (no double lines)
+    float dn = linZ(texture2D(tMainDepth, uv + o[i]).x);
+    float dn2 = linZ(texture2D(tMainDepth, uv + o[i] * 2.0).x);
+    m = max(m, max(dn - d, (dn2 - d) * 0.85) / max(d, 0.001));
+  }
+  return smoothstep(0.025, 0.07, m);
+}
 
 float silhouette(vec2 uv) {
   float a = texture2D(tChar, uv).a;
@@ -144,6 +163,7 @@ void main() {
   edge = max(edge, abs(silhouette(vUv + (x - y) * 0.72) - a));
   edge = max(edge, abs(silhouette(vUv - (x + y) * 0.72) - a));
   float ink = smoothstep(0.15, 0.48, edge) * strength;
+  if (worldInk > 0.0) ink = max(ink, worldEdge(vUv) * worldInk * (1.0 - a));
   vec3 inkc = vec3(0.06, 0.04, 0.07);
   gl_FragColor = vec4(mix(base.rgb, inkc, ink), base.a);
 }
@@ -350,6 +370,9 @@ function Post({
         tCharDepth: { value: null },
         px: { value: 0.002 },
         strength: { value: 1 },
+        worldInk: { value: 0 },
+        cNear: { value: 0.1 },
+        cFar: { value: 1000 },
       },
     });
     const blurMat = new THREE.ShaderMaterial({
@@ -500,6 +523,9 @@ function Post({
     (f.warm.value as THREE.Color).set(look.warm ?? "#ffb870");
     (f.cool.value as THREE.Color).set(look.cool ?? "#4e46c8");
     pass.inkMat.uniforms.strength.value = look.ink ?? 0.85;
+    pass.inkMat.uniforms.worldInk.value = look.worldInk ?? 0;
+    pass.inkMat.uniforms.cNear.value = (camera as THREE.PerspectiveCamera).near;
+    pass.inkMat.uniforms.cFar.value = (camera as THREE.PerspectiveCamera).far;
     pass.inkMat.uniforms.px.value = (2.0 * SS) / w;
     pass.bloomMat.uniforms.amount.value = look.bloom ?? 0.32;
     (pass.bloomMat.uniforms.texel.value as THREE.Vector2).set(1 / pass.glow.width, 1 / pass.glow.height);

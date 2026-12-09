@@ -1,0 +1,1006 @@
+{
+ "voice": "am_michael",
+ "speed": 1.08,
+ "total": 60.97,
+ "shots": [
+  {
+   "id": 1,
+   "voice": "am_michael",
+   "start": 0,
+   "end": 2.02,
+   "words": [
+    {
+     "w": "This",
+     "start": 0,
+     "end": 0.201
+    },
+    {
+     "w": "car",
+     "start": 0.201,
+     "end": 0.491
+    },
+    {
+     "w": "charges…",
+     "start": 0.491,
+     "end": 1.191
+    },
+    {
+     "w": "while",
+     "start": 1.191,
+     "end": 1.391
+    },
+    {
+     "w": "it",
+     "start": 1.391,
+     "end": 1.481
+    },
+    {
+     "w": "brakes.",
+     "start": 1.481,
+     "end": 2.02
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "voice": "am_michael",
+   "start": 2.07,
+   "end": 4.79,
+   "words": [
+    {
+     "w": "Strip",
+     "start": 2.07,
+     "end": 2.331
+    },
+    {
+     "w": "it",
+     "start": 2.331,
+     "end": 2.411
+    },
+    {
+     "w": "down:",
+     "start": 2.411,
+     "end": 3.151
+    },
+    {
+     "w": "a",
+     "start": 3.151,
+     "end": 3.291
+    },
+    {
+     "w": "board,",
+     "start": 3.291,
+     "end": 3.661
+    },
+    {
+     "w": "wheels,",
+     "start": 3.661,
+     "end": 4.141
+    },
+    {
+     "w": "one",
+     "start": 4.141,
+     "end": 4.391
+    },
+    {
+     "w": "battery.",
+     "start": 4.391,
+     "end": 4.79
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "voice": "am_michael",
+   "start": 4.87,
+   "end": 9.62,
+   "words": [
+    {
+     "w": "One",
+     "start": 4.87,
+     "end": 5.151
+    },
+    {
+     "w": "cell",
+     "start": 5.151,
+     "end": 5.481
+    },
+    {
+     "w": "can't",
+     "start": 5.481,
+     "end": 5.821
+    },
+    {
+     "w": "even",
+     "start": 5.821,
+     "end": 6.241
+    },
+    {
+     "w": "move",
+     "start": 6.241,
+     "end": 6.451
+    },
+    {
+     "w": "your",
+     "start": 6.451,
+     "end": 6.581
+    },
+    {
+     "w": "backpack.",
+     "start": 6.581,
+     "end": 7.521
+    },
+    {
+     "w": "You",
+     "start": 7.521,
+     "end": 7.891
+    },
+    {
+     "w": "need",
+     "start": 7.891,
+     "end": 9.071
+    },
+    {
+     "w": "4,416.",
+     "start": 9.071,
+     "end": 9.62
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "voice": "am_michael",
+   "start": 9.7,
+   "end": 13.54,
+   "words": [
+    {
+     "w": "That's",
+     "start": 9.7,
+     "end": 9.961
+    },
+    {
+     "w": "478",
+     "start": 9.961,
+     "end": 10.171
+    },
+    {
+     "w": "kilos:",
+     "start": 10.171,
+     "end": 10.531
+    },
+    {
+     "w": "more",
+     "start": 10.531,
+     "end": 11.241
+    },
+    {
+     "w": "than",
+     "start": 11.241,
+     "end": 12.151
+    },
+    {
+     "w": "a",
+     "start": 12.151,
+     "end": 12.661
+    },
+    {
+     "w": "grand",
+     "start": 12.661,
+     "end": 13.061
+    },
+    {
+     "w": "piano.",
+     "start": 13.061,
+     "end": 13.54
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "voice": "am_michael",
+   "start": 13.62,
+   "end": 17.36,
+   "words": [
+    {
+     "w": "Up",
+     "start": 13.62,
+     "end": 13.791
+    },
+    {
+     "w": "top,",
+     "start": 13.791,
+     "end": 14.131
+    },
+    {
+     "w": "you'd",
+     "start": 14.131,
+     "end": 14.291
+    },
+    {
+     "w": "flip.",
+     "start": 14.291,
+     "end": 14.951
+    },
+    {
+     "w": "So",
+     "start": 14.951,
+     "end": 15.101
+    },
+    {
+     "w": "they",
+     "start": 15.101,
+     "end": 15.251
+    },
+    {
+     "w": "lie",
+     "start": 15.251,
+     "end": 15.541
+    },
+    {
+     "w": "flat,",
+     "start": 15.541,
+     "end": 15.941
+    },
+    {
+     "w": "like",
+     "start": 15.941,
+     "end": 16.131
+    },
+    {
+     "w": "a",
+     "start": 16.131,
+     "end": 16.251
+    },
+    {
+     "w": "roly-poly",
+     "start": 16.251,
+     "end": 17.021
+    },
+    {
+     "w": "toy.",
+     "start": 17.021,
+     "end": 17.36
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "voice": "am_michael",
+   "start": 17.44,
+   "end": 19.32,
+   "words": [
+    {
+     "w": "And",
+     "start": 17.44,
+     "end": 17.551
+    },
+    {
+     "w": "the",
+     "start": 17.551,
+     "end": 17.641
+    },
+    {
+     "w": "last",
+     "start": 17.641,
+     "end": 18.061
+    },
+    {
+     "w": "step",
+     "start": 18.061,
+     "end": 18.211
+    },
+    {
+     "w": "nobody",
+     "start": 18.211,
+     "end": 18.781
+    },
+    {
+     "w": "expects.",
+     "start": 18.781,
+     "end": 19.32
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "voice": "am_michael",
+   "start": 19.4,
+   "end": 22.03,
+   "words": [
+    {
+     "w": "To",
+     "start": 19.4,
+     "end": 19.501
+    },
+    {
+     "w": "move",
+     "start": 19.501,
+     "end": 19.761
+    },
+    {
+     "w": "it,",
+     "start": 19.761,
+     "end": 19.991
+    },
+    {
+     "w": "a",
+     "start": 19.991,
+     "end": 20.141
+    },
+    {
+     "w": "magnet",
+     "start": 20.141,
+     "end": 20.521
+    },
+    {
+     "w": "spins",
+     "start": 20.521,
+     "end": 21.031
+    },
+    {
+     "w": "inside",
+     "start": 21.031,
+     "end": 21.461
+    },
+    {
+     "w": "coils.",
+     "start": 21.461,
+     "end": 22.03
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "voice": "am_michael",
+   "start": 22.11,
+   "end": 26.19,
+   "words": [
+    {
+     "w": "They",
+     "start": 22.11,
+     "end": 22.301
+    },
+    {
+     "w": "fire",
+     "start": 22.301,
+     "end": 22.631
+    },
+    {
+     "w": "in",
+     "start": 22.631,
+     "end": 22.811
+    },
+    {
+     "w": "turns,",
+     "start": 22.811,
+     "end": 23.381
+    },
+    {
+     "w": "like",
+     "start": 23.381,
+     "end": 23.531
+    },
+    {
+     "w": "a",
+     "start": 23.531,
+     "end": 23.591
+    },
+    {
+     "w": "stadium",
+     "start": 23.591,
+     "end": 24.101
+    },
+    {
+     "w": "wave,",
+     "start": 24.101,
+     "end": 24.561
+    },
+    {
+     "w": "and",
+     "start": 24.561,
+     "end": 25.011
+    },
+    {
+     "w": "the",
+     "start": 25.011,
+     "end": 25.091
+    },
+    {
+     "w": "magnet",
+     "start": 25.091,
+     "end": 25.541
+    },
+    {
+     "w": "chases",
+     "start": 25.541,
+     "end": 26.041
+    },
+    {
+     "w": "them.",
+     "start": 26.041,
+     "end": 26.19
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "voice": "am_michael",
+   "start": 26.27,
+   "end": 30.83,
+   "words": [
+    {
+     "w": "Too",
+     "start": 26.27,
+     "end": 26.511
+    },
+    {
+     "w": "fast",
+     "start": 26.511,
+     "end": 26.791
+    },
+    {
+     "w": "for",
+     "start": 26.791,
+     "end": 27.011
+    },
+    {
+     "w": "wheels:",
+     "start": 27.011,
+     "end": 27.731
+    },
+    {
+     "w": "a",
+     "start": 27.731,
+     "end": 27.931
+    },
+    {
+     "w": "small",
+     "start": 27.931,
+     "end": 28.251
+    },
+    {
+     "w": "gear",
+     "start": 28.251,
+     "end": 28.541
+    },
+    {
+     "w": "turns",
+     "start": 28.541,
+     "end": 28.781
+    },
+    {
+     "w": "a",
+     "start": 28.781,
+     "end": 28.911
+    },
+    {
+     "w": "big",
+     "start": 28.911,
+     "end": 29.091
+    },
+    {
+     "w": "one.",
+     "start": 29.091,
+     "end": 29.671
+    },
+    {
+     "w": "Slower,",
+     "start": 29.671,
+     "end": 30.221
+    },
+    {
+     "w": "stronger.",
+     "start": 30.221,
+     "end": 30.83
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "voice": "am_michael",
+   "start": 30.91,
+   "end": 34.68,
+   "words": [
+    {
+     "w": "Home",
+     "start": 30.91,
+     "end": 31.251
+    },
+    {
+     "w": "current",
+     "start": 31.251,
+     "end": 31.601
+    },
+    {
+     "w": "flips",
+     "start": 31.601,
+     "end": 31.931
+    },
+    {
+     "w": "back",
+     "start": 31.931,
+     "end": 32.221
+    },
+    {
+     "w": "and",
+     "start": 32.221,
+     "end": 32.371
+    },
+    {
+     "w": "forth;",
+     "start": 32.371,
+     "end": 33.091
+    },
+    {
+     "w": "the",
+     "start": 33.091,
+     "end": 33.271
+    },
+    {
+     "w": "charger",
+     "start": 33.271,
+     "end": 33.761
+    },
+    {
+     "w": "makes",
+     "start": 33.761,
+     "end": 34.051
+    },
+    {
+     "w": "it",
+     "start": 34.051,
+     "end": 34.211
+    },
+    {
+     "w": "one-way.",
+     "start": 34.211,
+     "end": 34.68
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "voice": "am_michael",
+   "start": 34.76,
+   "end": 36.42,
+   "words": [
+    {
+     "w": "Now",
+     "start": 34.76,
+     "end": 35.041
+    },
+    {
+     "w": "the",
+     "start": 35.041,
+     "end": 35.151
+    },
+    {
+     "w": "weird",
+     "start": 35.151,
+     "end": 35.401
+    },
+    {
+     "w": "part:",
+     "start": 35.401,
+     "end": 35.841
+    },
+    {
+     "w": "braking.",
+     "start": 35.841,
+     "end": 36.42
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "voice": "am_michael",
+   "start": 36.5,
+   "end": 40.05,
+   "words": [
+    {
+     "w": "Normal",
+     "start": 36.5,
+     "end": 36.911
+    },
+    {
+     "w": "cars",
+     "start": 36.911,
+     "end": 37.341
+    },
+    {
+     "w": "squeeze",
+     "start": 37.341,
+     "end": 37.661
+    },
+    {
+     "w": "their",
+     "start": 37.661,
+     "end": 37.881
+    },
+    {
+     "w": "discs:",
+     "start": 37.881,
+     "end": 38.571
+    },
+    {
+     "w": "energy",
+     "start": 38.571,
+     "end": 39.101
+    },
+    {
+     "w": "wasted",
+     "start": 39.101,
+     "end": 39.541
+    },
+    {
+     "w": "as",
+     "start": 39.541,
+     "end": 39.851
+    },
+    {
+     "w": "heat.",
+     "start": 39.851,
+     "end": 40.05
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "voice": "am_michael",
+   "start": 40.13,
+   "end": 44.38,
+   "words": [
+    {
+     "w": "Lift",
+     "start": 40.13,
+     "end": 40.361
+    },
+    {
+     "w": "off",
+     "start": 40.361,
+     "end": 40.601
+    },
+    {
+     "w": "the",
+     "start": 40.601,
+     "end": 40.731
+    },
+    {
+     "w": "pedal",
+     "start": 40.731,
+     "end": 41.051
+    },
+    {
+     "w": "and",
+     "start": 41.051,
+     "end": 41.161
+    },
+    {
+     "w": "the",
+     "start": 41.161,
+     "end": 41.241
+    },
+    {
+     "w": "motor",
+     "start": 41.241,
+     "end": 41.651
+    },
+    {
+     "w": "runs",
+     "start": 41.651,
+     "end": 41.931
+    },
+    {
+     "w": "backwards:",
+     "start": 41.931,
+     "end": 42.921
+    },
+    {
+     "w": "the",
+     "start": 42.921,
+     "end": 43.111
+    },
+    {
+     "w": "wheels",
+     "start": 43.111,
+     "end": 43.561
+    },
+    {
+     "w": "spin",
+     "start": 43.561,
+     "end": 43.871
+    },
+    {
+     "w": "the",
+     "start": 43.871,
+     "end": 43.951
+    },
+    {
+     "w": "magnet.",
+     "start": 43.951,
+     "end": 44.38
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "voice": "am_michael",
+   "start": 44.46,
+   "end": 46.64,
+   "words": [
+    {
+     "w": "The",
+     "start": 44.46,
+     "end": 44.531
+    },
+    {
+     "w": "magnet",
+     "start": 44.531,
+     "end": 44.961
+    },
+    {
+     "w": "sweeps",
+     "start": 44.961,
+     "end": 45.381
+    },
+    {
+     "w": "the",
+     "start": 45.381,
+     "end": 45.461
+    },
+    {
+     "w": "coils",
+     "start": 45.461,
+     "end": 45.901
+    },
+    {
+     "w": "and",
+     "start": 45.901,
+     "end": 45.981
+    },
+    {
+     "w": "makes",
+     "start": 45.981,
+     "end": 46.291
+    },
+    {
+     "w": "current.",
+     "start": 46.291,
+     "end": 46.64
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "voice": "am_michael",
+   "start": 46.72,
+   "end": 50.29,
+   "words": [
+    {
+     "w": "Making",
+     "start": 46.72,
+     "end": 46.961
+    },
+    {
+     "w": "it",
+     "start": 46.961,
+     "end": 47.101
+    },
+    {
+     "w": "takes",
+     "start": 47.101,
+     "end": 47.461
+    },
+    {
+     "w": "effort,",
+     "start": 47.461,
+     "end": 47.871
+    },
+    {
+     "w": "like",
+     "start": 47.871,
+     "end": 48.091
+    },
+    {
+     "w": "a",
+     "start": 48.091,
+     "end": 48.231
+    },
+    {
+     "w": "bike",
+     "start": 48.231,
+     "end": 48.491
+    },
+    {
+     "w": "dynamo:",
+     "start": 48.491,
+     "end": 49.271
+    },
+    {
+     "w": "that's",
+     "start": 49.271,
+     "end": 49.601
+    },
+    {
+     "w": "what",
+     "start": 49.601,
+     "end": 49.741
+    },
+    {
+     "w": "brakes.",
+     "start": 49.741,
+     "end": 50.29
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "voice": "am_michael",
+   "start": 50.37,
+   "end": 53.78,
+   "words": [
+    {
+     "w": "Careful:",
+     "start": 50.37,
+     "end": 50.811
+    },
+    {
+     "w": "at",
+     "start": 50.811,
+     "end": 51.021
+    },
+    {
+     "w": "100%",
+     "start": 51.021,
+     "end": 51.181
+    },
+    {
+     "w": "it",
+     "start": 51.181,
+     "end": 51.391
+    },
+    {
+     "w": "brakes",
+     "start": 51.391,
+     "end": 51.841
+    },
+    {
+     "w": "less.",
+     "start": 51.841,
+     "end": 52.121
+    },
+    {
+     "w": "It's",
+     "start": 52.121,
+     "end": 52.851
+    },
+    {
+     "w": "just",
+     "start": 52.851,
+     "end": 53.411
+    },
+    {
+     "w": "full.",
+     "start": 53.411,
+     "end": 53.78
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "voice": "am_michael",
+   "start": 53.86,
+   "end": 56.82,
+   "words": [
+    {
+     "w": "Comment",
+     "start": 53.86,
+     "end": 54.271
+    },
+    {
+     "w": "«BRAKE»",
+     "start": 54.271,
+     "end": 55.021
+    },
+    {
+     "w": "and",
+     "start": 55.021,
+     "end": 55.121
+    },
+    {
+     "w": "I'll",
+     "start": 55.121,
+     "end": 55.331
+    },
+    {
+     "w": "send",
+     "start": 55.331,
+     "end": 55.601
+    },
+    {
+     "w": "you",
+     "start": 55.601,
+     "end": 55.771
+    },
+    {
+     "w": "one-pedal",
+     "start": 55.771,
+     "end": 56.371
+    },
+    {
+     "w": "driving.",
+     "start": 56.371,
+     "end": 56.82
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "voice": "am_michael",
+   "start": 56.9,
+   "end": 60.89,
+   "words": [
+    {
+     "w": "Cells",
+     "start": 56.9,
+     "end": 57.291
+    },
+    {
+     "w": "on",
+     "start": 57.291,
+     "end": 57.441
+    },
+    {
+     "w": "the",
+     "start": 57.441,
+     "end": 57.531
+    },
+    {
+     "w": "floor,",
+     "start": 57.531,
+     "end": 58.231
+    },
+    {
+     "w": "a",
+     "start": 58.231,
+     "end": 58.331
+    },
+    {
+     "w": "chasing",
+     "start": 58.331,
+     "end": 58.861
+    },
+    {
+     "w": "magnet,",
+     "start": 58.861,
+     "end": 59.521
+    },
+    {
+     "w": "and",
+     "start": 59.521,
+     "end": 59.591
+    },
+    {
+     "w": "a",
+     "start": 59.591,
+     "end": 59.721
+    },
+    {
+     "w": "brake",
+     "start": 59.721,
+     "end": 60.011
+    },
+    {
+     "w": "that",
+     "start": 60.011,
+     "end": 60.171
+    },
+    {
+     "w": "charges.",
+     "start": 60.171,
+     "end": 60.89
+    }
+   ]
+  }
+ ]
+}

@@ -10,7 +10,7 @@ import type { V3 } from "../engine/Stage";
 import { LAYER_FX } from "../engine/Stage";
 import { useT } from "../ep6/sets";
 import { ease, ramp } from "./world";
-import { CarGLB, CreamPaving, Facade, Model, MotorHousing, useOak } from "./assets";
+import { CarGLB, CityRow, CreamPaving, Facade, Model, MotorHousing, useOak } from "./assets";
 
 export { useT };
 type N = number | ((t: number) => number);
@@ -18,8 +18,8 @@ const num = (v: N, t: number) => (typeof v === "function" ? v(t) : v);
 const hash = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 export const RED = "#d6342c";
-export const CELL = "#2f9fd8";
-export const PACK = "#f2b630";
+export const CELL = "#3fae5a";   // green cells, like the reference's battery block
+export const PACK = "#2f8f4a";
 export const COPPER = "#c87a3a";
 export const LANE_Z = 1.8;
 export const LIGHT_X = 6.2;   // traffic light stands on the near sidewalk at this x
@@ -74,7 +74,7 @@ export const Street: React.FC<{ red?: N; sign?: boolean; facade?: boolean; city?
     <CreamPaving />
     {facade && !city ? <Facade /> : null}
     {/* city row: three different downloaded shops (flower shop by mah.in, Korean bakery by stokhuis, coffee shop by ottobite), alternated */}
-    {city ? SHOP_ROW.map(({ x, name, rotY, s, tint }) => <Model key={x} name={name} pos={[x, 0.16, -7.4]} rot={[0, rotY, 0]} s={s} tint={tint} />) : null}
+    {city ? <CityRow /> : null}
     <TrafficLight red={red} />
     {sign ? <SeriesSign /> : null}
   </>
@@ -102,26 +102,29 @@ export const RedCar: React.FC<{ x: N; brake?: N; z?: number; spinK?: number }> =
 };
 
 /** car that bursts into red pieces at t0 (or re-assembles when reverse): pieces fly, fall and fade, the plank stays */
+const DEBRIS = ["debris-door", "debris-bumper", "debris-tire", "debris-plate-a", "debris-door-window", "debris-plate-b", "debris-spoiler-a", "debris-drivetrain-axle"];
 export const CarBurst: React.FC<{ x: number; t0: number; reverse?: boolean; dur?: number }> = ({ x, t0, reverse = false, dur = 0.9 }) => {
   const t = useT();
   const k0 = ramp(t, t0, t0 + dur);
   const k = reverse ? 1 - k0 : k0;               // 0 = whole car, 1 = fully burst
   if ((!reverse && t < t0) || (reverse && k0 >= 1)) return <CarGLB pos={[x, 0, LANE_Z]} />;
-  const pieces = Array.from({ length: 34 }).map((_, i) => {
-    const a = hash(i) * Math.PI * 2, up = 2.5 + hash(i + 7) * 4.5, out = 2 + hash(i + 3) * 4;
-    const tt = k * dur;
-    const p0: V3 = [x + (hash(i + 11) - 0.5) * 4, 0.4 + hash(i + 13) * 1.1, LANE_Z + (hash(i + 17) - 0.5) * 1.6];
-    const y = Math.max(0.05, p0[1] + up * tt - 6 * tt * tt);
-    const pos: V3 = [p0[0] + Math.cos(a) * out * tt, y, p0[2] + Math.sin(a) * out * tt * 0.6];
-    const s: V3 = [0.25 + hash(i + 5) * 0.7, 0.06 + hash(i + 9) * 0.3, 0.2 + hash(i + 2) * 0.6];
-    const col = i % 6 === 0 ? "#2a2c34" : i % 9 === 0 ? "#bcd6e6" : RED;
-    const sc = 1 - ease(ramp(k, 0.55, 1));
-    return <group key={i} position={pos} rotation={[tt * (hash(i) * 9 - 4), tt * 6 * hash(i + 1), tt * 5]} scale={Math.max(0.001, sc)}><CBox s={s} c={col} /></group>;
-  });
+  const tt = k * dur;
+  const fade = Math.max(0.001, 1 - ease(ramp(k, 0.6, 1)));
+  const fly = (i: number, up: number, out: number): V3 => {
+    const a = hash(i) * Math.PI * 2;
+    const p0: V3 = [x + (hash(i + 11) - 0.5) * 3.6, 0.5 + hash(i + 13) * 0.9, LANE_Z + (hash(i + 17) - 0.5) * 1.4];
+    return [p0[0] + Math.cos(a) * out * tt, Math.max(0.05, p0[1] + up * tt - 6 * tt * tt), p0[2] + Math.sin(a) * out * tt * 0.7];
+  };
   return <>
-    {pieces}
-    {/* puff */}
-    {k < 0.6 ? <mesh position={[x, 0.9, LANE_Z]} scale={0.6 + k * 3} layers={LAYER_FX}><sphereGeometry args={[1, 16, 12]} /><meshBasicMaterial color="#ffffff" transparent opacity={0.55 * (1 - k / 0.6)} /></mesh> : null}
+    {/* real car parts flying off */}
+    {Array.from({ length: 16 }).map((_, i) => <group key={i} position={fly(i, 3 + hash(i + 7) * 4, 2 + hash(i + 3) * 3)} rotation={[tt * (hash(i) * 8 - 4), tt * 5 * hash(i + 1), tt * 4]} scale={fade * 1.6}>
+      <Model name={`kenney/${DEBRIS[i % DEBRIS.length]}`} tint={i % 3 ? "#ff6b5e" : undefined} />
+    </group>)}
+    {/* green confetti burst (the battery that is about to appear) */}
+    {Array.from({ length: 70 }).map((_, i) => <mesh key={"c" + i} position={fly(i + 40, 4 + hash(i + 5) * 5, 3 + hash(i + 9) * 4)} rotation={[tt * 9 * hash(i), tt * 7, tt * 5 * hash(i + 2)]} scale={fade} layers={LAYER_FX}>
+      <planeGeometry args={[0.12, 0.07]} /><meshBasicMaterial color={i % 4 ? "#3fae5a" : "#a8e07a"} side={THREE.DoubleSide} />
+    </mesh>)}
+    {k < 0.5 ? <mesh position={[x, 0.9, LANE_Z]} scale={0.6 + k * 3} layers={LAYER_FX}><sphereGeometry args={[1, 16, 12]} /><meshBasicMaterial color="#ffffff" transparent opacity={0.5 * (1 - k / 0.5)} /></mesh> : null}
   </>;
 };
 
@@ -132,11 +135,24 @@ export const Board: React.FC<{ pos?: V3; roll?: number; spin?: number; len?: num
   <group position={pos} rotation={[roll, 0, 0]}>
     {[-2, -1, 0, 1, 2].map((i) => <mesh key={i} position={[0, 0.5, i * (w / 5)]} material={oak} castShadow receiveShadow><boxGeometry args={[len, 0.1, w / 5 - 0.025]} /></mesh>)}
     {[-1, 1].map((sd) => <CBox key={"b" + sd} s={[0.12, 0.08, w + 0.2]} p={[sd * (len / 2 - 0.5), 0.42, 0]} c="#8a6a48" k="wood" />)}
-    {[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => <group key={a + ":" + b} position={[a * (len / 2 - 0.5), 0.31, b * (w / 2 + 0.12)]}><CarWheel r={0.31} w={0.2} spin={spin} /></group>)}
+    {[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => <group key={a + ":" + b} position={[a * (len / 2 - 0.5), 0.31, b * (w / 2 + 0.12)]}><CartWheel spin={spin} /></group>)}
     <ContactShadow pos={[0, 0.02, 0]} size={4} opacity={0.35} />
   </group>
   );
 };
+
+/** wooden cart wheel with a red hub (the reference's plank wheels) */
+const CartWheel: React.FC<{ spin?: number }> = ({ spin = 0 }) => (
+  <group rotation={[Math.PI / 2, 0, 0]}>
+    <group rotation={[0, spin, 0]}>
+      <CCyl r={0.31} h={0.12} c="#c48a52" k="wood" />
+      <CCyl r={0.315} h={0.08} c="#a8743e" k="wood" />
+      <CCyl r={0.08} h={0.16} c="#d6342c" />
+      <CCyl r={0.03} h={0.2} c="#c9ced8" metal={0.7} />
+      {[0, 1, 2, 3].map((i) => <CBox key={i} s={[0.5, 0.125, 0.025]} r={[0, (i * Math.PI) / 4, 0]} c="#9a683a" />)}
+    </group>
+  </group>
+);
 
 // ---------- cells and pack ----------
 export const Cell: React.FC<{ pos?: V3; s?: number; rot?: V3 }> = ({ pos = [0, 0, 0], s = 1, rot = [0, 0, Math.PI / 2] }) => (
@@ -154,7 +170,7 @@ export const Pack: React.FC<{ pos?: V3; size?: V3 }> = ({ pos = [0, 0, 0], size 
   const geo = useMemo(() => new THREE.CylinderGeometry(0.055, 0.055, 0.02, 10), []);
   const mesh = useMemo(() => {
     const nx = Math.max(2, Math.floor(sx / 0.13)), nz = Math.max(2, Math.floor(sz / 0.13));
-    const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: CELL, roughness: 0.45, metalness: 0.2 }), nx * nz);
+    const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: "#5fcf78", roughness: 0.45, metalness: 0.2 }), nx * nz);
     const o = new THREE.Object3D(); let i = 0;
     for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) { o.position.set(-sx / 2 + (a + 0.5) * (sx / nx), 0, -sz / 2 + (b + 0.5) * (sz / nz)); o.updateMatrix(); m.setMatrixAt(i++, o.matrix); }
     m.instanceMatrix.needsUpdate = true; return m;
@@ -162,7 +178,7 @@ export const Pack: React.FC<{ pos?: V3; size?: V3 }> = ({ pos = [0, 0, 0], size 
   return (
     <group position={pos}>
       <CBox s={[sx, sy, sz]} p={[0, sy / 2, 0]} c={PACK} />
-      <CBox s={[sx - 0.06, 0.02, sz - 0.06]} p={[0, sy + 0.005, 0]} c="#1e2a3a" />
+      <CBox s={[sx - 0.06, 0.02, sz - 0.06]} p={[0, sy + 0.005, 0]} c="#1e3a28" />
       <primitive object={mesh} position={[0, sy + 0.02, 0]} />
     </group>
   );
@@ -291,12 +307,12 @@ export const Motor: React.FC<{ pos?: V3; s?: number; rot?: N; phase?: N; glow?: 
         const halo = regen ? "#38bdf8" : "#ffbe44"; // electric cyan when charging the battery
         return <group key={i} position={[Math.cos(a) * 1.12, Math.sin(a) * 1.12, 0]} rotation={[0, 0, a]}>
           <CBox s={[0.42, 0.36, 0.5]} c="#d9903a" e={lit > 0.05 ? e : undefined} ei={lit * 2.6} metal={0.55} rough={0.4} />
-          {[-0.12, 0, 0.12].map((x) => <CBox key={x} s={[0.05, 0.4, 0.54]} p={[x, 0, 0]} c="#b8702c" e={lit > 0.05 ? e : undefined} ei={lit * 2.2} />)}
+          {[-0.16, -0.08, 0, 0.08, 0.16].map((x) => <CBox key={x} s={[0.035, 0.4, 0.54]} p={[x, 0, 0]} c="#b8702c" e={lit > 0.05 ? e : undefined} ei={lit * 2.2} />)}
           {lit > 0.3 ? <GlowBulb p={[0.0, 0, 0.35]} r={0.01} c={halo} intensity={4 * lit} dist={2.5} halo={0.4 * lit} /> : null}
         </group>;
       })}
       {/* rotor: N (red) / S (blue) disc on the shaft */}
-      <group rotation={[0, 0, r]}>
+      <group rotation={[0, 0, r + Math.PI / 2]}>
         <mesh position={[0, 0, 0.02]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.78, 0.78, 0.34, 40, 1, false, 0, Math.PI]} /><Cel c="#e0453a" /></mesh>
         <mesh position={[0, 0, 0.02]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.78, 0.78, 0.34, 40, 1, false, Math.PI, Math.PI]} /><Cel c="#3a8ee0" /></mesh>
         <RotorLetters />
@@ -340,9 +356,23 @@ export const BrakeDisc: React.FC<{ pos?: V3; s?: number; heat?: N; squeeze?: N; 
   );
 };
 
+/** the reference's brake close-up: the car's own wheel cut in half, the disc and a yellow caliper inside, glowing with heat */
+export const BrakeWheel: React.FC<{ pos?: V3; s?: number; heat?: N; spin?: N }> = ({ pos = [0, 0, 0], s = 1, heat = 0, spin = 0 }) => {
+  const t = useT();
+  const h = Math.max(0, Math.min(1, num(heat, t)));
+  return <group position={pos} scale={s}>
+    <group rotation={[0, -Math.PI / 2, 0]}>
+      <group rotation={[num(spin, t), 0, 0]}><Model name="wheel_half" /></group>
+      <group position={[-0.02, -0.3, 0]} scale={0.62}><Model name="brake" rot={[0, 0, 0]} /></group>
+    </group>
+    {h > 0.05 ? <mesh position={[0, 0, 0.12]} layers={LAYER_FX}><ringGeometry args={[0.14, 0.28, 40]} /><meshBasicMaterial color="#ff5a1a" transparent opacity={0.6 * h} toneMapped={false} /></mesh> : null}
+    {h > 0.25 ? <GlowBulb p={[0, 0, 0.3]} r={0.01} c="#ff6a20" intensity={5 * h} dist={2} halo={0.4 * h} /> : null}
+  </group>;
+};
+
 // ---------- cutaway chassis: pack on the floor, motor at the rear axle, cable motor → pack ----------
 /** flow(t): current dots along the cable (+1 = motor → pack, i.e. recharging; -1 = pack → motor) */
-export const Chassis: React.FC<{ pos?: V3; spin?: N; rot?: N; glow?: N; flow?: number; regen?: boolean }> = ({ pos = [0, 0, 0], spin = 0, rot = 0, glow = 0, flow = 0, regen = false }) => {
+export const Chassis: React.FC<{ pos?: V3; spin?: N; rot?: N; glow?: N; flow?: number; regen?: boolean; wheels?: boolean }> = ({ pos = [0, 0, 0], spin = 0, rot = 0, glow = 0, flow = 0, regen = false, wheels = true }) => {
   const t = useT();
   const sp = num(spin, t);
   const motorP: V3 = [-1.0, 0.95, 0.0];
@@ -351,7 +381,7 @@ export const Chassis: React.FC<{ pos?: V3; spin?: N; rot?: N; glow?: N; flow?: n
     <group position={pos}>
       <CBox s={[4.2, 0.12, 1.7]} p={[0, 0.36, 0]} c="#8a93a3" metal={0.5} />
       <Pack pos={packP} size={[2.4, 0.22, 1.4]} />
-      {[[-1.45, 1], [-1.45, -1], [1.5, 1], [1.5, -1]].map(([x, sd]) => <group key={x + ":" + sd} position={[x, 0.33, sd * 1.0]}><CarWheel r={0.33} w={0.22} spin={sp} /></group>)}
+      {wheels ? [[-1.45, 1], [-1.45, -1], [1.5, 1], [1.5, -1]].map(([x, sd]) => <group key={x + ":" + sd} position={[x, 0.33, sd * 1.0]}><CarWheel r={0.33} w={0.22} spin={sp} /></group>) : null}
       <CCyl r={0.05} h={2.1} p={[-1.45, 0.33, 0]} rot={[Math.PI / 2, 0, 0]} c="#c9ced8" metal={0.7} />
       <CCyl r={0.05} h={2.1} p={[1.5, 0.33, 0]} rot={[Math.PI / 2, 0, 0]} c="#c9ced8" metal={0.7} />
       <Motor pos={motorP} s={0.42} rot={rot} phase={(x) => num(rot, x) * 6 / (Math.PI * 2)} glow={glow} regen={regen} />
@@ -455,18 +485,20 @@ export const Inverter: React.FC<{ p: V3; s?: number }> = ({ p, s = 1 }) => (
     {[-0.2, 0, 0.2].map((x) => <CCyl key={x} r={0.04} h={0.12} p={[x, -0.05, 0.28]} rot={[Math.PI / 2, 0, 0]} c="#f07a2a" />)}
   </group>
 );
-export const CutawayCar: React.FC<{ pos?: V3; spin?: N; rot?: N; glow?: N; flow?: number; regen?: boolean }> = ({ pos = [0, 0, 0], ...rest }) => (
+export const CutawayCar: React.FC<{ pos?: V3; spin?: N; rot?: N; glow?: N; flow?: number; regen?: boolean }> = ({ pos = [0, 0, 0], ...rest }) => {
+  const t = useT();
+  return (
   <group position={pos}>
-    <Chassis {...rest} />
-    {/* red bodywork cut at the belt line: sills, nose and tail, seats behind */}
-    {[-1, 1].map((sd) => <CBox key={sd} s={[4.3, 0.55, 0.1]} p={[0, 0.72, sd * 0.95]} c={RED} rough={0.42} />)}
-    <CBox s={[0.6, 0.6, 1.95]} p={[2.15, 0.72, 0]} c={RED} rough={0.42} />
-    <CBox s={[0.5, 0.75, 1.95]} p={[-2.15, 0.8, 0]} c={RED} rough={0.42} />
-    {[0.0, 0.9].map((x) => <group key={x} position={[x, 0.5, -0.45]}><CBox s={[0.55, 0.14, 0.55]} p={[0, 0.07, 0]} c="#e6e6ea" /><CBox s={[0.14, 0.7, 0.55]} p={[-0.27, 0.42, 0]} c="#e6e6ea" /></group>)}
-    <Model name="coilover" pos={[-1.45, 0.25, 0.7]} s={1.05} /><Model name="coilover" pos={[1.5, 0.25, 0.7]} s={1.05} />
-    <Inverter p={[-0.35, 1.05, 0.3]} s={0.9} />
+    {/* the downloaded sedan with its roof cut off at the belt line (Blender bisect, car_cut.glb) */}
+    <CarGLB cut spin={-num(rest.spin ?? 0, t)} />
+    <group scale={[0.92, 0.9, 0.95]}><Chassis {...rest} wheels={false} /></group>
+    {[0.15, 0.95].map((x) => <group key={x} position={[x, 0.42, -0.42]}><CBox s={[0.55, 0.14, 0.55]} p={[0, 0.07, 0]} c="#e6e6ea" /><CBox s={[0.14, 0.62, 0.55]} p={[-0.27, 0.38, 0]} c="#e6e6ea" /></group>)}
+    <Model name="coilover" pos={[-1.36, 0.22, 0.62]} s={0.95} /><Model name="coilover" pos={[1.59, 0.22, 0.62]} s={0.95} />
+    <Inverter p={[-0.35, 0.95, 0.3]} s={0.85} />
   </group>
-);
+  );
+};
+
 
 // ---------- charging post + the blue-dashed cable to the car's rear ----------
 export const ChargePost: React.FC<{ p: V3; to: V3 }> = ({ p, to }) => {

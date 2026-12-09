@@ -11,10 +11,10 @@ import { maker } from "./cast";
 import type { V3 } from "../engine/Stage";
 import { CommentCTA, ctaFor, type CtaSpec } from "../engine/CommentCTA";
 import { CBox } from "../engine/kit2";
-import { Model } from "./assets";
+import { CarGLB, Model } from "./assets";
 import { CreamCard, DarkPanel, Draw, InfoPill, REF, Tag, esInt, tween } from "../engine/ExplainerHud";
 import {
-  Backpack, Board, BrakeDisc, CarBurst, Cell, CellRain, ChargePost, CutawayCar, DynamoBike, GearPair, FlowLine, LANE_Z, Motor, Pack,
+  Backpack, Board, BrakeDisc, BrakeWheel, CarBurst, Cell, CellRain, ChargePost, CutawayCar, DynamoBike, GearPair, FlowLine, LANE_Z, Motor, Pack,
   RedCar, RolyPoly, STOP_X, Stilts, Street, useT,
 } from "./sets";
 import { cam, closeLook, ease, punchZoom, ramp, streetLook } from "./world";
@@ -28,7 +28,7 @@ type Pose = { face?: Expression; armL?: Arm; armR?: Arm; look?: number; talk?: b
 const Maker: React.FC<{ pos: V3; h?: number; pose?: Pose }> = ({ pos, h = 1.8, pose = {} }) => (
   <Toon spec={maker} pos={pos} h={h} seed={19} pose={{ armL: "down", armR: "down", talk: true, ...pose }} />
 );
-const SIDE: V3 = [2.9, 0.16, 5.3]; // the maker's spot on the near sidewalk in the hook / loop framing
+const SIDE: V3 = [3.3, 0.16, 4.4]; // the maker's spot on the near sidewalk in the hook / loop framing
 
 const X0 = -1.2;
 const brakeX = (T: number) => (t: number) => { const u = Math.min(1, t / T); return X0 + (STOP_X - X0) * (1 - (1 - u) * (1 - u)); };
@@ -158,7 +158,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
     // 2 PROMISE — the car bursts into pieces: a plank on four wheels is left, then one cell drops on it
     2: ({ dur }) => {
       const Drop: React.FC = () => { const t = useT(); const y = Math.max(0.62, 3.5 - 18 * Math.max(0, t - S(dur) * 0.6) ** 2); return t > S(dur) * 0.6 ? <Model name="cell" pos={[STOP_X + 0.4, y - 0.08, LANE_Z]} s={1.5} /> : null; };
-      return <Stage look={streetLook} dur={dur} focusTarget={[STOP_X, 0.6, LANE_Z]} cam={cam([3.0, 2.4, 8.0], [STOP_X, 0.7, LANE_Z], 42, [3.0, 2.7, 7.0], [STOP_X, 0.6, LANE_Z])}>
+      return <Stage look={streetLook} dur={dur} focusTarget={[STOP_X, 0.6, LANE_Z]} cam={cam([3.2, 1.9, 6.4], [1.6, 0.8, LANE_Z], 42, [3.0, 2.7, 7.0], [STOP_X, 0.6, LANE_Z])}>
         <Street />
         <CarBurst x={STOP_X} t0={0.3} />
         <Board pos={[STOP_X, 0, LANE_Z]} />
@@ -173,7 +173,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
       const Shake: React.FC = () => { const t = useT(); const j = t < d * 0.4 ? Math.sin(t * 60) * 0.02 : 0; return <Model name="cell" pos={[STOP_X + 0.9 + j, 0.55, LANE_Z]} s={1.5} />; };
       const Rain: React.FC = () => { const t = useT(); return <CellRain base={[STOP_X - 0.6, 0.55, LANE_Z]} k={ramp(t, d * 0.45, d)} />; };
       return <>
-        <Stage look={closeLook} dur={dur} focusTarget={[STOP_X, 0.9, LANE_Z]} cam={cam([3.4, 2.4, 6.8], [STOP_X, 0.9, LANE_Z], 42, [3.0, 2.8, 7.4], [STOP_X, 1.1, LANE_Z])}>
+        <Stage look={closeLook} dur={dur} focusTarget={[STOP_X, 0.9, LANE_Z]} cam={cam([3.0, 2.7, 7.0], [STOP_X, 0.6, LANE_Z], 42, [3.0, 2.8, 7.4], [STOP_X, 1.1, LANE_Z])}>
           <Street sign={false} />
           <Board pos={[STOP_X, 0, LANE_Z]} />
           <Backpack pos={[STOP_X + 1.0, 0.55, LANE_Z]} s={1.1} />
@@ -189,7 +189,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
       const d = S(dur);
       const Card: React.FC = () => { const t = useT(); return <PianoScale k={ease(ramp(t, 0.5, d * 0.8))} />; };
       return <>
-        <Stage look={closeLook} dur={dur} focusTarget={[STOP_X, 1.0, LANE_Z]} cam={cam([STOP_X + 2.6, 2.6, 6.0], [STOP_X - 0.2, 0.9, LANE_Z], 42, [STOP_X + 2.2, 2.9, 5.6], [STOP_X - 0.2, 1.0, LANE_Z])}>
+        <Stage look={closeLook} dur={dur} focusTarget={[STOP_X, 1.0, LANE_Z]} cam={cam([3.0, 2.8, 7.4], [STOP_X, 1.1, LANE_Z], 42, [STOP_X + 2.2, 2.9, 5.6], [STOP_X - 0.2, 1.0, LANE_Z])}>
           <Street sign={false} />
           <Board pos={[STOP_X, 0, LANE_Z]} />
           <Pack pos={[STOP_X - 0.2, 0.55, LANE_Z]} size={[1.6, 0.8, 1.2]} />
@@ -221,7 +221,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
           <Tip />
           <RolyPoly pos={[STOP_X + 1.9, 0.16, 3.6]} s={0.75} rock={(t) => (t > m ? Math.sin((t - m) * 7) * 0.5 * Math.exp(-(t - m) * 1.6) : 0)} />
         </Stage>
-        <Tag text={L("plataforma", "platform")} x={0.5} y={0.6} appear={m + 0.7} />
+        <Tag text={L("plataforma", "platform")} x={0.62} y={0.4} to={[0.52, 0.55]} appear={m + 0.7} />
       </>;
     },
 
@@ -240,8 +240,8 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
         <Stand p={[0.4, 0.16, 3.4]} />
         <Motor pos={MOTOR_P} s={0.62} rot={(t) => t * 0.8} glow={0.15} />
       </Stage>
-      <Tag text={L("bobina", "coil")} x={0.66} y={0.36} appear={0.6} />
-      <Tag text={L("imán", "magnet")} x={0.3} y={0.62} appear={0.4} />
+      <Tag text={L("bobina", "coil")} x={0.7} y={0.3} to={[0.6, 0.38]} appear={0.6} />
+      <Tag text={L("imán", "magnet")} x={0.24} y={0.6} to={[0.4, 0.5]} appear={0.4} />
     </>,
 
     // 8 BODY 2 — the coils light up in turn like a stadium wave; the magnet chases them
@@ -249,7 +249,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
       const d = S(dur);
       const spd = (t: number) => 1.5 + 9 * ease(ramp(t, 0.3, d * 0.85));
       const ang = (t: number) => { let a = 0; const n = 24; for (let i = 0; i < n; i++) a += spd((t * i) / n) * (t / n); return a; };
-      return <Stage look={closeLook} dur={dur} focusTarget={MOTOR_P} cam={cam([0.5, 2.2, 7.6], [0.4, 1.95, 3.4], 40, [0.2, 2.1, 7.0], [0.4, 1.95, 3.4])}>
+      return <Stage look={closeLook} dur={dur} focusTarget={MOTOR_P} cam={cam([3.8, 2.6, 7.4], [0.2, 1.85, 2.6], 40, [0.2, 2.1, 7.0], [0.4, 1.95, 3.4])}>
         <Street sign={false} />
         <Stand p={[0.4, 0.16, 3.4]} />
         <Motor pos={MOTOR_P} s={0.62} rot={(t) => ang(t) - 0.5} phase={(t) => (ang(t) * 6) / (Math.PI * 2)} glow={1} />
@@ -260,7 +260,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
     9: ({ dur }) => {
       const d = S(dur);
       return <>
-        <Stage look={closeLook} dur={dur} focusTarget={[0.4, 2.0, 3.6]} cam={cam([0.9, 2.4, 8.8], [0.6, 1.95, 3.4], 40, [0.7, 2.3, 8.2], [0.6, 1.95, 3.4])}>
+        <Stage look={closeLook} dur={dur} focusTarget={[0.4, 2.0, 3.6]} cam={cam([0.2, 2.1, 7.0], [0.4, 1.95, 3.4], 40, [0.7, 2.3, 8.2], [0.6, 1.95, 3.4])}>
           <Street sign={false} />
           <Stand p={[0.4, 0.16, 3.4]} w={3.2} />
           <Motor pos={[1.3, 1.95, 3.0]} s={0.5} rot={(t) => t * 9} phase={(t) => t * 9 * 6 / (Math.PI * 2)} glow={0.8} />
@@ -295,10 +295,10 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
       const d = S(dur);
       const Card: React.FC = () => { const t = useT(); return <GlassCard k={ease(ramp(t, 0.2, d * 0.9))} />; };
       return <>
-        <Stage look={closeLook} dur={dur} focusTarget={[0.4, 2.0, 3.4]} cam={cam([0.8, 2.3, 7.4], [0.4, 1.6, 3.4], 40, [0.6, 2.2, 6.8], [0.4, 1.7, 3.4])}>
+        <Stage look={closeLook} dur={dur} focusTarget={[STOP_X, 0.4, LANE_Z + 1.0]} cam={cam([STOP_X + 0.5, 0.9, LANE_Z + 3.0], [STOP_X, 0.4, LANE_Z + 1.0], 40, [STOP_X + 0.3, 0.8, LANE_Z + 2.6], [STOP_X, 0.4, LANE_Z + 1.0])}>
           <Street sign={false} city />
-          <Stand p={[0.4, 0.16, 3.4]} />
-          <BrakeDisc pos={[0.4, 2.0, 3.4]} s={0.75} spin={(t) => -t * 14 * (1 - ease(ramp(t, 0.3, d * 0.8)))} squeeze={(t) => ramp(t, 0.2, 0.5)} heat={(t) => ease(ramp(t, 0.3, d * 0.85))} />
+          <CarGLB pos={[STOP_X - 1.59, 0, LANE_Z]} />
+          <BrakeWheel pos={[STOP_X, 0.36, LANE_Z + 1.0]} s={1.0} spin={(t) => -t * 10 * (1 - ease(ramp(t, 0.3, d * 0.8)))} heat={(t) => ease(ramp(t, 0.3, d * 0.85))} />
         </Stage>
         <CreamCard title={L("en cada semáforo, a la calle", "at every red light, thrown away")} appear={0.25}><Card /></CreamCard>
       </>;
@@ -321,7 +321,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
     14: ({ dur }) => {
       const d = S(dur);
       return <>
-        <Stage look={closeLook} dur={dur} focusTarget={[STOP_X - 0.4, 0.7, LANE_Z]} cam={cam([STOP_X + 0.6, 2.3, LANE_Z + 4.2], [STOP_X - 0.3, 0.7, LANE_Z], 40, [STOP_X + 0.8, 2.2, LANE_Z + 3.8], [STOP_X - 0.2, 0.7, LANE_Z])}>
+        <Stage look={closeLook} dur={dur} focusTarget={[STOP_X - 0.4, 0.7, LANE_Z]} cam={cam([STOP_X + 0.1, 2.0, LANE_Z + 3.2], [STOP_X - 0.8, 0.8, LANE_Z], 40, [STOP_X + 0.8, 2.2, LANE_Z + 3.8], [STOP_X - 0.2, 0.7, LANE_Z])}>
           <Street sign={false} />
           <CutawayCar pos={[STOP_X, 0, LANE_Z]} spin={(t) => -t * 7} rot={(t) => t * 7} glow={1} flow={1} regen />
           <FlowLine a={[STOP_X - 0.6, 0.95, LANE_Z + 0.75]} b={[STOP_X + 0.6, 0.75, LANE_Z + 0.75]} color="#7dff9a" n={8} speed={0.9} />
@@ -339,7 +339,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
           <DynamoBike pos={[0, 0.16, 3.2]} spin={(t) => -t * (8 - 4 * ramp(t, d * 0.3, d * 0.7))} light={(t) => ramp(t, d * 0.25, d * 0.45)} />
           <Maker pos={[-0.55, 0.16, 3.6]} h={1.7} pose={{ face: "rage", armL: "hold", armR: "hold", talk: false }} />
         </Stage>
-        <Tag text={L("dinamo", "dynamo")} x={0.36} y={0.47} appear={0.3} />
+        <Tag text={L("dinamo", "dynamo")} x={0.3} y={0.4} to={[0.36, 0.5]} appear={0.3} />
         <InfoPill icon="leaf" label={L("recupera", "recovered")} value={tween(0, 22, 0.3, d * 0.85, pct)} bar={(t) => 0.22 * ramp(t, 0.3, d * 0.85)} appear={0.2} y={0.8} />
       </>;
     },
