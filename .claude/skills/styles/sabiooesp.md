@@ -29,6 +29,14 @@ Cadena de 7 eslabones. Cada uno sigue la fórmula **"Pero <problema>. Así que <
 - **Voz:** ~2,8 palabras/s, narrador en 2.ª persona ("le pones", "te subes tú"), presente, frases cortas, analogías caseras (caballo, burro y zanahoria, vaso de agua).
 - **Música:** fondo suave; "[música]" solo al final.
 
+## Medidas de los gráficos (fotogramas a 720×1280)
+- Suelo crema `#fce0c5`, pared `#fdf0d0`, árboles `#b4d670`, asfalto `#7b7b87`.
+- Subtítulos: centro a y ≈ 0,125–0,145, blanco con contorno negro, palabra clave `#ff0608`; la frase se va construyendo palabra a palabra (máx. 2 líneas).
+- Tarjeta crema `#fef7e7` (x 0,04–0,96, y 0,59–0,89) con título en mayúsculas monoespaciadas entre dos filetes.
+- Panel negro `#100f12`, mismo marco; trazos azul `#3ab4f2`, verde `#42c778`, rojo.
+- Pastilla de batería: rectángulo oscuro redondeado (y ≈ 0,8, ancho ≈ 0,5), icono verde, etiqueta pequeña, valor grande y barra verde `#42c778`.
+- Implementado en `src/engine/ExplainerHud.tsx` (ep19).
+
 ## Qué nos llevamos (en nuestro estilo) y qué no
 - **Sí:** la fórmula problema → "así que" → nombre técnico; el estallido del coche en el fotograma 0; el bucle final que vuelve al plano 0; la cámara continua por un solo mundo; el HUD de batería que sube al frenar.
 - **No:** su audio, su texto ni sus analogías literales (caballo, burro, vaso). Escribimos las nuestras con la voz Nebu.

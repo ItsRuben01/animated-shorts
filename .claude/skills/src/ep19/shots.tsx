@@ -1,0 +1,304 @@
+// ep19 — shots, in the visual language of the SabiooEsp reference (styles/sabiooesp.md), without cartoon characters:
+// one bright street world (the inside views too: motor on a wooden stand, cutaway chassis on the road), the
+// build-up captions with red key words, cream diagram cards, black blackboard panels, the dark info pill.
+// 8-piece structure: 1 hook · 2 promise · 3–5 body 1 · 6 loop 1 · 7–8 body 2 · 9 loop 2 · 10–13 body 3 ·
+// 14–16 CTA (15 = comment keyword, 16 = the loop back to frame 0).
+import React from "react";
+import { Stage } from "../engine/Stage";
+import type { V3 } from "../engine/Stage";
+import { CommentCTA, ctaFor, type CtaSpec } from "../engine/CommentCTA";
+import { CBox } from "../engine/kit2";
+import { CreamCard, DarkPanel, Draw, InfoPill, REF, Tag, esInt, tween } from "../engine/ExplainerHud";
+import {
+  Backpack, Board, BrakeDisc, CarBurst, Cell, CellRain, Chassis, DynamoBike, FlowLine, LANE_Z, Motor, Pack,
+  RedCar, RolyPoly, STOP_X, Stilts, Street, useT,
+} from "./sets";
+import { cam, closeLook, ease, punchZoom, ramp, streetLook } from "./world";
+import esShots from "../../episodes/ep19_es/shots.json";
+
+export type Lang = "es" | "en";
+type P = { dur: number };
+
+const X0 = -1.2;
+const brakeX = (T: number) => (t: number) => { const u = Math.min(1, t / T); return X0 + (STOP_X - X0) * (1 - (1 - u) * (1 - u)); };
+// the hook camera (shot 1 start = shot 16 end: the loop)
+const HOOK_CAM = { from: [2.4, 2.0, 7.8] as V3, look: [-0.2, 0.8, LANE_Z] as V3 };
+const pct = (v: number) => `${Math.round(v)} %`;
+
+/** a wooden stand on the sidewalk for the inside views (as in the reference) */
+const Stand: React.FC<{ p: V3; w?: number }> = ({ p, w = 2.4 }) => <>
+  <CBox s={[w, 0.5, 1.4]} p={[p[0], p[1] + 0.25, p[2]]} c="#c29462" k="wood" />
+  {[-1, 1].map((sd) => <CBox key={sd} s={[0.5, 0.3, 1.2]} p={[p[0] + sd * (w / 2 - 0.4), p[1] + 0.65, p[2]]} c="#b08250" k="wood" />)}
+</>;
+const MOTOR_P: V3 = [0.4, 1.95, 3.4];
+
+// ---------- the diagrams on the cards (our own drawings, in the reference's card language) ----------
+const PianoScale: React.FC<{ k: number }> = ({ k }) => {
+  const a = (-6 + 14 * k) * Math.PI / 180; // left (battery) side goes down
+  const L = 300, cx = 450, cy = 300;
+  const lx = cx - L * Math.cos(a), ly = cy + L * Math.sin(a), rx = cx + L * Math.cos(a), ry = cy - L * Math.sin(a);
+  return <Draw zoom={1.08}>
+    <text x={450} y={110} textAnchor="middle" fontSize={72} fontWeight={800} fill={REF.red}>478 kg</text>
+    <path d={`M${cx - 26} 400 L${cx} ${cy} L${cx + 26} 400 Z`} fill={REF.ink} />
+    <line x1={lx} y1={ly} x2={rx} y2={ry} stroke={REF.ink} strokeWidth={6} />
+    <circle cx={cx} cy={cy} r={9} fill="#f2c230" stroke={REF.ink} strokeWidth={3} />
+    <rect x={lx - 80} y={ly - 6} width={160} height={12} fill="#f2c230" stroke={REF.ink} strokeWidth={3} />
+    <rect x={rx - 80} y={ry - 6} width={160} height={12} fill="#f2c230" stroke={REF.ink} strokeWidth={3} />
+    <g transform={`translate(${lx - 60} ${ly - 86})`}>
+      <rect width={120} height={80} fill="#f2b630" stroke={REF.ink} strokeWidth={3} />
+      {Array.from({ length: 12 }).map((_, i) => <circle key={i} cx={15 + (i % 6) * 18} cy={22 + Math.floor(i / 6) * 30} r={7} fill="#2f9fd8" stroke={REF.ink} strokeWidth={1.5} />)}
+    </g>
+    <text x={lx} y={ly - 100} textAnchor="middle" fontSize={22} fontWeight={700} fill={REF.ink}>BATERÍA</text>
+    <g transform={`translate(${rx - 70} ${ry - 92})`}>
+      <path d="M0 40 H90 C120 40 140 20 140 5 L140 0 H0 Z" transform="translate(0 30)" fill={REF.ink} />
+      <rect x={0} y={60} width={60} height={10} fill="#f4f2ea" stroke={REF.ink} strokeWidth={2} />
+      {[8, 120].map((x) => <rect key={x} x={x} y={70} width={8} height={22} fill={REF.ink} />)}
+    </g>
+    <text x={Math.min(rx, 760)} y={ry - 100} textAnchor="middle" fontSize={22} fontWeight={700} fill={REF.ink}>PIANO DE COLA</text>
+  </Draw>;
+};
+
+const HeatCard: React.FC<{ k: number }> = ({ k }) => <Draw>
+  <text x={120} y={170} fontSize={24} fontWeight={700} fill={REF.ink}>ENERGÍA</text>
+  <rect x={120} y={190} width={240} height={46} fill="none" stroke={REF.ink} strokeWidth={4} />
+  <rect x={124} y={194} width={232 * (1 - k)} height={38} fill={REF.blue} />
+  <path d="M390 213 H470" stroke={REF.ink} strokeWidth={5} /><path d="M470 200 L494 213 L470 226 Z" fill={REF.ink} />
+  <circle cx={600} cy={215} r={78} fill="#d9d9de" stroke={REF.ink} strokeWidth={4} />
+  <circle cx={600} cy={215} r={26} fill="#a5a8b2" stroke={REF.ink} strokeWidth={3} />
+  <rect x={565} y={120} width={70} height={42} fill="#f2c230" stroke={REF.ink} strokeWidth={4} />
+  {[0, 1, 2].map((i) => <path key={i} d={`M${700 + i * 40} ${300 - 40 * k} q 14 -24 0 -48 q -14 -24 0 -48`} fill="none" stroke={REF.red} strokeWidth={5} opacity={k} />)}
+  <text x={740} y={360} textAnchor="middle" fontSize={26} fontWeight={800} fill={REF.red} opacity={k}>CALOR</text>
+</Draw>;
+
+const RegenPanel: React.FC<{ t: number }> = ({ t }) => {
+  const dash = -t * 60;
+  const lvl = Math.min(1, 0.55 + t * 0.1);
+  return <Draw>
+    <g transform="translate(760 200)"><circle r={70} fill="none" stroke="#e8e6ea" strokeWidth={6} />
+      <g transform={`rotate(${-t * 120})`}>{[0, 72, 144, 216, 288].map((a) => <line key={a} x1={0} y1={0} x2={60 * Math.cos(a * Math.PI / 180)} y2={60 * Math.sin(a * Math.PI / 180)} stroke="#e8e6ea" strokeWidth={6} />)}</g></g>
+    <text x={760} y={320} textAnchor="middle" fontSize={20} fill="#e8e6ea">RUEDA</text>
+    <path d="M670 200 H560" stroke={REF.green} strokeWidth={5} strokeDasharray="14 10" strokeDashoffset={dash} /><path d="M560 186 L536 200 L560 214 Z" fill={REF.green} />
+    <g transform={`translate(450 200) rotate(${t * 200})`}>
+      <circle r={62} fill="none" stroke="#ff8a3a" strokeWidth={6} strokeDasharray="18 12" />
+      <path d="M-40 0 A40 40 0 0 1 40 0 Z" fill="#e0453a" /><path d="M-40 0 A40 40 0 0 0 40 0 Z" fill="#3a8ee0" />
+    </g>
+    <path d="M370 200 H260" stroke={REF.green} strokeWidth={5} strokeDasharray="14 10" strokeDashoffset={dash} /><path d="M260 186 L236 200 L260 214 Z" fill={REF.green} />
+    <rect x={110} y={130} width={100} height={150} rx={8} fill="none" stroke="#e8e6ea" strokeWidth={5} />
+    <rect x={142} y={116} width={36} height={14} fill="#e8e6ea" />
+    <rect x={118} y={138 + 134 * (1 - lvl)} width={84} height={134 * lvl} fill={REF.green} />
+    <text x={160} y={320} textAnchor="middle" fontSize={20} fill="#e8e6ea">BATERÍA</text>
+    <text x={450} y={330} textAnchor="middle" fontSize={34} fontWeight={800} fill={REF.green}>recarga</text>
+  </Draw>;
+};
+
+const FullPanel: React.FC = () => <Draw>
+  <rect x={330} y={110} width={240} height={150} rx={14} fill="none" stroke={REF.green} strokeWidth={8} />
+  <rect x={570} y={160} width={22} height={50} fill={REF.green} />
+  <rect x={344} y={124} width={212} height={122} rx={6} fill={REF.green} />
+  <text x={450} y={205} textAnchor="middle" fontSize={50} fontWeight={800} fill={REF.panel}>llena</text>
+  {[[220, 150], [250, 230], [690, 140], [660, 240]].map(([x, y], i) => <path key={i} d={`M${x} ${y} l-10 22 h12 l-6 22 l18 -28 h-12 l8 -16 Z`} fill="#f2c230" opacity={0.85} />)}
+  <text x={450} y={330} textAnchor="middle" fontSize={26} fontWeight={700} fill="#e8e6ea">NO CABE MÁS</text>
+</Draw>;
+
+export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
+  const cta = ctaFor(esShots as Array<{ cta?: CtaSpec }>)!;
+  const S = (dur: number) => dur / 30;
+  const L = (es: string, en: string) => (lang === "es" ? es : en);
+  return {
+    // 1 HOOK — frame 0: the red car is already rolling and braking at the red light; the battery pill goes UP
+    1: ({ dur }) => <>
+      <Stage look={streetLook} dur={dur} focusTarget={[STOP_X, 0.9, LANE_Z]} cam={cam(HOOK_CAM.from, HOOK_CAM.look, 42, [3.2, 1.9, 6.4], [1.6, 0.8, LANE_Z])}>
+        <Street />
+        <RedCar x={brakeX(S(dur) * 0.9)} brake={1} />
+      </Stage>
+      <InfoPill label={L("batería", "battery")} value={tween(64, 67, 0.1, S(dur) * 0.9, pct)} bar={(t) => 0.64 + 0.03 * ramp(t, 0.1, S(dur) * 0.9)} appear={-1} y={0.8} />
+    </>,
+
+    // 2 PROMISE — the car bursts into pieces: a plank on four wheels is left, then one cell drops on it
+    2: ({ dur }) => {
+      const Drop: React.FC = () => { const t = useT(); const y = Math.max(0.62, 3.5 - 18 * Math.max(0, t - S(dur) * 0.6) ** 2); return t > S(dur) * 0.6 ? <Cell pos={[STOP_X + 0.4, y, LANE_Z]} s={1.4} /> : null; };
+      return <Stage look={streetLook} dur={dur} focusTarget={[STOP_X, 0.6, LANE_Z]} cam={cam([3.0, 2.4, 8.0], [STOP_X, 0.7, LANE_Z], 42, [3.0, 2.7, 7.0], [STOP_X, 0.6, LANE_Z])}>
+        <Street />
+        <CarBurst x={STOP_X} t0={0.3} />
+        <Board pos={[STOP_X, 0, LANE_Z]} />
+        <Drop />
+      </Stage>;
+    },
+
+    // 3 BODY 1 — one cell can't even move a backpack; it takes 4,416 (they rain onto the plank)
+    3: ({ dur }) => {
+      const d = S(dur);
+      const Shake: React.FC = () => { const t = useT(); const j = t < d * 0.4 ? Math.sin(t * 60) * 0.02 : 0; return <Cell pos={[STOP_X + 0.9 + j, 0.68, LANE_Z]} s={1.4} />; };
+      const Rain: React.FC = () => { const t = useT(); return <CellRain base={[STOP_X - 0.6, 0.55, LANE_Z]} k={ramp(t, d * 0.45, d)} />; };
+      return <>
+        <Stage look={closeLook} dur={dur} focusTarget={[STOP_X, 0.9, LANE_Z]} cam={cam([3.4, 2.4, 6.8], [STOP_X, 0.9, LANE_Z], 42, [3.0, 2.8, 7.4], [STOP_X, 1.1, LANE_Z])}>
+          <Street sign={false} />
+          <Board pos={[STOP_X, 0, LANE_Z]} />
+          <Backpack pos={[STOP_X + 1.0, 0.55, LANE_Z]} s={1.1} />
+          <Shake />
+          <Rain />
+        </Stage>
+        <InfoPill icon="cells" label={L("pilas", "cells")} value={tween(1, 4416, d * 0.5, d * 0.92, esInt)} appear={0.2} y={0.8} w={0.44} />
+      </>;
+    },
+
+    // 4 BODY 1 — together 478 kg: more than a grand piano (the 3D pack on the plank + the cream scale card)
+    4: ({ dur }) => {
+      const d = S(dur);
+      const Card: React.FC = () => { const t = useT(); return <PianoScale k={ease(ramp(t, 0.5, d * 0.8))} />; };
+      return <>
+        <Stage look={closeLook} dur={dur} focusTarget={[STOP_X, 1.0, LANE_Z]} cam={cam([STOP_X + 2.6, 2.6, 6.0], [STOP_X - 0.2, 0.9, LANE_Z], 42, [STOP_X + 2.2, 2.9, 5.6], [STOP_X - 0.2, 1.0, LANE_Z])}>
+          <Street sign={false} />
+          <Board pos={[STOP_X, 0, LANE_Z]} />
+          <Pack pos={[STOP_X - 0.2, 0.55, LANE_Z]} size={[1.6, 0.8, 1.2]} />
+        </Stage>
+        <CreamCard title={L("más que un piano de cola", "more than a grand piano")} appear={0.2}><Card /></CreamCard>
+      </>;
+    },
+
+    // 5 BODY 1 — on top it tips over in the first bend; so the cells go flat on the floor, like a roly-poly's weight
+    5: ({ dur }) => {
+      const d = S(dur), m = d * 0.46;
+      const Tip: React.FC = () => {
+        const t = useT();
+        const roll = t < m ? -0.6 * ease(ramp(t, 0.2, m * 0.85)) : -0.6 * (1 - ease(ramp(t, m, m + 0.5)));
+        const fl = ease(ramp(t, m, m + 0.7));
+        const h = 1.6 * (1 - fl);
+        return <group position={[0, 0, LANE_Z]}>
+          <group rotation={[roll, 0, 0]}>
+            <Board pos={[STOP_X, 0, 0]} />
+            {h > 0.05 ? <group position={[STOP_X, 0, 0]}><Stilts h={h} /></group> : null}
+            <Pack pos={[STOP_X, 0.55 + h, 0]} size={[1.6 + 1.0 * fl, 0.8 - 0.62 * fl, 1.2 + 0.25 * fl]} />
+          </group>
+        </group>;
+      };
+      return <>
+        <Stage look={streetLook} dur={dur} focusTarget={[STOP_X, 1.0, LANE_Z]} cam={cam([STOP_X - 3.6, 2.6, 6.6], [STOP_X + 0.4, 1.0, LANE_Z], 42, [STOP_X - 3.2, 2.4, 6.8], [STOP_X + 0.4, 0.9, LANE_Z])}>
+          <Street sign={false} />
+          <Tip />
+          <RolyPoly pos={[STOP_X + 1.9, 0.16, 3.6]} s={0.75} rock={(t) => (t > m ? Math.sin((t - m) * 7) * 0.5 * Math.exp(-(t - m) * 1.6) : 0)} />
+        </Stage>
+        <Tag text={L("plataforma", "platform")} x={0.5} y={0.6} appear={m + 0.7} />
+      </>;
+    },
+
+    // 6 LOOP 1 — "and step four is the one nobody expects": punch into the empty rear axle of the plank
+    6: ({ dur }) => <Stage look={closeLook} dur={dur} focusTarget={[STOP_X - 1.2, 0.5, LANE_Z + 0.9]} cam={punchZoom(cam([STOP_X - 0.6, 1.6, 5.6], [STOP_X - 1.2, 0.5, LANE_Z + 0.4], 42, [STOP_X - 0.7, 1.4, 5.0], [STOP_X - 1.2, 0.5, LANE_Z + 0.4]), 0.2, 0.18)}>
+      <Street sign={false} />
+      <Board pos={[STOP_X, 0, LANE_Z]} />
+      <Pack pos={[STOP_X, 0.55, LANE_Z]} size={[2.6, 0.18, 1.45]} />
+    </Stage>,
+
+    // 7 BODY 2 — the motor: a magnet turning inside a ring of copper coils, on a wooden stand on the sidewalk
+    7: ({ dur }) => <>
+      <Stage look={closeLook} dur={dur} focusTarget={MOTOR_P} cam={punchZoom(cam([1.0, 2.5, 8.6], [0.4, 1.9, 3.4], 40, [0.7, 2.3, 8.0], [0.4, 1.95, 3.4]), 0.05, 0.1)}>
+        <Street sign={false} />
+        <Stand p={[0.4, 0.16, 3.4]} />
+        <Motor pos={MOTOR_P} s={0.62} rot={(t) => t * 0.8} glow={0.15} />
+      </Stage>
+      <Tag text={L("bobina", "coil")} x={0.66} y={0.36} appear={0.6} />
+      <Tag text={L("imán", "magnet")} x={0.3} y={0.62} appear={0.4} />
+    </>,
+
+    // 8 BODY 2 — the coils light up in turn like a stadium wave; the magnet chases them
+    8: ({ dur }) => {
+      const d = S(dur);
+      const spd = (t: number) => 1.5 + 9 * ease(ramp(t, 0.3, d * 0.85));
+      const ang = (t: number) => { let a = 0; const n = 24; for (let i = 0; i < n; i++) a += spd((t * i) / n) * (t / n); return a; };
+      return <Stage look={closeLook} dur={dur} focusTarget={MOTOR_P} cam={cam([0.5, 2.2, 7.6], [0.4, 1.95, 3.4], 40, [0.2, 2.1, 7.0], [0.4, 1.95, 3.4])}>
+        <Street sign={false} />
+        <Stand p={[0.4, 0.16, 3.4]} />
+        <Motor pos={MOTOR_P} s={0.62} rot={(t) => ang(t) - 0.5} phase={(t) => (ang(t) * 6) / (Math.PI * 2)} glow={1} />
+      </Stage>;
+    },
+
+    // 9 LOOP 2 — "now the weird part: braking": punch into the red light
+    9: ({ dur }) => <Stage look={closeLook} dur={dur} focusTarget={[6.2, 3.8, 4.3]} cam={punchZoom(cam([3.2, 2.6, 9.0], [5.4, 3.0, 4.3], 40, [3.6, 2.8, 8.4], [6.0, 3.6, 4.3]), 0.15, 0.2)}>
+      <Street sign={false} />
+      <RedCar x={(t) => STOP_X - 1.6 + 1.6 * ease(ramp(t, 0, S(dur) * 0.8))} brake={1} />
+    </Stage>,
+
+    // 10 BODY 3 — a normal car squeezes its discs: the energy goes out as heat (disc on the stand + cream card)
+    10: ({ dur }) => {
+      const d = S(dur);
+      const Card: React.FC = () => { const t = useT(); return <HeatCard k={ease(ramp(t, 0.3, d * 0.85))} />; };
+      return <>
+        <Stage look={closeLook} dur={dur} focusTarget={[0.4, 2.0, 3.4]} cam={cam([0.8, 2.3, 7.4], [0.4, 1.6, 3.4], 40, [0.6, 2.2, 6.8], [0.4, 1.7, 3.4])}>
+          <Street sign={false} />
+          <Stand p={[0.4, 0.16, 3.4]} />
+          <BrakeDisc pos={[0.4, 2.0, 3.4]} s={0.75} spin={(t) => -t * 14 * (1 - ease(ramp(t, 0.3, d * 0.8)))} squeeze={(t) => ramp(t, 0.2, 0.5)} heat={(t) => ease(ramp(t, 0.3, d * 0.85))} />
+        </Stage>
+        <CreamCard title={L("en cada frenazo", "every time you brake")} appear={0.25}><Card /></CreamCard>
+      </>;
+    },
+
+    // 11 BODY 3 — lift off the pedal and the motor runs backwards: now the wheels turn the magnet (cutaway chassis)
+    11: ({ dur }) => {
+      const Panel: React.FC = () => { const t = useT(); return <RegenPanel t={t} />; };
+      return <>
+        <Stage look={closeLook} dur={dur} focusTarget={[STOP_X - 1.0, 0.9, LANE_Z]} cam={cam([STOP_X + 0.4, 2.2, LANE_Z + 3.6], [STOP_X - 0.6, 0.8, LANE_Z], 40, [STOP_X + 0.1, 2.0, LANE_Z + 3.2], [STOP_X - 0.8, 0.8, LANE_Z])}>
+          <Street sign={false} />
+          <group position={[STOP_X, 0, LANE_Z]}><Chassis spin={(t) => -t * 9} rot={(t) => t * 9} glow={0.25} regen /></group>
+          <FlowLine a={[STOP_X - 1.45, 0.33, LANE_Z + 1.25]} b={[STOP_X - 1.0, 0.95, LANE_Z + 0.75]} color="#5ad8ff" n={6} />
+        </Stage>
+        <DarkPanel title={L("al revés", "in reverse")} appear={0.3}><Panel /></DarkPanel>
+      </>;
+    },
+
+    // 12 BODY 3 — the magnet sweeps past the coils, makes current, and it flows back into the pack: 59 % → 63 %
+    12: ({ dur }) => {
+      const d = S(dur);
+      return <>
+        <Stage look={closeLook} dur={dur} focusTarget={[STOP_X - 0.4, 0.7, LANE_Z]} cam={cam([STOP_X + 0.6, 2.3, LANE_Z + 4.2], [STOP_X - 0.3, 0.7, LANE_Z], 40, [STOP_X + 0.8, 2.2, LANE_Z + 3.8], [STOP_X - 0.2, 0.7, LANE_Z])}>
+          <Street sign={false} />
+          <group position={[STOP_X, 0, LANE_Z]}><Chassis spin={(t) => -t * 7} rot={(t) => t * 7} glow={1} flow={1} regen /></group>
+          <FlowLine a={[STOP_X - 0.6, 0.95, LANE_Z + 0.75]} b={[STOP_X + 0.6, 0.75, LANE_Z + 0.75]} color="#7dff9a" n={8} speed={0.9} />
+        </Stage>
+        <InfoPill label={L("batería", "battery")} value={tween(59, 63, 0.4, d * 0.9, pct)} bar={(t) => 0.59 + 0.04 * ramp(t, 0.4, d * 0.9)} appear={0.2} y={0.8} />
+      </>;
+    },
+
+    // 13 BODY 3 — making it costs effort, like a bike dynamo: that's what brakes. 22 % recovered
+    13: ({ dur }) => {
+      const d = S(dur);
+      return <>
+        <Stage look={closeLook} dur={dur} focusTarget={[0.5, 1.0, 3.2]} cam={cam([2.2, 1.9, 8.2], [0.5, 1.0, 3.2], 42, [1.8, 1.8, 7.6], [0.5, 1.0, 3.2])}>
+          <Street sign={false} />
+          <DynamoBike pos={[0, 0.16, 3.2]} spin={(t) => -t * (8 - 4 * ramp(t, d * 0.3, d * 0.7))} light={(t) => ramp(t, d * 0.25, d * 0.45)} />
+        </Stage>
+        <Tag text={L("dinamo", "dynamo")} x={0.36} y={0.47} appear={0.3} />
+        <InfoPill icon="leaf" label={L("recupera", "recovered")} value={tween(0, 22, 0.3, d * 0.85, pct)} bar={(t) => 0.22 * ramp(t, 0.3, d * 0.85)} appear={0.2} y={0.8} />
+      </>;
+    },
+
+    // 14 CTA (close the loop) — careful: at 100 % it brakes less; it isn't broken, there's no room left
+    14: ({ dur }) => {
+      const d = S(dur);
+      return <>
+        <Stage look={streetLook} dur={dur} focusTarget={[STOP_X, 0.9, LANE_Z]} cam={cam([3.4, 2.4, 8.4], [1.4, 0.9, LANE_Z], 42, [4.0, 2.4, 8.0], [2.6, 0.9, LANE_Z])}>
+          <Street />
+          <RedCar x={(t) => X0 + (STOP_X + 1.2 - X0) * (1 - (1 - Math.min(1, t / (d * 0.95))) ** 1.4)} brake={1} />
+        </Stage>
+        <DarkPanel title={L("batería al 100 %", "battery at 100 %")} appear={0.3}><FullPanel /></DarkPanel>
+      </>;
+    },
+
+    // 15 CTA — comment keyword: the phone on the sidewalk types «FRENO», sends it, the reply lands
+    15: ({ dur }) => <Stage look={streetLook} dur={dur} cam={cam([0.3, 2.6, 9.6], [0.3, 2.5, 4.2], 40, [0.3, 2.55, 9.2], [0.3, 2.5, 4.2])}>
+      <Street sign={false} />
+      <RedCar x={STOP_X - 1.0} />
+      <CommentCTA keyword={cta.keyword} reply={cta.reply} channel={cta.channel} mode={cta.mode} lang={lang} position={[0.3, 2.15, 4.2]} />
+    </Stage>,
+
+    // 16 CTA (loop) — the pieces fly back together into the red car, ending on the exact framing of frame 0
+    16: ({ dur }) => {
+      const d = S(dur);
+      const re = d * 0.55;
+      const Car2: React.FC = () => { const t = useT(); return t < re ? <CarBurst x={X0} t0={0.05} reverse dur={re - 0.05} /> : <RedCar x={X0} />; };
+      return <Stage look={streetLook} dur={dur} focusTarget={[X0, 0.9, LANE_Z]} cam={cam([3.6, 2.4, 8.2], [0.6, 0.9, LANE_Z], 42, HOOK_CAM.from, HOOK_CAM.look)}>
+        <Street />
+        <Car2 />
+      </Stage>;
+    },
+  };
+};

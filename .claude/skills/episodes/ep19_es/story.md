@@ -5,6 +5,9 @@ Short vertical (1080×1920, 30 fps), 16 planos, 8 piezas de retención, subtítu
 **Lo que se copia:** la estructura (cadena «pero <problema> → así que <solución>», el coche que se desmonta en el fotograma 0, el giro «el motor funciona al revés», el consejo de la batería al 100 % y el bucle final).
 **Lo que no se copia:** su audio, su texto ni sus analogías (caballo, burro y zanahoria, vaso de agua). El texto, las analogías (piano de cola, tentetieso, la ola del estadio, dinamo de bici) y la voz (Nebu) son nuestros. La duración se recorta de 146 s a ≤ 60 s.
 
+## Estilo visual (decisión del usuario, 2026-12-09)
+Se copia el **estilo visual completo de la referencia, sin personajes de dibujos** y lo más realista posible: un solo mundo luminoso (calle con suelo crema), también para los planos de dentro (motor sobre un soporte de madera, chasis abierto en la calle); subtítulos que se construyen palabra a palabra con la palabra clave en rojo (`BuildCaptions`); tarjetas crema con dibujo de línea, paneles negros tipo pizarra, pastilla oscura de batería y etiquetas «● nombre» (`src/engine/ExplainerHud.tsx`). Sin `HookTitle` ni tarjetas `? ? ? ?`. Medidas en `styles/sabiooesp.md`. El texto y la voz siguen siendo propios.
+
 ## Performance brief (de insights/playbook.md, 2026-12-09)
 - **Duración objetivo:** 50–58 s (máx. 60 s, bloqueo). 179 palabras habladas: medir en `timing.json` y recortar palabras si pasa de 60 s.
 - **Gancho:** 6 palabras («Este coche se carga… mientras frena.»), debe acabar antes de 2,5 s. Ángulo: *rompe-patrón* (el número de batería **sube** al frenar). Sin frase puente. La 2.ª frase ya enseña algo: el coche se desmonta en piezas.
