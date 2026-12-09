@@ -4,6 +4,7 @@ import { BuildCaptions } from "../engine/ExplainerHud";
 import esShots from "../../episodes/ep19_es/shots.json";
 import esTiming from "../../episodes/ep19_es/timing.json";
 import { makeShots, type Lang } from "./shots";
+import { AssetGate } from "./assets";
 
 // ep19 — el coche que se carga mientras frena (Short ES; EN can be added by copying ep17's bilingual pattern)
 export const TAIL = 0.7;
@@ -24,7 +25,7 @@ export const shotSpans = (fps: number, lang: Lang = "es") =>
 
 const ShotView: React.FC<{ id: number; dur: number }> = ({ id, dur }) => {
   const Shot = SHOTS.es[id];
-  return Shot ? <Shot dur={dur} /> : null;
+  return Shot ? <AssetGate><Shot dur={dur} /></AssetGate> : null;
 };
 
 type EpisodeProps = { captions?: boolean; music?: boolean; audio?: boolean };

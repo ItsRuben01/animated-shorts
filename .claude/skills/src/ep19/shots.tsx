@@ -27,7 +27,7 @@ type Pose = { face?: Expression; armL?: Arm; armR?: Arm; look?: number; talk?: b
 const Maker: React.FC<{ pos: V3; h?: number; pose?: Pose }> = ({ pos, h = 1.8, pose = {} }) => (
   <Toon spec={maker} pos={pos} h={h} seed={19} pose={{ armL: "down", armR: "down", talk: true, ...pose }} />
 );
-const SIDE: V3 = [2.3, 0.16, 4.3]; // the maker's spot on the near sidewalk in the hook / loop framing
+const SIDE: V3 = [2.9, 0.16, 5.3]; // the maker's spot on the near sidewalk in the hook / loop framing
 
 const X0 = -1.2;
 const brakeX = (T: number) => (t: number) => { const u = Math.min(1, t / T); return X0 + (STOP_X - X0) * (1 - (1 - u) * (1 - u)); };
@@ -234,7 +234,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
 
     // 7 BODY 2 — the motor: a magnet turning inside a ring of copper coils, on a wooden stand on the sidewalk
     7: ({ dur }) => <>
-      <Stage look={closeLook} dur={dur} focusTarget={MOTOR_P} cam={punchZoom(cam([1.0, 2.5, 8.6], [0.4, 1.9, 3.4], 40, [0.7, 2.3, 8.0], [0.4, 1.95, 3.4]), 0.05, 0.1)}>
+      <Stage look={closeLook} dur={dur} focusTarget={MOTOR_P} cam={punchZoom(cam([4.4, 2.8, 7.8], [0.2, 1.8, 2.6], 40, [3.8, 2.6, 7.4], [0.2, 1.85, 2.6]), 0.05, 0.1)}>
         <Street sign={false} />
         <Stand p={[0.4, 0.16, 3.4]} />
         <Motor pos={MOTOR_P} s={0.62} rot={(t) => t * 0.8} glow={0.15} />

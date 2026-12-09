@@ -10,6 +10,7 @@ import type { V3 } from "../engine/Stage";
 import { LAYER_FX } from "../engine/Stage";
 import { useT } from "../ep6/sets";
 import { ease, ramp } from "./world";
+import { CarGLB, CreamPaving, Facade, MotorHousing, useOak } from "./assets";
 
 export { useT };
 type N = number | ((t: number) => number);
@@ -63,9 +64,11 @@ export const SeriesSign: React.FC<{ pos?: V3; s?: number; rotY?: number }> = ({ 
   );
 };
 
-export const Street: React.FC<{ red?: N; sign?: boolean }> = ({ red = 1, sign = true }) => (
+export const Street: React.FC<{ red?: N; sign?: boolean; facade?: boolean }> = ({ red = 1, sign = true, facade = true }) => (
   <>
     <TownEnv seed={4} />
+    <CreamPaving />
+    {facade ? <Facade /> : null}
     <TrafficLight red={red} />
     {sign ? <SeriesSign /> : null}
   </>
@@ -74,10 +77,10 @@ export const Street: React.FC<{ red?: N; sign?: boolean }> = ({ red = 1, sign = 
 /** brake lights as glowing quads at the back of the hatch (car coordinates, rear = -x) */
 const BrakeGlow: React.FC<{ on: number }> = ({ on }) => on <= 0 ? null : (
   <>
-    {[-1, 1].map((sd) => <mesh key={sd} position={[-2.17, 0.8, sd * 0.58]} rotation={[0, -Math.PI / 2, 0]} layers={LAYER_FX}>
+    {[-1, 1].map((sd) => <mesh key={sd} position={[-2.37, 0.88, sd * 0.6]} rotation={[0, -Math.PI / 2, 0]} layers={LAYER_FX}>
       <planeGeometry args={[0.36, 0.17]} /><meshBasicMaterial color="#ff2a1a" toneMapped={false} transparent opacity={on} />
     </mesh>)}
-    <GlowBulb p={[-2.35, 0.8, 0]} r={0.01} c="#ff2a1a" intensity={6 * on} dist={4} halo={0.6 * on} />
+    <GlowBulb p={[-2.5, 0.88, 0]} r={0.01} c="#ff2a1a" intensity={6 * on} dist={4} halo={0.6 * on} />
   </>
 );
 
@@ -86,9 +89,9 @@ export const RedCar: React.FC<{ x: N; brake?: N; z?: number; spinK?: number }> =
   const t = useT();
   const xx = num(x, t);
   return (
-    <Car pos={[xx, 0, z]} model="hatch" color={RED} spin={(-xx / 0.33) * spinK} plate="19 EV">
+    <CarGLB pos={[xx, 0, z]} spin={(xx / 0.36) * spinK}>
       <BrakeGlow on={num(brake, t)} />
-    </Car>
+    </CarGLB>
   );
 };
 
@@ -97,7 +100,7 @@ export const CarBurst: React.FC<{ x: number; t0: number; reverse?: boolean; dur?
   const t = useT();
   const k0 = ramp(t, t0, t0 + dur);
   const k = reverse ? 1 - k0 : k0;               // 0 = whole car, 1 = fully burst
-  if ((!reverse && t < t0) || (reverse && k0 >= 1)) return <Car pos={[x, 0, LANE_Z]} model="hatch" color={RED} plate="19 EV" />;
+  if ((!reverse && t < t0) || (reverse && k0 >= 1)) return <CarGLB pos={[x, 0, LANE_Z]} />;
   const pieces = Array.from({ length: 34 }).map((_, i) => {
     const a = hash(i) * Math.PI * 2, up = 2.5 + hash(i + 7) * 4.5, out = 2 + hash(i + 3) * 4;
     const tt = k * dur;
@@ -117,14 +120,17 @@ export const CarBurst: React.FC<{ x: number; t0: number; reverse?: boolean; dur?
 };
 
 // ---------- the plank on wheels ----------
-export const Board: React.FC<{ pos?: V3; roll?: number; spin?: number; len?: number; w?: number }> = ({ pos = [0, 0, LANE_Z], roll = 0, spin = 0, len = 3.4, w = 1.6 }) => (
+export const Board: React.FC<{ pos?: V3; roll?: number; spin?: number; len?: number; w?: number }> = ({ pos = [0, 0, LANE_Z], roll = 0, spin = 0, len = 3.4, w = 1.6 }) => {
+  const oak = useOak();
+  return (
   <group position={pos} rotation={[roll, 0, 0]}>
-    {[-1, 0, 1].map((i) => <CBox key={i} s={[len, 0.1, w / 3 - 0.03]} p={[0, 0.5, i * (w / 3)]} c={["#b88a58", "#c29462", "#b08250"][i + 1]} k="wood" />)}
+    {[-2, -1, 0, 1, 2].map((i) => <mesh key={i} position={[0, 0.5, i * (w / 5)]} material={oak} castShadow receiveShadow><boxGeometry args={[len, 0.1, w / 5 - 0.025]} /></mesh>)}
     {[-1, 1].map((sd) => <CBox key={"b" + sd} s={[0.12, 0.08, w + 0.2]} p={[sd * (len / 2 - 0.5), 0.42, 0]} c="#8a6a48" k="wood" />)}
     {[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => <group key={a + ":" + b} position={[a * (len / 2 - 0.5), 0.31, b * (w / 2 + 0.12)]}><CarWheel r={0.31} w={0.2} spin={spin} /></group>)}
     <ContactShadow pos={[0, 0.02, 0]} size={4} opacity={0.35} />
   </group>
-);
+  );
+};
 
 // ---------- cells and pack ----------
 export const Cell: React.FC<{ pos?: V3; s?: number; rot?: V3 }> = ({ pos = [0, 0, 0], s = 1, rot = [0, 0, Math.PI / 2] }) => (
@@ -268,6 +274,7 @@ export const Motor: React.FC<{ pos?: V3; s?: number; rot?: N; phase?: N; glow?: 
         {/* 6 radial lugs on the outer ring (top, bottom and the four diagonals) */}
         {[0, 1, 2, 3, 4, 5].map((i) => { const la = Math.PI / 6 + (i * Math.PI) / 3; return <CBox key={"f" + i} s={[0.42, 0.34, 0.62]} p={[Math.cos(la) * 1.78, Math.sin(la) * 1.78, -0.12]} r={[0, 0, la]} c="#5d6573" metal={0.55} rough={0.45} />; })}
         <CBox s={[1.6, 0.3, 1.2]} p={[0, -1.85, -0.2]} c="#3a4250" />
+        <MotorHousing pos={[0, -0.15, -1.9]} s={3.1} />
       </> : null}
       {/* coils */}
       {Array.from({ length: n }).map((_, i) => {
