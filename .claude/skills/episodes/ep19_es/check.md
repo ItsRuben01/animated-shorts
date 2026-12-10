@@ -48,8 +48,8 @@ Fecha: 2026-12-10 · **Nota: 95/100** · **PUBLICABLE CON DUDAS: justifica los a
 | ✅ | Vídeo | 1080×1920 (9:16) | 1080×1920, 30/1 fps |
 | ✅ | Vídeo | Tiene audio | ok |
 | ✅ | Vídeo | Duración del render = timing.json (+ cola) | 60.4 s vs 59.7 s |
-| ✅ | Vídeo | Volumen -16 a -12 LUFS (las apps normalizan a ≈ -14) | -13.7 LUFS |
-| ✅ | Vídeo | Pico real ≤ -1 dBTP | -1.6 dBTP |
+| ✅ | Vídeo | Volumen -16 a -12 LUFS (las apps normalizan a ≈ -14) | -13.6 LUFS |
+| ✅ | Vídeo | Pico real ≤ -1 dBTP | -1.5 dBTP |
 | ✅ | Gancho | Fotograma 0 con imagen (sin negro ni fundido) | luminancia media 153/255 |
 | ✅ | Retención | La imagen cambia al menos cada 2 s | ok |
 | ⚠️ | Vídeo | Hoja de control generada | ffmpeg no pudo generarla |

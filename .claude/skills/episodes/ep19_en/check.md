@@ -49,7 +49,7 @@ Fecha: 2026-12-10 · **Nota: 92/100** · **PUBLICABLE CON DUDAS: justifica los a
 | ✅ | Vídeo | Tiene audio | ok |
 | ✅ | Vídeo | Duración del render = timing.json (+ cola) | 59.9 s vs 59.2 s |
 | ✅ | Vídeo | Volumen -16 a -12 LUFS (las apps normalizan a ≈ -14) | -14.2 LUFS |
-| ✅ | Vídeo | Pico real ≤ -1 dBTP | -1.6 dBTP |
+| ✅ | Vídeo | Pico real ≤ -1 dBTP | -1.5 dBTP |
 | ✅ | Gancho | Fotograma 0 con imagen (sin negro ni fundido) | luminancia media 151/255 |
 | ✅ | Retención | La imagen cambia al menos cada 2 s | ok |
 | ⚠️ | Vídeo | Hoja de control generada | ffmpeg no pudo generarla |
