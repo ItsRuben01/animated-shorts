@@ -82,8 +82,32 @@ if (S.sync === "cuts") {
   const hat = (open = false) => hp(noise(open ? 0.16 : 0.035, (t, d) => Math.exp(-t * (open ? 18 : 90))), 7000);
   const pad = (ch, dur) => { const o = new Float32Array(Math.round(dur * SR)); for (const nn of ch) { const s1 = saw(semi(nn), dur, 900, 0.4); for (let i = 0; i < o.length; i++) o[i] += s1[i] * Math.min(1, i / (0.25 * SR), (o.length - i) / (0.3 * SR)); } return o; };
   const riser = (dur) => lowpass(noise(dur, (t, d) => (t / d) ** 2), 5000);
+  // "style": "lab" (ep19+) — clean, curious engineering bed: warm pulsed bass in 8ths, marimba arpeggio, light
+  // percussion (soft kick 1/3, rim 2/4, shaker 16ths). Major I–V–vi–IV, same beat grid, cut hits and breaks.
+  const lab = S.style === "lab";
+  const marimba = (f, dur = 0.7) => { const n = Math.round(dur * SR), o = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const t = i / SR; o[i] = (Math.sin(2 * Math.PI * f * t) * Math.exp(-t * 6.5) + 0.32 * Math.sin(2 * Math.PI * f * 3.93 * t) * Math.exp(-t * 26) + 0.12 * Math.sin(2 * Math.PI * f * 9.2 * t) * Math.exp(-t * 60)) * Math.min(1, t * 900); }
+    return o; };
+  const wbass = (f, dur) => { const n = Math.round(dur * SR), o = new Float32Array(n); let p = 0;
+    for (let i = 0; i < n; i++) { const t = i / SR; p = (p + f / SR) % 1; o[i] = (Math.sin(2 * Math.PI * p) * 0.8 + (p * 2 - 1) * 0.25) * Math.exp(-t * 5) * Math.min(1, t * 400, (n - i) / (0.02 * SR)); }
+    return lowpass(lowpass(o, 520), 700); };
+  const softKick = () => tone(95, 48, 0.28, 13);
+  const rim = () => { const x = noise(0.05, (t) => Math.exp(-t * 120)); const l = lowpass(x, 3600), h = lowpass(l, 1400); return l.map((v, i) => (v - h[i]) * 1.6); };
+  const shaker = () => { const x = noise(0.05, (t) => Math.exp(-t * 70) * Math.min(1, t * 2000)); const l = lowpass(x, 6000); return x.map((v, i) => v - l[i] * 0.85); };
   for (let i = 0; i < beats.length; i++) {
     const { t, len, cut } = beats[i], bar = Math.floor(i / 4), pos = i % 4, ch = drive ? dprog[bar % 4] : prog[bar % 4];
+    if (lab) {
+      if (cut != null) { addM(softKick(), t, 0.95 * hitGain); addM(wbass(semi(ch[0] - 24), Math.min(0.9, len * 1.4)), t, 0.8 * hitGain); addM(marimba(semi(ch[0] + 12), 0.9), t, 0.22 * hitGain); }
+      if (muted.has(i)) continue;
+      if ((pos === 0 || pos === 2) && cut == null) addM(softKick(), t, pos === 0 ? 0.8 : 0.6);
+      if (pos === 1 || pos === 3) addM(rim(), t, 0.32, 0.1);
+      for (let e = 0; e < 4; e++) addM(shaker(), t + (e * len) / 4, e % 2 ? 0.05 : 0.09, -0.25);
+      for (let e = 0; e < 2; e++) addM(wbass(semi(ch[0] - 24 + (e && pos === 3 ? 7 : 0)), len * 0.45), t + (e * len) / 2, cut != null && e === 0 ? 0 : 0.55);
+      const arp = [ch[0], ch[1], ch[2], ch[1]];
+      for (let e = 0; e < 2; e++) addM(marimba(semi(arp[(pos * 2 + e) % 4] + 12), 0.6), t + (e * len) / 2, 0.24, e ? 0.28 : -0.28);
+      if (bar % 2 === 1 && (pos === 1 || pos === 3)) { mel = Math.max(2, Math.min(scale.length - 1, mel + Math.floor(rnd() * 3) - 1)); addM(marimba(semi(scale[mel] + 24), 0.8), t + len * 0.5, 0.13, 0.15); }
+      continue;
+    }
     if (drive) {
       if (cut != null) { addM(kick(), t, 1.0 * hitGain); addM(k808(semi(ch[0] - 24), Math.min(1.2, len * 1.6)), t, 0.75 * hitGain); }
       if (cut != null && breaks.has(cut) && i - 1 - breakBeats >= 0) { const b0 = beats[i - 1 - breakBeats].t; addM(riser(t - b0), b0, 0.22); }

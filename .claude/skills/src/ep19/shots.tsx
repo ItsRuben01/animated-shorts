@@ -12,6 +12,7 @@ import type { V3 } from "../engine/Stage";
 import { CommentCTA, ctaFor, type CtaSpec } from "../engine/CommentCTA";
 import { CBox } from "../engine/kit2";
 import { CarGLB, Model } from "./assets";
+import { Bicycle, GearTrain, GUN_TAIL } from "./mech";
 import { CreamCard, DarkPanel, Draw, InfoPill, REF, Tag, esInt, tween } from "../engine/ExplainerHud";
 import {
   Backpack, Board, BrakeDisc, BrakeWheel, CarBurst, Cell, CellRain, ChargePost, CutawayCar, DynamoBike, GearPair, FlowLine, LANE_Z, Motor, Pack,
@@ -35,6 +36,9 @@ const brakeX = (T: number) => (t: number) => { const u = Math.min(1, t / T); ret
 // the hook camera (shot 1 start = shot 16 end: the loop)
 const HOOK_CAM = { from: [2.4, 2.0, 7.8] as V3, look: [-0.2, 0.8, LANE_Z] as V3 };
 const pct = (v: number) => `${Math.round(v)} %`;
+
+/** shot 12: the parked car whose front wheel disc heats up as it brakes */
+const HotCar: React.FC<{ x: number; d: number }> = ({ x, d }) => { const t = useT(); return <CarGLB pos={[x, 0, LANE_Z]} spin={-t * 10 * (1 - ease(ramp(t, 0.3, d * 0.8)))} heat={ease(ramp(t, 0.3, d * 0.85))} />; };
 
 /** a wooden stand on the sidewalk for the inside views (as in the reference) */
 const Stand: React.FC<{ p: V3; w?: number }> = ({ p, w = 2.4 }) => <>
@@ -264,7 +268,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
           <Street sign={false} />
           <Stand p={[0.4, 0.16, 3.4]} w={3.2} />
           <Motor pos={[1.3, 1.95, 3.0]} s={0.5} rot={(t) => t * 9} phase={(t) => t * 9 * 6 / (Math.PI * 2)} glow={0.8} />
-          <GearPair pos={[0.2, 1.95, 3.8]} s={0.62} rot={(t) => -t * 6} ratio={3} />
+          <GearTrain pos={[1.3 - 0.95 * 0.62, 1.95 - 0.95 * 0.62, 3.0 + 0.5]} s={0.62} rot={(t) => -t * 6} />
         </Stage>
         <InfoPill icon="clock" label={L("vueltas", "turns")} value={() => L("motor 9 · rueda 1", "motor 9 · wheel 1")} bar={(t) => 0.6 * ramp(t, 0.3, d * 0.8)} barColor="#3ab4f2" appear={0.3} y={0.8} w={0.56} />
       </>;
@@ -275,10 +279,10 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
       const d = S(dur);
       const Panel: React.FC = () => { const t = useT(); return <ACPanel t={t} k={ease(ramp(t, d * 0.4, d * 0.9))} />; };
       return <>
-        <Stage look={streetLook} dur={dur} focusTarget={[STOP_X - 1.6, 0.9, LANE_Z]} cam={cam([STOP_X - 1.2, 2.9, 7.8], [STOP_X - 3.3, 0.35, LANE_Z + 1.0], 42, [STOP_X - 1.6, 2.7, 7.4], [STOP_X - 3.3, 0.35, LANE_Z + 1.0])}>
+        <Stage look={streetLook} dur={dur} focusTarget={[STOP_X - 1.6, 0.9, LANE_Z]} cam={cam([STOP_X - 1.6, 2.2, 6.4], [STOP_X - 2.6, 0.5, LANE_Z + 1.2], 42, [STOP_X - 1.9, 2.1, 6.1], [STOP_X - 2.6, 0.5, LANE_Z + 1.2])}>
           <Street sign={false} />
-          <RedCar x={STOP_X} />
-          <ChargePost p={[STOP_X - 4.2, 0.16, 4.3]} to={[STOP_X - 2.3, 0.82, LANE_Z + 0.62]} />
+          <RedCar x={STOP_X} charge />
+          <ChargePost p={[STOP_X - 4.2, 0.16, 4.3]} to={[STOP_X + GUN_TAIL[0], GUN_TAIL[1], LANE_Z + GUN_TAIL[2]]} />
         </Stage>
         <DarkPanel title={L("el cargador la ordena", "the charger lines it up")} appear={0.3}><Panel /></DarkPanel>
       </>;
@@ -297,8 +301,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
       return <>
         <Stage look={closeLook} dur={dur} focusTarget={[STOP_X, 0.4, LANE_Z + 0.8]} cam={cam([STOP_X + 0.4, 0.75, LANE_Z + 3.1], [STOP_X - 0.05, 0.42, LANE_Z + 0.8], 40, [STOP_X + 0.25, 0.7, LANE_Z + 2.7], [STOP_X - 0.05, 0.42, LANE_Z + 0.8])}>
           <Street sign={false} city />
-          <CarGLB pos={[STOP_X - 1.59, 0, LANE_Z]} hide={["FRW"]} />
-          <BrakeWheel pos={[STOP_X, 0.36, LANE_Z + 0.79]} s={1.0} spin={(t) => -t * 10 * (1 - ease(ramp(t, 0.3, d * 0.8)))} heat={(t) => ease(ramp(t, 0.3, d * 0.85))} />
+          <HotCar x={STOP_X - 1.59} d={d} />
         </Stage>
         <CreamCard title={L("en cada semáforo, a la calle", "at every red light, thrown away")} appear={0.25}><Card /></CreamCard>
       </>;
@@ -336,7 +339,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
       return <>
         <Stage look={closeLook} dur={dur} focusTarget={[0.5, 1.0, 3.2]} cam={cam([2.2, 1.9, 8.2], [0.5, 1.0, 3.2], 42, [1.8, 1.8, 7.6], [0.5, 1.0, 3.2])}>
           <Street sign={false} city />
-          <DynamoBike pos={[0, 0.16, 3.2]} spin={(t) => -t * (8 - 4 * ramp(t, d * 0.3, d * 0.7))} light={(t) => ramp(t, d * 0.25, d * 0.45)} />
+          <Bicycle pos={[0.05, 0.16, 3.2]} s={1.05} spin={(t) => -t * (8 - 4 * ramp(t, d * 0.3, d * 0.7))} light={(t) => ramp(t, d * 0.25, d * 0.45)} />
           <Maker pos={[-0.55, 0.16, 3.6]} h={1.7} pose={{ face: "rage", armL: "hold", armR: "hold", talk: false }} />
         </Stage>
         <Tag text={L("dinamo", "dynamo")} x={0.3} y={0.4} to={[0.36, 0.5]} appear={0.3} />

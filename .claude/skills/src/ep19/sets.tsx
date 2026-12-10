@@ -11,6 +11,7 @@ import { LAYER_FX } from "../engine/Stage";
 import { useT } from "../ep6/sets";
 import { ease, ramp } from "./world";
 import { CarGLB, CityRow, CreamPaving, Facade, Model, MotorHousing, useOak } from "./assets";
+import { MotorPro } from "./mech";
 
 export { useT };
 type N = number | ((t: number) => number);
@@ -104,11 +105,11 @@ const BrakeGlow: React.FC<{ on: number }> = ({ on }) => on <= 0 ? null : (
 );
 
 /** the red car. x(t) = position of its centre along the lane, brake(t) 0..1 lights */
-export const RedCar: React.FC<{ x: N; brake?: N; z?: number; spinK?: number }> = ({ x, brake = 0, z = LANE_Z, spinK = 1 }) => {
+export const RedCar: React.FC<{ x: N; brake?: N; z?: number; spinK?: number; charge?: boolean }> = ({ x, brake = 0, z = LANE_Z, spinK = 1, charge = false }) => {
   const t = useT();
   const xx = num(x, t);
   return (
-    <CarGLB pos={[xx, 0, z]} spin={(xx / 0.36) * spinK}>
+    <CarGLB pos={[xx, 0, z]} spin={(xx / 0.36) * spinK} charge={charge}>
       <BrakeGlow on={num(brake, t)} />
     </CarGLB>
   );
@@ -329,7 +330,7 @@ export const Stilts: React.FC<{ h: number; w?: number; d?: number }> = ({ h, w =
 // ---------- the motor: a N/S magnet inside a ring of copper coils ----------
 /** rot(t): rotor angle (rad). phase(t): which coil is lit (continuous, 6 coils). glow(t): 0..1 overall coil brightness
  *  regen: coils glow green-blue (making current) instead of orange (being fed) */
-export const Motor: React.FC<{ pos?: V3; s?: number; rot?: N; phase?: N; glow?: N; regen?: boolean; housing?: boolean; rotY?: number }> = ({
+export const MotorOld: React.FC<{ pos?: V3; s?: number; rot?: N; phase?: N; glow?: N; regen?: boolean; housing?: boolean; rotY?: number }> = ({
   pos = [0, 0, 0], s = 1, rot = 0, phase = -1, glow = 0, regen = false, housing = true, rotY = 0,
 }) => {
   const t = useT();
@@ -379,6 +380,9 @@ const RotorLetters: React.FC = () => {
   }, []);
   return <mesh position={[0, 0, 0.2]} rotation={[0, 0, -Math.PI / 2]}><planeGeometry args={[1.5, 1.5]} /><meshBasicMaterial map={tex} transparent toneMapped={false} /></mesh>;
 };
+
+/** the detailed motor (mech.tsx); same props as before, `housing` kept for compatibility */
+export const Motor: React.FC<{ pos?: V3; s?: number; rot?: N; phase?: N; glow?: N; regen?: boolean; housing?: boolean; rotY?: number; box?: boolean }> = ({ housing: _h, ...p }) => <MotorPro {...p} />;
 
 // ---------- brake disc (close-up) ----------
 export const BrakeDisc: React.FC<{ pos?: V3; s?: number; heat?: N; squeeze?: N; spin?: N }> = ({ pos = [0, 0, 0], s = 1, heat = 0, squeeze = 0, spin = 0 }) => {
@@ -436,7 +440,7 @@ export const Chassis: React.FC<{ pos?: V3; spin?: N; rot?: N; glow?: N; flow?: n
       {wheels ? [[-1.45, 1], [-1.45, -1], [1.5, 1], [1.5, -1]].map(([x, sd]) => <group key={x + ":" + sd} position={[x, 0.33, sd * 1.0]}><CarWheel r={0.33} w={0.22} spin={sp} /></group>) : null}
       <CCyl r={0.05} h={2.1} p={[-1.45, 0.33, 0]} rot={[Math.PI / 2, 0, 0]} c="#c9ced8" metal={0.7} />
       <CCyl r={0.05} h={2.1} p={[1.5, 0.33, 0]} rot={[Math.PI / 2, 0, 0]} c="#c9ced8" metal={0.7} />
-      <Motor pos={motorP} s={0.27} rot={rot} phase={(x) => num(rot, x) * 6 / (Math.PI * 2)} glow={glow} regen={regen} />
+      <Motor box={false} pos={motorP} s={0.27} rot={rot} phase={(x) => num(rot, x) * 6 / (Math.PI * 2)} glow={glow} regen={regen} />
       {/* cable */}
       <CableFlow a={[-0.6, 1.1, 0.35]} b={[-0.3, 0.75, 0.6]} c={[-0.5, 0.66, 0.6]} flow={flow} />
     </group>

@@ -1,7 +1,7 @@
 {
  "bpm": 112,
  "key": "D",
- "music": 0.12,
+ "music": 0.13,
  "sync": "cuts",
  "breaks": [
   6,
@@ -229,5 +229,6 @@
    "type": "thump",
    "onBeat": true
   }
- ]
+ ],
+ "style": "lab"
 }

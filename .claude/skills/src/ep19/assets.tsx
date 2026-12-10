@@ -9,6 +9,7 @@ import { continueRender, delayRender, staticFile } from "remotion";
 import type { V3 } from "../engine/Stage";
 import { LAYER_FX } from "../engine/Stage";
 import { Tree } from "../engine/kit2";
+import { ChargePortGun, RealWheel } from "./mech";
 
 const tex = (name: string) => staticFile(`ep19/tex/${name}`);
 
@@ -53,9 +54,13 @@ const TBox: React.FC<{ s: V3; p: V3; mat: THREE.Material; r?: V3 }> = ({ s, p, m
 );
 
 // ---------- the red car (GLB) ----------
+const WHEEL_HUBS: { name: string; p: V3 }[] = [
+  { name: "FLW", p: [1.59, 0.355, -0.8] }, { name: "FRW", p: [1.59, 0.355, 0.8] },
+  { name: "RLW", p: [-1.36, 0.355, -0.8] }, { name: "RRW", p: [-1.36, 0.355, 0.8] },
+];
 const WHEELS = ["FLW", "FRW", "RLW", "RRW"];
 /** the downloaded sedan, front = +x, ground at y = 0, 4.7 m long. spin = wheel angle (rad) */
-export const CarGLB: React.FC<{ pos?: V3; spin?: number; cut?: boolean; hide?: string[]; children?: React.ReactNode }> = ({ pos = [0, 0, 0], spin = 0, cut = false, hide = [], children }) => {
+export const CarGLB: React.FC<{ pos?: V3; spin?: number; cut?: boolean; hide?: string[]; heat?: number; charge?: boolean; children?: React.ReactNode }> = ({ pos = [0, 0, 0], spin = 0, cut = false, hide = [], heat = 0, charge = false, children }) => {
   const gltf = CACHE.gltf[cut ? "car_cut" : "car"];
   const root = useMemo(() => {
     const r = gltf.scene.clone(true);
@@ -86,12 +91,17 @@ export const CarGLB: React.FC<{ pos?: V3; spin?: number; cut?: boolean; hide?: s
   root.traverse((o) => {
     const w = o.userData.wheel as { name: string; q0: THREE.Quaternion; axis: THREE.Vector3 } | undefined;
     if (!w) return;
-    o.visible = !hide.includes(w.name);
+    o.visible = false; // the model's toy wheels are replaced by RealWheel below
     o.quaternion.copy(w.q0).multiply(q.setFromAxisAngle(w.axis, spin));
   });
   return (
     <group position={pos}>
       <primitive object={root} rotation={[0, Math.PI / 2, 0]} />
+      {/* realistic wheels at the model's hubs (front = +x; +z = camera side). Rolling forward = -angle about z */}
+      {WHEEL_HUBS.filter((h) => !hide.includes(h.name)).map((h) => <group key={h.name} position={h.p} rotation={[0, h.p[2] < 0 ? Math.PI : 0, 0]}>
+        <RealWheel spin={h.p[2] < 0 ? spin : -spin} heat={heat} />
+      </group>)}
+      {charge ? <ChargePortGun /> : null}
       {children}
     </group>
   );
