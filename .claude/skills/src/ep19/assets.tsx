@@ -55,28 +55,39 @@ const TBox: React.FC<{ s: V3; p: V3; mat: THREE.Material; r?: V3 }> = ({ s, p, m
 // ---------- the red car (GLB) ----------
 const WHEELS = ["FLW", "FRW", "RLW", "RRW"];
 /** the downloaded sedan, front = +x, ground at y = 0, 4.7 m long. spin = wheel angle (rad) */
-export const CarGLB: React.FC<{ pos?: V3; spin?: number; cut?: boolean; children?: React.ReactNode }> = ({ pos = [0, 0, 0], spin = 0, cut = false, children }) => {
+export const CarGLB: React.FC<{ pos?: V3; spin?: number; cut?: boolean; hide?: string[]; children?: React.ReactNode }> = ({ pos = [0, 0, 0], spin = 0, cut = false, hide = [], children }) => {
   const gltf = CACHE.gltf[cut ? "car_cut" : "car"];
   const root = useMemo(() => {
     const r = gltf.scene.clone(true);
     r.traverse((o) => {
       const m = o as THREE.Mesh;
-      if (m.isMesh) {
-        m.castShadow = true; m.receiveShadow = true; m.layers.set(0);
-        const mat = m.material as THREE.MeshStandardMaterial;
-        if (mat.map) { mat.map.colorSpace = THREE.SRGBColorSpace; mat.map.magFilter = THREE.NearestFilter; mat.map.needsUpdate = true; }
-        mat.roughness = 0.42; mat.metalness = 0.1; mat.userData.surf = "none";
-        if (cut) mat.side = THREE.DoubleSide;
+      if (!m.isMesh) return;
+      m.castShadow = true; m.receiveShadow = true; m.layers.set(0);
+      const mat = (m.material as THREE.MeshStandardMaterial).clone();
+      if (mat.map) { mat.map.colorSpace = THREE.SRGBColorSpace; mat.map.magFilter = THREE.NearestFilter; mat.map.needsUpdate = true; }
+      mat.roughness = 0.42; mat.metalness = 0.1; mat.userData.surf = "none";
+      if (cut) mat.side = THREE.DoubleSide;
+      m.material = mat;
+      const wheel = WHEELS.find((w) => m.name.startsWith(w) || m.parent?.name.startsWith(w));
+      if (wheel) {
+        // the wheel meshes come with their pivot at the car's origin: re-centre each one on its own hub so it spins
+        // in place (it used to orbit "like a ball"), and spin it around its narrowest axis = the axle
+        const g = m.geometry.clone(); g.computeBoundingBox();
+        const bb = g.boundingBox!, c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
+        g.translate(-c.x, -c.y, -c.z); m.geometry = g;
+        m.position.add(c.clone().multiply(m.scale).applyQuaternion(m.quaternion));
+        const axis = sz.x <= sz.y && sz.x <= sz.z ? new THREE.Vector3(1, 0, 0) : sz.y <= sz.z ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1);
+        m.userData.wheel = { name: wheel, q0: m.quaternion.clone(), axis };
       }
     });
     return r;
   }, [gltf.scene, cut]);
-  // spin the four wheel nodes around their axle (local x in the model)
-  const qs = useMemo(() => new THREE.Quaternion(), []);
+  const q = useMemo(() => new THREE.Quaternion(), []);
   root.traverse((o) => {
-    if (!WHEELS.some((w) => o.name.startsWith(w)) || (o as THREE.Mesh).isMesh) return;
-    const q0 = (o.userData.q0 ??= o.quaternion.clone()) as THREE.Quaternion;
-    o.quaternion.copy(q0).premultiply(qs.setFromAxisAngle(new THREE.Vector3(1, 0, 0), spin));
+    const w = o.userData.wheel as { name: string; q0: THREE.Quaternion; axis: THREE.Vector3 } | undefined;
+    if (!w) return;
+    o.visible = !hide.includes(w.name);
+    o.quaternion.copy(w.q0).multiply(q.setFromAxisAngle(w.axis, spin));
   });
   return (
     <group position={pos}>
@@ -85,6 +96,7 @@ export const CarGLB: React.FC<{ pos?: V3; spin?: number; cut?: boolean; children
     </group>
   );
 };
+
 
 // ---------- motor housing (GLB) ----------
 export const MotorHousing: React.FC<{ pos?: V3; s?: number }> = ({ pos = [0, 0, 0], s = 1 }) => {

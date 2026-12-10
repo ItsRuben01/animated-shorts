@@ -275,17 +275,17 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
       const d = S(dur);
       const Panel: React.FC = () => { const t = useT(); return <ACPanel t={t} k={ease(ramp(t, d * 0.4, d * 0.9))} />; };
       return <>
-        <Stage look={streetLook} dur={dur} focusTarget={[STOP_X - 1.6, 0.9, LANE_Z]} cam={cam([STOP_X - 5.0, 3.0, 6.8], [STOP_X - 1.4, 0.1, LANE_Z], 42, [STOP_X - 4.4, 2.8, 6.4], [STOP_X - 1.4, 0.1, LANE_Z])}>
+        <Stage look={streetLook} dur={dur} focusTarget={[STOP_X - 1.6, 0.9, LANE_Z]} cam={cam([STOP_X - 1.2, 2.9, 7.8], [STOP_X - 3.3, 0.35, LANE_Z + 1.0], 42, [STOP_X - 1.6, 2.7, 7.4], [STOP_X - 3.3, 0.35, LANE_Z + 1.0])}>
           <Street sign={false} />
           <RedCar x={STOP_X} />
-          <ChargePost p={[STOP_X - 3.2, 0.16, 4.2]} to={[STOP_X - 2.15, 0.75, LANE_Z + 0.5]} />
+          <ChargePost p={[STOP_X - 4.2, 0.16, 4.3]} to={[STOP_X - 2.3, 0.82, LANE_Z + 0.62]} />
         </Stage>
         <DarkPanel title={L("el cargador la ordena", "the charger lines it up")} appear={0.3}><Panel /></DarkPanel>
       </>;
     },
 
     // 11 LOOP 2 — "now the weird part: braking": punch into the red light
-    11: ({ dur }) => <Stage look={closeLook} dur={dur} focusTarget={[6.2, 3.7, 1.7]} cam={punchZoom(cam([1.2, 2.2, 8.8], [4.6, 3.0, 1.6], 40, [1.8, 2.4, 8.2], [5.6, 3.4, 1.6]), 0.15, 0.2)}>
+    11: ({ dur }) => <Stage look={closeLook} dur={dur} focusTarget={[6.2, 3.6, 4.3]} cam={punchZoom(cam([2.6, 2.4, 9.0], [5.4, 2.6, 4.2], 40, [3.6, 2.9, 8.2], [6.2, 3.4, 4.3]), 0.15, 0.2)}>
       <Street sign={false} city />
       <RedCar x={(t) => STOP_X - 1.6 + 1.6 * ease(ramp(t, 0, S(dur) * 0.8))} brake={1} />
     </Stage>,
@@ -295,10 +295,10 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
       const d = S(dur);
       const Card: React.FC = () => { const t = useT(); return <GlassCard k={ease(ramp(t, 0.2, d * 0.9))} />; };
       return <>
-        <Stage look={closeLook} dur={dur} focusTarget={[STOP_X, 0.4, LANE_Z + 1.0]} cam={cam([STOP_X + 0.5, 0.9, LANE_Z + 3.0], [STOP_X, 0.4, LANE_Z + 1.0], 40, [STOP_X + 0.3, 0.8, LANE_Z + 2.6], [STOP_X, 0.4, LANE_Z + 1.0])}>
+        <Stage look={closeLook} dur={dur} focusTarget={[STOP_X, 0.4, LANE_Z + 0.8]} cam={cam([STOP_X + 0.4, 0.75, LANE_Z + 3.1], [STOP_X - 0.05, 0.42, LANE_Z + 0.8], 40, [STOP_X + 0.25, 0.7, LANE_Z + 2.7], [STOP_X - 0.05, 0.42, LANE_Z + 0.8])}>
           <Street sign={false} city />
-          <CarGLB pos={[STOP_X - 1.59, 0, LANE_Z]} />
-          <BrakeWheel pos={[STOP_X, 0.36, LANE_Z + 1.0]} s={1.0} spin={(t) => -t * 10 * (1 - ease(ramp(t, 0.3, d * 0.8)))} heat={(t) => ease(ramp(t, 0.3, d * 0.85))} />
+          <CarGLB pos={[STOP_X - 1.59, 0, LANE_Z]} hide={["FRW"]} />
+          <BrakeWheel pos={[STOP_X, 0.36, LANE_Z + 0.79]} s={1.0} spin={(t) => -t * 10 * (1 - ease(ramp(t, 0.3, d * 0.8)))} heat={(t) => ease(ramp(t, 0.3, d * 0.85))} />
         </Stage>
         <CreamCard title={L("en cada semáforo, a la calle", "at every red light, thrown away")} appear={0.25}><Card /></CreamCard>
       </>;
@@ -369,7 +369,7 @@ export const makeShots = (lang: Lang): Record<number, React.FC<P>> => {
     18: ({ dur }) => {
       const d = S(dur);
       const re = d * 0.55;
-      const Car2: React.FC = () => { const t = useT(); return t < re ? <CarBurst x={X0} t0={0.05} reverse dur={re - 0.05} /> : <RedCar x={X0} />; };
+      const Car2: React.FC = () => <CarBurst x={X0} t0={0.05} reverse dur={Math.min(1.9, re)} />;
       return <Stage look={streetLook} dur={dur} focusTarget={[X0, 0.9, LANE_Z]} cam={cam([3.6, 2.4, 8.2], [0.6, 0.9, LANE_Z], 42, HOOK_CAM.from, HOOK_CAM.look)}>
         <Street />
         <Car2 />
