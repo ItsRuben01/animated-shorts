@@ -1,1049 +1,1087 @@
 {
- "voice": "em_alex",
- "speed": 1.05,
- "total": 57.78,
+ "voice": "Nebu",
+ "model": "eleven_v4",
+ "speed": 1,
+ "tempo": 1.3125,
+ "total": 59.667,
  "shots": [
   {
    "id": 1,
-   "voice": "em_alex",
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "intrigued",
    "start": 0,
-   "end": 2,
+   "end": 2.35,
    "words": [
     {
      "w": "Este",
-     "start": 0,
-     "end": 0.261
+     "start": 0.223,
+     "end": 0.251
     },
     {
      "w": "coche",
-     "start": 0.261,
-     "end": 0.651
+     "start": 0.313,
+     "end": 0.565
     },
     {
      "w": "se",
-     "start": 0.651,
-     "end": 0.861
+     "start": 0.659,
+     "end": 0.753
     },
     {
      "w": "carga…",
-     "start": 0.861,
-     "end": 1.201
+     "start": 0.785,
+     "end": 1.382
     },
     {
      "w": "mientras",
-     "start": 1.201,
-     "end": 1.601
+     "start": 1.508,
+     "end": 1.885
     },
     {
      "w": "frena.",
-     "start": 1.601,
-     "end": 2
+     "start": 1.948,
+     "end": 2.35
     }
    ]
   },
   {
    "id": 2,
-   "voice": "em_alex",
-   "start": 2.05,
-   "end": 4.41,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "playful",
+   "start": 2.398,
+   "end": 5.098,
    "words": [
     {
      "w": "Lo",
-     "start": 2.05,
-     "end": 2.131
+     "start": 2.458,
+     "end": 2.518
     },
     {
      "w": "desmontamos:",
-     "start": 2.131,
-     "end": 2.941
+     "start": 2.608,
+     "end": 3.235
     },
     {
      "w": "tabla,",
-     "start": 2.941,
-     "end": 3.391
+     "start": 3.354,
+     "end": 3.832
     },
     {
      "w": "ruedas",
-     "start": 3.391,
-     "end": 3.851
+     "start": 3.952,
+     "end": 4.57
     },
     {
      "w": "y",
-     "start": 3.851,
-     "end": 3.931
+     "start": 4.59,
+     "end": 4.618
     },
     {
      "w": "una",
-     "start": 3.931,
-     "end": 4.111
+     "start": 4.67,
+     "end": 4.789
     },
     {
      "w": "pila.",
-     "start": 4.111,
-     "end": 4.41
+     "start": 4.849,
+     "end": 5.098
     }
    ]
   },
   {
    "id": 3,
-   "voice": "em_alex",
-   "start": 4.49,
-   "end": 9.25,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "chuckles",
+   "start": 5.174,
+   "end": 10.153,
    "words": [
     {
      "w": "Pero",
-     "start": 4.49,
-     "end": 4.841
+     "start": 5.723,
+     "end": 6.14
     },
     {
      "w": "una",
-     "start": 4.841,
-     "end": 5.301
+     "start": 6.14,
+     "end": 6.452
     },
     {
      "w": "pila",
-     "start": 5.301,
-     "end": 5.781
+     "start": 6.452,
+     "end": 6.87
     },
     {
      "w": "no",
-     "start": 5.781,
-     "end": 6.051
+     "start": 6.87,
+     "end": 7.078
     },
     {
      "w": "mueve",
-     "start": 6.051,
-     "end": 6.761
+     "start": 7.078,
+     "end": 7.6
     },
     {
      "w": "ni",
-     "start": 6.761,
-     "end": 7.211
+     "start": 7.6,
+     "end": 7.809
     },
     {
      "w": "tu",
-     "start": 7.211,
-     "end": 7.431
+     "start": 7.809,
+     "end": 8.017
     },
     {
      "w": "mochila.",
-     "start": 7.431,
-     "end": 8.001
+     "start": 8.017,
+     "end": 8.851
     },
     {
      "w": "Necesitas",
-     "start": 8.001,
-     "end": 8.641
+     "start": 8.851,
+     "end": 9.79
     },
     {
      "w": "4.416.",
-     "start": 8.641,
-     "end": 9.25
+     "start": 9.79,
+     "end": 10.153
     }
    ]
   },
   {
    "id": 4,
-   "voice": "em_alex",
-   "start": 9.33,
-   "end": 13.07,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "amazed",
+   "start": 10.23,
+   "end": 13.784,
    "words": [
     {
      "w": "Juntas",
-     "start": 9.33,
-     "end": 9.721
+     "start": 10.348,
+     "end": 10.953
     },
     {
      "w": "pesan",
-     "start": 9.721,
-     "end": 10.021
+     "start": 10.953,
+     "end": 11.458
     },
     {
      "w": "478",
-     "start": 10.021,
-     "end": 10.621
+     "start": 11.458,
+     "end": 11.761
     },
     {
      "w": "kilos:",
-     "start": 10.621,
-     "end": 11.191
+     "start": 11.761,
+     "end": 12.366
     },
     {
      "w": "más",
-     "start": 11.191,
-     "end": 11.341
+     "start": 12.366,
+     "end": 12.669
     },
     {
      "w": "que",
-     "start": 11.341,
-     "end": 11.621
+     "start": 12.669,
+     "end": 12.971
     },
     {
      "w": "un",
-     "start": 11.621,
-     "end": 12.231
+     "start": 12.971,
+     "end": 13.173
     },
     {
      "w": "piano.",
-     "start": 12.231,
-     "end": 13.07
+     "start": 13.173,
+     "end": 13.779
     }
    ]
   },
   {
    "id": 5,
-   "voice": "em_alex",
-   "start": 13.15,
-   "end": 16.3,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "dramatic",
+   "start": 13.86,
+   "end": 17.761,
    "words": [
     {
      "w": "Arriba,",
-     "start": 13.15,
-     "end": 13.571
+     "start": 14.022,
+     "end": 14.476
     },
     {
      "w": "vuelcas.",
-     "start": 13.571,
-     "end": 14.251
+     "start": 14.638,
+     "end": 15.351
     },
     {
      "w": "Así",
-     "start": 14.251,
-     "end": 14.521
+     "start": 15.546,
+     "end": 15.709
     },
     {
      "w": "que",
-     "start": 14.521,
-     "end": 14.631
+     "start": 15.741,
+     "end": 15.87
     },
     {
      "w": "van",
-     "start": 14.631,
-     "end": 14.771
+     "start": 15.935,
+     "end": 16
     },
     {
      "w": "al",
-     "start": 14.771,
-     "end": 14.931
+     "start": 16.065,
+     "end": 16.13
     },
     {
      "w": "suelo,",
-     "start": 14.931,
-     "end": 15.381
+     "start": 16.162,
+     "end": 16.649
     },
     {
      "w": "como",
-     "start": 15.381,
-     "end": 15.651
+     "start": 16.713,
+     "end": 16.908
     },
     {
      "w": "un",
-     "start": 15.651,
-     "end": 15.711
+     "start": 16.972,
+     "end": 17.037
     },
     {
      "w": "tentetieso.",
-     "start": 15.711,
-     "end": 16.3
+     "start": 17.102,
+     "end": 17.761
     }
    ]
   },
   {
    "id": 6,
-   "voice": "em_alex",
-   "start": 16.38,
-   "end": 18.57,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "excited",
+   "start": 17.837,
+   "end": 19.725,
    "words": [
     {
      "w": "Y",
-     "start": 16.38,
-     "end": 16.44
+     "start": 17.885,
+     "end": 17.913
     },
     {
      "w": "el",
-     "start": 16.44,
-     "end": 16.601
+     "start": 17.951,
+     "end": 18.01
     },
     {
      "w": "último",
-     "start": 16.601,
-     "end": 17.091
+     "start": 18.038,
+     "end": 18.297
     },
     {
      "w": "paso",
-     "start": 17.091,
-     "end": 17.551
+     "start": 18.326,
+     "end": 18.871
     },
     {
      "w": "nadie",
-     "start": 17.551,
-     "end": 17.871
+     "start": 18.958,
+     "end": 19.159
     },
     {
      "w": "se",
-     "start": 17.871,
-     "end": 18.041
+     "start": 19.188,
+     "end": 19.217
     },
     {
      "w": "lo",
-     "start": 18.041,
-     "end": 18.141
+     "start": 19.274,
+     "end": 19.303
     },
     {
      "w": "espera.",
-     "start": 18.141,
-     "end": 18.57
+     "start": 19.331,
+     "end": 19.725
     }
    ]
   },
   {
    "id": 7,
-   "voice": "em_alex",
-   "start": 18.65,
-   "end": 21.45,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "curious",
+   "start": 19.801,
+   "end": 25.695,
    "words": [
     {
      "w": "Para",
-     "start": 18.65,
-     "end": 18.931
+     "start": 19.912,
+     "end": 19.949
     },
     {
      "w": "moverlo,",
-     "start": 18.931,
-     "end": 19.411
+     "start": 19.979,
+     "end": 20.558
     },
     {
      "w": "un",
-     "start": 19.411,
-     "end": 19.641
+     "start": 20.619,
+     "end": 20.68
     },
     {
      "w": "imán",
-     "start": 19.641,
-     "end": 19.931
+     "start": 20.741,
+     "end": 20.924
     },
     {
      "w": "gira",
-     "start": 19.931,
-     "end": 20.231
+     "start": 20.985,
+     "end": 21.168
     },
     {
      "w": "dentro",
-     "start": 20.231,
-     "end": 20.601
+     "start": 21.259,
+     "end": 21.411
     },
     {
      "w": "de",
-     "start": 20.601,
-     "end": 20.691
+     "start": 21.472,
+     "end": 21.533
     },
     {
      "w": "unas",
-     "start": 20.691,
-     "end": 20.931
+     "start": 21.625,
+     "end": 21.716
     },
     {
      "w": "bobinas.",
-     "start": 20.931,
-     "end": 21.45
-    }
-   ]
-  },
-  {
-   "id": 8,
-   "voice": "em_alex",
-   "start": 21.53,
-   "end": 25.3,
-   "words": [
+     "start": 21.777,
+     "end": 22.264
+    },
     {
      "w": "Se",
-     "start": 21.53,
-     "end": 21.691
+     "start": 22.4,
+     "end": 22.459
     },
     {
      "w": "encienden",
-     "start": 21.691,
-     "end": 22.121
+     "start": 22.549,
+     "end": 22.818
     },
     {
      "w": "por",
-     "start": 22.121,
-     "end": 22.291
+     "start": 22.908,
+     "end": 22.997
     },
     {
      "w": "turnos,",
-     "start": 22.291,
-     "end": 22.841
+     "start": 23.117,
+     "end": 23.446
     },
     {
      "w": "como",
-     "start": 22.841,
-     "end": 23.041
+     "start": 23.535,
+     "end": 23.654
     },
     {
      "w": "la",
-     "start": 23.041,
-     "end": 23.171
+     "start": 23.714,
+     "end": 23.774
     },
     {
      "w": "ola",
-     "start": 23.171,
-     "end": 23.331
+     "start": 23.834,
+     "end": 23.953
     },
     {
      "w": "del",
-     "start": 23.331,
-     "end": 23.421
+     "start": 23.983,
+     "end": 24.013
     },
     {
      "w": "estadio,",
-     "start": 23.421,
-     "end": 23.961
+     "start": 24.072,
+     "end": 24.69
     },
     {
      "w": "y",
-     "start": 23.961,
-     "end": 24.101
+     "start": 24.71,
+     "end": 24.739
     },
     {
      "w": "el",
-     "start": 24.101,
-     "end": 24.311
+     "start": 24.79,
+     "end": 24.85
     },
     {
      "w": "imán",
-     "start": 24.311,
-     "end": 24.541
+     "start": 24.91,
+     "end": 25.089
     },
     {
      "w": "las",
-     "start": 24.541,
-     "end": 24.811
+     "start": 25.178,
+     "end": 25.268
     },
     {
      "w": "persigue.",
-     "start": 24.811,
-     "end": 25.3
+     "start": 25.358,
+     "end": 25.695
+    }
+   ],
+   "parts": [
+    {
+     "id": 7,
+     "from": 0
+    },
+    {
+     "id": 8,
+     "from": 2.539
     }
    ]
   },
   {
    "id": 9,
-   "voice": "em_alex",
-   "start": 25.38,
-   "end": 29.65,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "curious",
+   "start": 25.771,
+   "end": 30.587,
    "words": [
     {
      "w": "Va",
-     "start": 25.38,
-     "end": 25.511
+     "start": 25.832,
+     "end": 25.893
     },
     {
      "w": "muy",
-     "start": 25.511,
-     "end": 25.731
+     "start": 25.954,
+     "end": 26.137
     },
     {
      "w": "rápido:",
-     "start": 25.731,
-     "end": 26.231
+     "start": 26.229,
+     "end": 26.869
     },
     {
      "w": "un",
-     "start": 26.231,
-     "end": 26.411
+     "start": 26.93,
+     "end": 26.99
     },
     {
      "w": "piñón",
-     "start": 26.411,
-     "end": 26.771
+     "start": 27.051,
+     "end": 27.295
     },
     {
      "w": "pequeño",
-     "start": 26.771,
-     "end": 27.201
+     "start": 27.356,
+     "end": 27.661
     },
     {
      "w": "mueve",
-     "start": 27.201,
-     "end": 27.341
+     "start": 27.722,
+     "end": 27.966
     },
     {
      "w": "uno",
-     "start": 27.341,
-     "end": 27.581
+     "start": 28.057,
+     "end": 28.149
     },
     {
      "w": "grande.",
-     "start": 27.581,
-     "end": 28.251
+     "start": 28.179,
+     "end": 28.819
     },
     {
      "w": "Más",
-     "start": 28.251,
-     "end": 28.581
+     "start": 28.941,
+     "end": 29.063
     },
     {
      "w": "lento,",
-     "start": 28.581,
-     "end": 28.961
+     "start": 29.124,
+     "end": 29.916
     },
     {
      "w": "más",
-     "start": 28.961,
-     "end": 29.251
+     "start": 29.936,
+     "end": 30.099
     },
     {
      "w": "fuerte.",
-     "start": 29.251,
-     "end": 29.65
+     "start": 30.16,
+     "end": 30.587
     }
    ]
   },
   {
    "id": 10,
-   "voice": "em_alex",
-   "start": 29.73,
-   "end": 33.48,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "analytical",
+   "start": 30.663,
+   "end": 34.515,
    "words": [
     {
      "w": "En",
-     "start": 29.73,
-     "end": 29.851
+     "start": 30.816,
+     "end": 30.848
     },
     {
      "w": "casa,",
-     "start": 29.851,
-     "end": 30.241
+     "start": 30.95,
+     "end": 31.339
     },
     {
      "w": "la",
-     "start": 30.241,
-     "end": 30.361
+     "start": 31.401,
+     "end": 31.463
     },
     {
      "w": "corriente",
-     "start": 30.361,
-     "end": 30.841
+     "start": 31.524,
+     "end": 31.955
     },
     {
      "w": "va",
-     "start": 30.841,
-     "end": 31.101
+     "start": 32.048,
+     "end": 32.14
     },
     {
      "w": "y",
-     "start": 31.101,
-     "end": 31.161
+     "start": 32.201,
+     "end": 32.263
     },
     {
      "w": "viene;",
-     "start": 31.161,
-     "end": 31.701
+     "start": 32.324,
+     "end": 32.94
     },
     {
      "w": "el",
-     "start": 31.701,
-     "end": 31.851
+     "start": 33.001,
+     "end": 33.063
     },
     {
      "w": "cargador",
-     "start": 31.851,
-     "end": 32.271
+     "start": 33.124,
+     "end": 33.493
     },
     {
      "w": "la",
-     "start": 32.271,
-     "end": 32.481
+     "start": 33.555,
+     "end": 33.678
     },
     {
      "w": "pone",
-     "start": 32.481,
-     "end": 32.771
+     "start": 33.77,
+     "end": 33.863
     },
     {
      "w": "en",
-     "start": 32.771,
-     "end": 32.841
+     "start": 33.893,
+     "end": 33.925
     },
     {
      "w": "un",
-     "start": 32.841,
-     "end": 32.911
+     "start": 33.986,
+     "end": 34.048
     },
     {
      "w": "sentido.",
-     "start": 32.911,
-     "end": 33.48
+     "start": 34.17,
+     "end": 34.515
     }
    ]
   },
   {
    "id": 11,
-   "voice": "em_alex",
-   "start": 33.56,
-   "end": 35,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "amazed",
+   "start": 34.591,
+   "end": 36.512,
    "words": [
     {
      "w": "Ahora",
-     "start": 33.56,
-     "end": 33.871
+     "start": 34.65,
+     "end": 34.887
     },
     {
      "w": "viene",
-     "start": 33.871,
-     "end": 34.151
+     "start": 34.947,
+     "end": 35.124
     },
     {
      "w": "lo",
-     "start": 34.151,
-     "end": 34.291
+     "start": 35.183,
+     "end": 35.242
     },
     {
      "w": "raro:",
-     "start": 34.291,
-     "end": 34.631
+     "start": 35.301,
+     "end": 35.892
     },
     {
      "w": "frenar.",
-     "start": 34.631,
-     "end": 35
+     "start": 35.951,
+     "end": 36.512
     }
    ]
   },
   {
    "id": 12,
-   "voice": "em_alex",
-   "start": 35.08,
-   "end": 38.54,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "analytical",
+   "start": 36.589,
+   "end": 40.392,
    "words": [
     {
      "w": "Un",
-     "start": 35.08,
-     "end": 35.231
+     "start": 36.65,
+     "end": 36.712
     },
     {
      "w": "coche",
-     "start": 35.231,
-     "end": 35.521
+     "start": 36.773,
+     "end": 36.958
     },
     {
      "w": "normal",
-     "start": 35.521,
-     "end": 35.921
+     "start": 37.143,
+     "end": 37.328
     },
     {
      "w": "aprieta",
-     "start": 35.921,
-     "end": 36.401
+     "start": 37.45,
+     "end": 37.758
     },
     {
      "w": "los",
-     "start": 36.401,
-     "end": 36.561
+     "start": 37.82,
+     "end": 37.881
     },
     {
      "w": "discos:",
-     "start": 36.561,
-     "end": 37.191
+     "start": 37.943,
+     "end": 38.528
     },
     {
      "w": "energía",
-     "start": 37.191,
-     "end": 37.711
+     "start": 38.682,
+     "end": 39.112
     },
     {
      "w": "tirada",
-     "start": 37.711,
-     "end": 37.991
+     "start": 39.173,
+     "end": 39.882
     },
     {
      "w": "en",
-     "start": 37.991,
-     "end": 38.201
+     "start": 39.912,
+     "end": 40.035
     },
     {
      "w": "calor.",
-     "start": 38.201,
-     "end": 38.54
+     "start": 40.128,
+     "end": 40.392
     }
    ]
   },
   {
    "id": 13,
-   "voice": "em_alex",
-   "start": 38.62,
-   "end": 42.3,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "dramatic",
+   "start": 40.469,
+   "end": 46.869,
    "words": [
     {
      "w": "Sueltas",
-     "start": 38.62,
-     "end": 38.941
+     "start": 40.595,
+     "end": 40.919
     },
     {
      "w": "el",
-     "start": 38.941,
-     "end": 39.091
+     "start": 40.984,
+     "end": 41.049
     },
     {
      "w": "pedal",
-     "start": 39.091,
-     "end": 39.451
+     "start": 41.114,
+     "end": 41.503
     },
     {
      "w": "y",
-     "start": 39.451,
-     "end": 39.561
+     "start": 41.535,
+     "end": 41.568
     },
     {
      "w": "el",
-     "start": 39.561,
-     "end": 39.621
+     "start": 41.632,
+     "end": 41.697
     },
     {
      "w": "motor",
-     "start": 39.621,
-     "end": 40.031
+     "start": 41.859,
+     "end": 42.022
     },
     {
      "w": "va",
-     "start": 40.031,
-     "end": 40.261
+     "start": 42.087,
+     "end": 42.151
     },
     {
      "w": "al",
-     "start": 40.261,
-     "end": 40.321
+     "start": 42.216,
+     "end": 42.281
     },
     {
      "w": "revés:",
-     "start": 40.321,
-     "end": 40.871
+     "start": 42.346,
+     "end": 43.059
     },
     {
      "w": "las",
-     "start": 40.871,
-     "end": 41.101
+     "start": 43.124,
+     "end": 43.253
     },
     {
      "w": "ruedas",
-     "start": 41.101,
-     "end": 41.501
+     "start": 43.318,
+     "end": 43.643
     },
     {
      "w": "giran",
-     "start": 41.501,
-     "end": 41.811
+     "start": 43.675,
+     "end": 43.967
     },
     {
      "w": "el",
-     "start": 41.811,
-     "end": 41.931
+     "start": 43.999,
+     "end": 44.031
     },
     {
      "w": "imán.",
-     "start": 41.931,
-     "end": 42.3
-    }
-   ]
-  },
-  {
-   "id": 14,
-   "voice": "em_alex",
-   "start": 42.38,
-   "end": 45,
-   "words": [
+     "start": 44.096,
+     "end": 44.479
+    },
     {
      "w": "El",
-     "start": 42.38,
-     "end": 42.531
+     "start": 44.652,
+     "end": 44.681
     },
     {
      "w": "imán",
-     "start": 42.531,
-     "end": 42.901
+     "start": 44.738,
+     "end": 44.86
     },
     {
      "w": "cruza",
-     "start": 42.901,
-     "end": 43.281
+     "start": 44.982,
+     "end": 45.165
     },
     {
      "w": "las",
-     "start": 43.281,
-     "end": 43.451
+     "start": 45.226,
+     "end": 45.287
     },
     {
      "w": "bobinas",
-     "start": 43.451,
-     "end": 44.001
+     "start": 45.348,
+     "end": 46.058
     },
     {
      "w": "y",
-     "start": 44.001,
-     "end": 44.121
+     "start": 46.099,
+     "end": 46.14
     },
     {
      "w": "crea",
-     "start": 44.121,
-     "end": 44.441
+     "start": 46.201,
+     "end": 46.323
     },
     {
      "w": "corriente.",
-     "start": 44.441,
-     "end": 45
+     "start": 46.384,
+     "end": 46.869
+    }
+   ],
+   "parts": [
+    {
+     "id": 13,
+     "from": 0
+    },
+    {
+     "id": 14,
+     "from": 4.086
     }
    ]
   },
   {
    "id": 15,
-   "voice": "em_alex",
-   "start": 45.08,
-   "end": 48.31,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "chuckles",
+   "start": 46.945,
+   "end": 50.746,
    "words": [
     {
      "w": "Pero",
-     "start": 45.08,
-     "end": 45.281
+     "start": 47.493,
+     "end": 47.676
     },
     {
      "w": "crearla",
-     "start": 45.281,
-     "end": 45.761
+     "start": 47.798,
+     "end": 48.042
     },
     {
      "w": "cuesta,",
-     "start": 45.761,
-     "end": 46.281
+     "start": 48.072,
+     "end": 48.712
     },
     {
      "w": "como",
-     "start": 46.281,
-     "end": 46.411
+     "start": 48.804,
+     "end": 48.895
     },
     {
      "w": "la",
-     "start": 46.411,
-     "end": 46.591
+     "start": 48.956,
+     "end": 49.017
     },
     {
      "w": "dinamo",
-     "start": 46.591,
-     "end": 46.961
+     "start": 49.078,
+     "end": 49.261
     },
     {
      "w": "de",
-     "start": 46.961,
-     "end": 47.031
+     "start": 49.291,
+     "end": 49.322
     },
     {
      "w": "una",
-     "start": 47.031,
-     "end": 47.191
+     "start": 49.383,
+     "end": 49.505
     },
     {
      "w": "bici:",
-     "start": 47.191,
-     "end": 47.591
+     "start": 49.587,
+     "end": 50.053
     },
     {
      "w": "eso",
-     "start": 47.591,
-     "end": 47.941
+     "start": 50.175,
+     "end": 50.297
     },
     {
      "w": "frena.",
-     "start": 47.941,
-     "end": 48.31
+     "start": 50.419,
+     "end": 50.746
     }
    ]
   },
   {
    "id": 16,
-   "voice": "em_alex",
-   "start": 48.39,
-   "end": 51.2,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "whispers",
+   "start": 50.822,
+   "end": 54.01,
    "words": [
     {
      "w": "Ojo:",
-     "start": 48.39,
-     "end": 48.621
+     "start": 50.862,
+     "end": 51.246
     },
     {
      "w": "al",
-     "start": 48.621,
-     "end": 48.801
+     "start": 51.246,
+     "end": 51.438
     },
     {
      "w": "100",
-     "start": 48.801,
-     "end": 49.051
+     "start": 51.438,
+     "end": 51.727
     },
     {
      "w": "%",
-     "start": 49.051,
-     "end": 49.211
+     "start": 51.727,
+     "end": 51.822
     },
     {
      "w": "frena",
-     "start": 49.211,
-     "end": 49.491
+     "start": 51.822,
+     "end": 52.303
     },
     {
      "w": "menos.",
-     "start": 49.491,
-     "end": 49.791
+     "start": 52.303,
+     "end": 52.879
     },
     {
      "w": "No",
-     "start": 49.791,
-     "end": 50.251
+     "start": 52.879,
+     "end": 53.07
     },
     {
      "w": "le",
-     "start": 50.251,
-     "end": 50.451
+     "start": 53.07,
+     "end": 53.263
     },
     {
      "w": "cabe",
-     "start": 50.451,
-     "end": 50.601
+     "start": 53.263,
+     "end": 53.648
     },
     {
      "w": "más.",
-     "start": 50.601,
-     "end": 51.2
+     "start": 53.648,
+     "end": 54.01
     }
    ]
   },
   {
    "id": 17,
-   "voice": "em_alex",
-   "start": 51.28,
-   "end": 54.27,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "excited",
+   "start": 54.087,
+   "end": 56.409,
    "words": [
     {
      "w": "Comenta",
-     "start": 51.28,
-     "end": 51.751
+     "start": 54.183,
+     "end": 54.374
     },
     {
      "w": "«FRENO»",
-     "start": 51.751,
-     "end": 52.211
+     "start": 54.432,
+     "end": 54.892
     },
     {
      "w": "y",
-     "start": 52.211,
-     "end": 52.351
+     "start": 54.921,
+     "end": 54.95
     },
     {
      "w": "te",
-     "start": 52.351,
-     "end": 52.481
+     "start": 55.007,
+     "end": 55.122
     },
     {
      "w": "paso",
-     "start": 52.481,
-     "end": 52.831
+     "start": 55.179,
+     "end": 55.294
     },
     {
      "w": "cómo",
-     "start": 52.831,
-     "end": 53.081
+     "start": 55.352,
+     "end": 55.467
     },
     {
      "w": "conducir",
-     "start": 53.081,
-     "end": 53.581
+     "start": 55.525,
+     "end": 55.812
     },
     {
      "w": "con",
-     "start": 53.581,
-     "end": 53.901
+     "start": 55.87,
+     "end": 55.927
     },
     {
      "w": "un",
-     "start": 53.901,
-     "end": 53.961
+     "start": 55.985,
+     "end": 56.042
     },
     {
      "w": "pedal.",
-     "start": 53.961,
-     "end": 54.27
+     "start": 56.099,
+     "end": 56.409
     }
    ]
   },
   {
    "id": 18,
-   "voice": "em_alex",
-   "start": 54.35,
-   "end": 57.7,
+   "voice": "Nebu",
+   "model": "eleven_v4",
+   "emotion": "warm",
+   "start": 56.485,
+   "end": 59.59,
    "words": [
     {
      "w": "Pilas",
-     "start": 54.35,
-     "end": 54.661
+     "start": 56.536,
+     "end": 56.73
     },
     {
      "w": "en",
-     "start": 54.661,
-     "end": 54.721
+     "start": 56.762,
+     "end": 56.792
     },
     {
      "w": "el",
-     "start": 54.721,
-     "end": 54.871
+     "start": 56.853,
+     "end": 56.915
     },
     {
      "w": "suelo,",
-     "start": 54.871,
-     "end": 55.431
+     "start": 56.946,
+     "end": 57.408
     },
     {
      "w": "un",
-     "start": 55.431,
-     "end": 55.681
+     "start": 57.47,
+     "end": 57.53
     },
     {
      "w": "imán",
-     "start": 55.681,
-     "end": 55.981
+     "start": 57.592,
+     "end": 57.715
     },
     {
      "w": "que",
-     "start": 55.981,
-     "end": 56.121
+     "start": 57.777,
+     "end": 57.838
     },
     {
      "w": "persigue",
-     "start": 56.121,
-     "end": 56.451
+     "start": 57.93,
+     "end": 58.556
     },
     {
      "w": "y",
-     "start": 56.451,
-     "end": 56.611
+     "start": 58.598,
+     "end": 58.638
     },
     {
      "w": "un",
-     "start": 56.611,
-     "end": 56.831
+     "start": 58.73,
+     "end": 58.823
     },
     {
      "w": "freno",
-     "start": 56.831,
-     "end": 57.161
+     "start": 58.854,
+     "end": 59.07
     },
     {
      "w": "que",
-     "start": 57.161,
-     "end": 57.321
+     "start": 59.13,
+     "end": 59.192
     },
     {
      "w": "carga.",
-     "start": 57.321,
-     "end": 57.7
+     "start": 59.254,
+     "end": 59.59
     }
    ]
   }

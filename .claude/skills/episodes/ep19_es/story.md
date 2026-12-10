@@ -56,7 +56,7 @@ Se copia el **estilo visual completo de la referencia, sin personajes de dibujos
 - Arco: `[mischievously]` gancho → `[playfully]` promesa → `[chuckles]/[amazed]/[dramatic]` cuerpo 1 → `[excited]` bucle 1 → `[curious]/[playfully]` motor → `[amazed]` bucle 2 → `[thoughtful]/[dramatic]/[curious]/[chuckles]` frenada → `[whispers]` consejo → `[excited]` CTA → `[warmly]` cierre en bucle.
 - Pronunciación: «4.416» = «cuatro mil cuatrocientas dieciséis» (pilas, femenino); «478» = «cuatrocientos setenta y ocho»; «100 %» = «cien por cien».
 
-## Comprobación de datos
+## Verificación de datos
 
 | Dato del guion | Fuente |
 |---|---|
@@ -64,6 +64,6 @@ Se copia el **estilo visual completo de la referencia, sin personajes de dibujos
 | El paquete pesa ~478 kg (desmontaje de J. Rickard, 2018) | [InsideEVs](https://insideevs.com/news/338107/what-makes-the-tesla-model-3-battery-pack-so-light/) |
 | Más que un piano de cola (Steinway D ≈ 450 kg) | Ficha técnica Steinway Model D (≈ 990 lb) — **verificar antes de publicar** |
 | La frenada regenerativa devuelve ~22 % de la energía (ciclo combinado EPA) | [fueleconomy.gov](https://fueleconomy.gov/feg/atv-ev.shtml) · [DOE FOTW #1360](https://www.energy.gov/cmei/vehicles/articles/fotw-1360-sept-16-2024-typical-ev-87-91-efficient-compared-30-conventional) |
-| Con la batería casi llena se limita la frenada regenerativa (no puede cargar más) | Patentes USPTO 6116368 y 6216808 (ver la búsqueda del 9/12) |
-| Motor de imanes permanentes + inversor que alterna las bobinas | Fuente pendiente (Wikipedia «Synchronous motor» / «Inverter») |
-| 15.000 rpm (contador del plano 8) | **Pendiente de fuente**: si no se confirma, quitar el contador |
+| Al 100 % de batería se limita la frenada regenerativa (no le cabe más) | Patentes USPTO 6116368 y 6216808 (ver la búsqueda del 9/12) |
+| Motor de imanes permanentes + inversor que alterna las bobinas | https://en.wikipedia.org/wiki/Synchronous_motor · https://en.wikipedia.org/wiki/Power_inverter |
+| Reductora de una sola marcha (motor ~9 vueltas por 1 de rueda) | Tesla Model 3: relación de reducción 9,0:1 — https://en.wikipedia.org/wiki/Tesla_Model_3 |

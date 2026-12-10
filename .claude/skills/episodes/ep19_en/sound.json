@@ -1,0 +1,233 @@
+{
+ "bpm": 112,
+ "key": "D",
+ "music": 0.12,
+ "sync": "cuts",
+ "breaks": [
+  6,
+  11
+ ],
+ "hit": 1,
+ "amb": {
+  "1": "wind",
+  "2": "wind",
+  "3": "wind",
+  "4": "wind",
+  "5": "wind",
+  "6": "wind",
+  "7": "wind",
+  "9": "wind",
+  "10": "wind",
+  "11": "wind",
+  "12": "wind",
+  "13": "wind",
+  "15": "wind",
+  "16": "wind",
+  "17": "wind",
+  "18": "wind"
+ },
+ "sfx": [
+  {
+   "shot": 1,
+   "at": 0.05,
+   "type": "rev"
+  },
+  {
+   "shot": 2,
+   "at": 0.3,
+   "type": "impact"
+  },
+  {
+   "shot": 2,
+   "at": 0.4,
+   "type": "whoosh",
+   "onBeat": true
+  },
+  {
+   "shot": 2,
+   "at": 1.6,
+   "type": "pop"
+  },
+  {
+   "shot": 3,
+   "at": 0.3,
+   "type": "knock"
+  },
+  {
+   "shot": 3,
+   "at": 2.2,
+   "type": "chatter"
+  },
+  {
+   "shot": 3,
+   "at": 3.6,
+   "type": "coin",
+   "onBeat": true
+  },
+  {
+   "shot": 4,
+   "at": 0.5,
+   "type": "thump"
+  },
+  {
+   "shot": 4,
+   "at": 2.6,
+   "type": "check",
+   "onBeat": true
+  },
+  {
+   "shot": 5,
+   "at": 0.4,
+   "type": "whoosh"
+  },
+  {
+   "shot": 5,
+   "at": 2.0,
+   "type": "thump"
+  },
+  {
+   "shot": 5,
+   "at": 3.4,
+   "type": "pop",
+   "onBeat": true
+  },
+  {
+   "shot": 6,
+   "at": 0.2,
+   "type": "swish"
+  },
+  {
+   "shot": 7,
+   "at": 0.1,
+   "type": "spool"
+  },
+  {
+   "shot": 7,
+   "at": 2.93,
+   "type": "spool"
+  },
+  {
+   "shot": 7,
+   "at": 5.13,
+   "type": "shimmer"
+  },
+  {
+   "shot": 9,
+   "at": 0.3,
+   "type": "chatter"
+  },
+  {
+   "shot": 9,
+   "at": 3.2,
+   "type": "check",
+   "onBeat": true
+  },
+  {
+   "shot": 10,
+   "at": 0.4,
+   "type": "tick"
+  },
+  {
+   "shot": 10,
+   "at": 2.4,
+   "type": "shimmer"
+  },
+  {
+   "shot": 11,
+   "at": 0.15,
+   "type": "swish"
+  },
+  {
+   "shot": 12,
+   "at": 0.3,
+   "type": "swish"
+  },
+  {
+   "shot": 12,
+   "at": 1.5,
+   "type": "shimmer"
+  },
+  {
+   "shot": 13,
+   "at": 0.3,
+   "type": "rev"
+  },
+  {
+   "shot": 13,
+   "at": 4.7,
+   "type": "spool"
+  },
+  {
+   "shot": 13,
+   "at": 6.6,
+   "type": "coin",
+   "onBeat": true
+  },
+  {
+   "shot": 15,
+   "at": 0.3,
+   "type": "spool"
+  },
+  {
+   "shot": 15,
+   "at": 2.2,
+   "type": "check"
+  },
+  {
+   "shot": 16,
+   "at": 0.4,
+   "type": "tick"
+  },
+  {
+   "shot": 16,
+   "at": 2.0,
+   "type": "pop"
+  },
+  {
+   "shot": 17,
+   "at": 0.35,
+   "type": "tick"
+  },
+  {
+   "shot": 17,
+   "at": 0.46,
+   "type": "tick"
+  },
+  {
+   "shot": 17,
+   "at": 0.57,
+   "type": "tick"
+  },
+  {
+   "shot": 17,
+   "at": 0.68,
+   "type": "tick"
+  },
+  {
+   "shot": 17,
+   "at": 0.79,
+   "type": "tick"
+  },
+  {
+   "shot": 17,
+   "at": 1.21,
+   "type": "pop"
+  },
+  {
+   "shot": 17,
+   "at": 1.76,
+   "type": "coin"
+  },
+  {
+   "shot": 18,
+   "at": 0.1,
+   "type": "whoosh"
+  },
+  {
+   "shot": 18,
+   "at": 1.8,
+   "type": "thump",
+   "onBeat": true
+  }
+ ]
+}

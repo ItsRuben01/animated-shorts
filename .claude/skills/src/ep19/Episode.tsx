@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile, useVideoConfig } from "remotion";
 import { BuildCaptions } from "../engine/ExplainerHud";
+import { HookTitle, type HookTitleSpec } from "../engine/HookTitle";
 import esShots from "../../episodes/ep19_es/shots.json";
 import esTiming from "../../episodes/ep19_es/timing.json";
 import enShots from "../../episodes/ep19_en/shots.json";
@@ -25,10 +26,24 @@ export const shotSpans = (fps: number, lang: Lang = "es") =>
     return { id: s.id, from: a, dur: b - a };
   });
 
+type Part = { id: number; from: number };
+const partsOf = (lang: Lang, id: number): Part[] | undefined => (timingFor(lang).shots.find((x) => x.id === id) as { parts?: Part[] } | undefined)?.parts;
+/** one timed shot; a merged shot (timing "parts", max 16 cuts in check.mjs) plays its sub-shots back to back */
 const ShotView: React.FC<{ id: number; dur: number; lang?: Lang }> = ({ id, dur, lang = "es" }) => {
+  const { fps } = useVideoConfig();
+  const parts = partsOf(lang, id);
+  if (parts && parts.length > 1) {
+    return <AssetGate>{parts.map((p, i) => {
+      const a = Math.round(p.from * fps), b = i + 1 < parts.length ? Math.round(parts[i + 1].from * fps) : dur;
+      const Sub = SHOTS[lang][p.id];
+      return Sub ? <Sequence key={p.id} from={a} durationInFrames={Math.max(1, b - a)}><Sub dur={Math.max(1, b - a)} /></Sequence> : null;
+    })}</AssetGate>;
+  }
   const Shot = SHOTS[lang][id];
   return Shot ? <AssetGate><Shot dur={dur} /></AssetGate> : null;
 };
+const hookTitleFor = (lang: Lang) => ((lang === "es" ? esShots : enShots)[0] as { hookTitle?: HookTitleSpec }).hookTitle ?? null;
+const hookEndFor = (lang: Lang) => { const w = timingFor(lang).shots[0].words; return w.length ? w[w.length - 1].end : timingFor(lang).shots[0].end; };
 
 type EpisodeProps = { captions?: boolean; music?: boolean; audio?: boolean };
 
@@ -43,6 +58,7 @@ const makeEpisode = (lang: Lang): React.FC<EpisodeProps> => {
             <ShotView id={s.id} dur={s.dur} lang={lang} />
           </Sequence>
         ))}
+        <HookTitle spec={hookTitleFor(lang)} hookEnd={hookEndFor(lang)} />
         {captions ? <BuildCaptions words={words} red={RED[lang]} /> : null}
         {audio ? <Audio src={staticFile(music ? `${EP[lang]}/mix.wav` : `${EP[lang]}/voice.wav`)} /> : null}
       </AbsoluteFill>
