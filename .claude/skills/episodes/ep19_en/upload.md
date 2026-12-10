@@ -13,14 +13,14 @@ YouTube (no DMs): «👇 Comment BRAKE and I'll reply with the one-pedal driving
 Tags: #electriccar #regenerativebraking #howitsmade #engineering
 
 Thumbnail: `thumbnail_short_1.png` (episodes/ep19_en/out/, pending export of the EN version).
-Hora de publicación: 09:00 (Spain time), ≥ 3 h from any other post on the same account.
+Hora de publicación: **13:30 (Spain time), Fri 11 Dec 2026** — YouTube scheduled on 10 Dec (Kokoro draft voice).
 
 ## Comment-keyword automation (IG and TikTok only)
 - Keyword: **BRAKE**. DM: «Here you go: one-pedal driving! 🔋 Lift off early and let the motor brake for you: you win energy back at every light. Full guide below 👇»
 
 Video: `episodes/ep19_en/out/episode_19_en.mp4` (9:16, 18 shots, 59.2 s). **Voice: Kokoro `am_michael` (free draft)** — the Brian master needs ~1,230 ElevenLabs characters and only 977 were left. Re-take when credits are topped up: `node scripts/elevenlabs-voice.mjs ep19_en nPczCjzI2devNBz1zQrb Brian 1.0 --target=58`.
 
-- [ ] YouTube Short (ID: …)  - [ ] Instagram Reel (ID: …)  - [ ] TikTok (ID: …)
+- [x] YouTube Short (ID: SnvNbp4riEo, scheduled 11/12 13:30)  - [ ] Instagram Reel (ID: …)  - [ ] TikTok (ID: …)
 
 ## 3D model credits (required in the description: CC-BY)
 Modelos 3D (Sketchfab, CC BY 4.0): thcyrax (coche), riskimech (motor), ASA21 (semáforo), mah.in, stokhuis y ottobite (tiendas), nayem (bicicleta), joko_p (disco de freno), woozyAEP (amortiguadores), sinnervoncrawsz (pilas 18650), MaazAwan (disipador), BarrySArt (cargador). Texturas: Poly Haven (CC0).

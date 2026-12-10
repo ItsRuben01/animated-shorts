@@ -13,7 +13,7 @@ YouTube (sin DM): «👇 Comenta FRENO y te respondo con la guía para conducir 
 Tags: #cocheelectrico #frenadaregenerativa #comosehace #ingenieria
 
 Miniatura: `thumbnail_short_1.png` (episodes/ep19_es/out/thumbnail_short_1.png, «FRENA / Y SE CARGA»).
-Hora de publicación: 09:00 (hora de España), ≥ 3 h con cualquier otro post.
+Hora de publicación: **13:30 (hora de España), viernes 11 dic 2026** — programado en las 3 plataformas el 10 dic.
 
 ## Automatización de la palabra clave (comentario → DM, solo IG y TikTok)
 - Palabra clave: **FRENO** (acepta «freno»).
@@ -28,7 +28,7 @@ Experimento: **H-cadena** — guion en cadena problema → solución + bucle (ú
 
 ## Publicación
 Hora: rota la franja (H-horario): 09:00 o 13:30. ≥ 3 h con cualquier otro post de la cuenta; nunca dos el mismo día.
-- [ ] YouTube Short (ID: …)  - [ ] Instagram Reel (ID: …)  - [ ] TikTok (ID: …)
+- [x] YouTube Short (ID: HelxQm5R2TA, programado 11/12 13:30)  - [x] Instagram Reel (programado 11/12 13:30; ID al publicarse)  - [x] TikTok (ID: 7717748235460152598, programado 11/12 13:30)
 
 ## Créditos de modelos 3D (obligatorio en la descripción: licencia CC-BY)
 Modelos 3D (Sketchfab, CC BY 4.0): thcyrax (coche), riskimech (motor), ASA21 (semáforo), mah.in, stokhuis y ottobite (tiendas), nayem (bicicleta), joko_p (disco de freno), woozyAEP (amortiguadores), sinnervoncrawsz (pilas 18650), MaazAwan (disipador), BarrySArt (cargador). Texturas: Poly Haven (CC0).
