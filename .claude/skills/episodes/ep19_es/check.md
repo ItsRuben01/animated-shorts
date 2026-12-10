@@ -50,7 +50,7 @@ Fecha: 2026-12-10 · **Nota: 95/100** · **PUBLICABLE CON DUDAS: justifica los a
 | ✅ | Vídeo | Duración del render = timing.json (+ cola) | 60.4 s vs 59.7 s |
 | ✅ | Vídeo | Volumen -16 a -12 LUFS (las apps normalizan a ≈ -14) | -13.7 LUFS |
 | ✅ | Vídeo | Pico real ≤ -1 dBTP | -1.6 dBTP |
-| ✅ | Gancho | Fotograma 0 con imagen (sin negro ni fundido) | luminancia media 154/255 |
+| ✅ | Gancho | Fotograma 0 con imagen (sin negro ni fundido) | luminancia media 153/255 |
 | ✅ | Retención | La imagen cambia al menos cada 2 s | ok |
 | ⚠️ | Vídeo | Hoja de control generada | ffmpeg no pudo generarla |
 
@@ -70,10 +70,3 @@ Fecha: 2026-12-10 · **Nota: 95/100** · **PUBLICABLE CON DUDAS: justifica los a
 ## Avisos justificados
 
 _Escribe aquí por qué se publica igualmente con cada ⚠️ (o corrígelo)._
-
-## Avisos justificados
-- Duración 59,7 s (zona 45–55 s): el usuario pidió la cadena completa de 7 eslabones de la referencia; recortado al máximo de 60 s, no a la zona.
-- Tempo ×1,31: la lectura expresiva de Nebu salió a 76 s y no quedaban créditos para re-tomas más cortas; aceptado para entrar en 60 s. Re-tomar con texto más corto si se recargan créditos.
-- 1 frase de bucle detectada: hay dos («Y el último paso nadie se lo espera», «Ahora viene lo raro: frenar»); el detector solo reconoce una.
-- 2 filas con una sola fuente no primaria (piano de cola ≈ 450 kg; reductora ~9:1): datos de apoyo, no del gancho.
-- Hoja de control: ffmpeg falla con drawtext (Fontconfig) en este equipo; los fotogramas se revisaron con stills.mjs.

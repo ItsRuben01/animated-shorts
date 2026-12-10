@@ -70,10 +70,3 @@ Fecha: 2026-12-10 · **Nota: 92/100** · **PUBLICABLE CON DUDAS: justifica los a
 ## Avisos justificados
 
 _Escribe aquí por qué se publica igualmente con cada ⚠️ (o corrígelo)._
-
-## Avisos justificados
-- Duration 59.2 s (zone 45–55 s): full 7-link chain requested by the user; trimmed to the 60 s cap.
-- 2.89 words/s: free Kokoro draft voice (Brian master pending credits).
-- Shot 7 6.7 s: merged shot (motor + turns) with a continuous camera, the picture changes inside it.
-- Loops: same two loop lines as ES, phrased in English ("And the last step nobody expects", "Now the weird part"); the detector only knows Spanish phrases.
-- Contact sheet: ffmpeg drawtext fails (Fontconfig) on this machine; frames checked with stills.mjs.
