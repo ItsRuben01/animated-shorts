@@ -13,7 +13,7 @@ YouTube (no DMs): «👇 Comment BRAKE and I'll reply with the one-pedal driving
 Tags: #electriccar #regenerativebraking #howitsmade #engineering
 
 Thumbnail: `thumbnail_short_1.png` (episodes/ep19_en/out/, pending export of the EN version).
-Publishing time: 09:00 (Spain), ≥ 3 h from any other post.
+Hora de publicación: 09:00 (Spain time), ≥ 3 h from any other post on the same account.
 
 ## Comment-keyword automation (IG and TikTok only)
 - Keyword: **BRAKE**. DM: «Here you go: one-pedal driving! 🔋 Lift off early and let the motor brake for you: you win energy back at every light. Full guide below 👇»

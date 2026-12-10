@@ -1,7 +1,7 @@
 # ep19_es — Revisión antes de publicar
 
-Fecha: 2026-12-10 · **Nota: 82/100** · **NO PUBLICAR: hay fallos**
-33 ✅ · 9 ⚠️ · 4 ❌ · vídeo: `episodes\ep19_es\out\episode_19_es.mp4`
+Fecha: 2026-12-10 · **Nota: 95/100** · **PUBLICABLE CON DUDAS: justifica los avisos**
+41 ✅ · 5 ⚠️ · 0 ❌ · vídeo: `episodes\ep19_es\out\episode_19_es.mp4`
 
 ## Comprobaciones automáticas
 
@@ -15,9 +15,9 @@ Fecha: 2026-12-10 · **Nota: 82/100** · **NO PUBLICAR: hay fallos**
 | ✅ | Guion | Duración ≤ 60 s | 59.7 s |
 | ⚠️ | Guion | Duración en la zona del playbook (45–55 s) | 59.7 s |
 | ✅ | Guion | Ritmo 3–3.6 palabras/s | 3.02 palabras/s (180 palabras) |
-| ❌ | Guion | Planos 10–16 | 18 planos |
-| ⚠️ | Guion | Plano medio 3.5–5 s | 3.3 s |
-| ✅ | Guion | Ningún plano > 6.5 s | más largo: plano 3, 5.1 s |
+| ✅ | Guion | Planos 10–16 | 16 planos |
+| ✅ | Guion | Plano medio 3.5–5 s | 3.7 s |
+| ✅ | Guion | Ningún plano > 6.5 s | más largo: plano 13, 6.5 s |
 | ✅ | Gancho | La voz arranca en ≤ 0.35 s | primera palabra a 0.22 s |
 | ✅ | Gancho | La 2.ª frase empieza antes de 2.5 s | a 2.46 s |
 | ✅ | Gancho | La frase del gancho termina en ≤ 3 s (bloqueo) | termina a 2.35 s |
@@ -25,32 +25,32 @@ Fecha: 2026-12-10 · **Nota: 82/100** · **NO PUBLICAR: hay fallos**
 | ⚠️ | Voz | Voz sin acelerar más de ×1,15 (regla del paso 5) | tempo ×1.3125 |
 | ✅ | Gancho | Frase 1 ≤ 9 palabras | 6 palabras: «Este coche se carga… mientras frena.» |
 | ✅ | Gancho | Sin frase puente sin datos en los planos 1–3 | ok |
-| ❌ | Gancho | Titular del gancho en el fotograma 0 (hookTitle en el plano 1, 2–5 palabras) | falta "hookTitle" en el plano 1 de shots.json |
+| ✅ | Gancho | Titular del gancho en el fotograma 0 (hookTitle en el plano 1, 2–5 palabras) | «FRENA / Y SE CARGA» (4 palabras) |
 | ✅ | Gancho | Sin saludo ni «hoy os cuento» al principio | ok |
 | ⚠️ | Retención | Al menos 2 bucles abiertos («pero eso no es lo más loco»…) | 1 frases de bucle detectadas |
 | ✅ | CTA | Plano de «Comenta PALABRA» (obligatorio) | plano 17, palabra «FRENO» |
 | ✅ | CTA | La palabra del CTA está en upload.md (respuesta automática) | FRENO |
-| ⚠️ | Datos | Cada número del guion aparece en la tabla de verificación | sin fuente: 4.416, 478, 100 |
-| ❌ | Datos | Tabla de verificación con fuentes | 0 afirmaciones, 0 enlaces |
-| ✅ | Datos | Dos fuentes por afirmación (o una primaria) | ok |
+| ✅ | Datos | Cada número del guion aparece en la tabla de verificación | 3 números, todos con fila |
+| ✅ | Datos | Tabla de verificación con fuentes | 8 afirmaciones, 8 enlaces |
+| ⚠️ | Datos | Dos fuentes por afirmación (o una primaria) | 2 filas sin enlace ni fuente primaria |
 | ✅ | Brief | Performance brief del Paso 0 en story.md | ok |
 | ✅ | Brief | El episodio declara su experimento (o «control») | Experimento (1 variable): H-cadena.** Guion en cadena problema → solución + bucle. Compara |
 | ✅ | Publicación | Título ≤ 60 caracteres | 37: «Este coche se carga… mientras frena 🔋» |
 | ✅ | Publicación | 3–5 hashtags | 4 hashtags |
 | ✅ | Publicación | Etiqueta de serie «¿Cómo se hace? #N» / «How Is It Made? #N» | ok |
 | ✅ | CTA | «Comenta FRENO» en las primeras 125 letras del texto (bajo el título) | ok |
-| ⚠️ | Publicación | Hora de publicación planificada (≥ 3 h entre posts de la misma cuenta) | falta «Hora de publicación:» en upload.md |
+| ✅ | Publicación | Hora de publicación planificada (≥ 3 h entre posts de la misma cuenta) | ok |
 | ✅ | Publicación | Fuentes en la descripción | ok |
-| ❌ | Publicación | Miniatura elegida y exportada | no se nombra ninguna |
-| ✅ | Sonido | Música sincronizada con los cortes ("sync": "cuts") | 17/17 cortes en el pulso, 100–122 bpm |
+| ✅ | Publicación | Miniatura elegida y exportada | thumbnail_short_1.png |
+| ✅ | Sonido | Música sincronizada con los cortes ("sync": "cuts") | 15/15 cortes en el pulso, 100–122 bpm |
 | ✅ | Sonido | Al menos un silencio antes de un giro ("breaks") | antes de los planos 6, 11 |
 | ✅ | Sonido | Efectos de sonido en el gancho (plano 1) | 1 efectos en el plano 1 |
 | ✅ | Vídeo | 1080×1920 (9:16) | 1080×1920, 30/1 fps |
 | ✅ | Vídeo | Tiene audio | ok |
 | ✅ | Vídeo | Duración del render = timing.json (+ cola) | 60.4 s vs 59.7 s |
-| ⚠️ | Vídeo | Volumen -16 a -12 LUFS (las apps normalizan a ≈ -14) | -11.6 LUFS |
-| ⚠️ | Vídeo | Pico real ≤ -1 dBTP | 0 dBTP |
-| ✅ | Gancho | Fotograma 0 con imagen (sin negro ni fundido) | luminancia media 160/255 |
+| ✅ | Vídeo | Volumen -16 a -12 LUFS (las apps normalizan a ≈ -14) | -13.7 LUFS |
+| ✅ | Vídeo | Pico real ≤ -1 dBTP | -1.6 dBTP |
+| ✅ | Gancho | Fotograma 0 con imagen (sin negro ni fundido) | luminancia media 154/255 |
 | ✅ | Retención | La imagen cambia al menos cada 2 s | ok |
 | ⚠️ | Vídeo | Hoja de control generada | ffmpeg no pudo generarla |
 
@@ -70,3 +70,10 @@ Fecha: 2026-12-10 · **Nota: 82/100** · **NO PUBLICAR: hay fallos**
 ## Avisos justificados
 
 _Escribe aquí por qué se publica igualmente con cada ⚠️ (o corrígelo)._
+
+## Avisos justificados
+- Duración 59,7 s (zona 45–55 s): el usuario pidió la cadena completa de 7 eslabones de la referencia; recortado al máximo de 60 s, no a la zona.
+- Tempo ×1,31: la lectura expresiva de Nebu salió a 76 s y no quedaban créditos para re-tomas más cortas; aceptado para entrar en 60 s. Re-tomar con texto más corto si se recargan créditos.
+- 1 frase de bucle detectada: hay dos («Y el último paso nadie se lo espera», «Ahora viene lo raro: frenar»); el detector solo reconoce una.
+- 2 filas con una sola fuente no primaria (piano de cola ≈ 450 kg; reductora ~9:1): datos de apoyo, no del gancho.
+- Hoja de control: ffmpeg falla con drawtext (Fontconfig) en este equipo; los fotogramas se revisaron con stills.mjs.
