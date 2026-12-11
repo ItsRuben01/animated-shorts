@@ -256,7 +256,7 @@ export const makeShots = (_lang: Lang): Record<number, React.FC<P>> => {
         <Stage look={closeLook} dur={dur} focusTarget={CYLINDER}
           cam={cam(motoCam(MOTO_C, 3.6, 0.9, 0.55), MOTO_C, 40, motoCam(CYLINDER, 0.9, 0.18, 0.25), CYLINDER)}>
           <Street sign={false} />
-          <MotoOnRoad rpm={16} see={(t) => 1 - 0.8 * ease(ramp(t, 1.0, 2.0))} lamp={1} />
+          <MotoOnRoad rpm={16} see={(t) => 1 - 0.62 * ease(ramp(t, 1.0, 2.0))} lamp={1} />
           <Friend pose={{ face: "happy", armR: "point", look: 0.8, talk: false }} />
         </Stage>
         <Tag text="pistón" x={0.5} y={0.4} appear={2.4} />
