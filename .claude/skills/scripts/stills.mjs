@@ -130,7 +130,9 @@ if (flag("sheet")) {
   const list = ok.map((j) => `-label "${j.id}${j.name.includes("_f") ? " · " + j.name.split("_f")[1].split(".")[0] : ""}" out/stills/${j.name}`).join(" ");
   const sheet = `out/stills/${prefix}sheet.jpg`;
   try {
-    execSync(`montage ${list} -tile ${at && at.length > 1 ? at.length * 3 : 6}x -geometry 270x480+3+3 -pointsize 22 -background "#222" -fill white ${sheet}`, { stdio: "inherit" });
+    // ImageMagick 7 on Windows only answers to `magick montage` (plain `montage` fails there); IM6 / Linux keep `montage`
+    const args = `${list} -tile ${at && at.length > 1 ? at.length * 3 : 6}x -geometry 270x480+3+3 -pointsize 22 -background "#222" -fill white ${sheet}`;
+    try { execSync(`magick montage ${args}`, { stdio: "inherit" }); } catch { execSync(`montage ${args}`, { stdio: "inherit" }); }
     console.log("contact sheet:", sheet);
   } catch {
     console.log("contact sheet skipped (ImageMagick `montage` not found)");
