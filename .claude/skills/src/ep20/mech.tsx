@@ -4,11 +4,11 @@
 //   cassette 11–32T, a chain made of links that wraps the chainring and the active cog, a rear derailleur
 //   (parallelogram + cage + two 11T jockey wheels) that follows the active cog, and the shift lever with its cable.
 // - WorkStand: the repair stand that holds the bike by the seat post with the wheels off the ground.
-// - Moto20: a naked motorcycle; the engine's side cover fades away to show the piston and the gearbox inside.
+// - (the motorbike lives in ./moto.tsx)
 // - GearboxCore: the motorcycle gearbox (4 pairs always meshed, a sliding dog collar + fork, a clutch pack, oil).
 import React, { useMemo } from "react";
 import * as THREE from "three";
-import { CBox, CCyl, Cel, Glow, GlowBulb } from "../engine/kit2";
+import { CBox } from "../engine/kit2";
 import { ContactShadow } from "../engine/kit";
 import type { V3 } from "../engine/Stage";
 import { useT } from "../ep6/sets";
@@ -328,77 +328,6 @@ export const Stand: React.FC<{ p: V3; w?: number }> = ({ p, w = 1.2 }) => <>
   <CBox s={[w, 0.5, 0.8]} p={[p[0], p[1] + 0.25, p[2]]} c="#c29462" k="wood" />
   {[-1, 1].map((sd) => <CBox key={sd} s={[0.24, 0.18, 0.6]} p={[p[0] + sd * (w / 2 - 0.22), p[1] + 0.59, p[2]]} c="#b08250" k="wood" />)}
 </>;
-
-// =====================================================================================================
-// Moto20 — naked motorcycle, front = +x, ground y = 0, ~2.1 m long
-// =====================================================================================================
-export const MOTO_ENGINE: V3 = [0.02, 0.42, 0];
-export const Moto20: React.FC<{
-  pos?: V3; spin?: number; engine?: number; cover?: number; gear?: number; collar?: number; color?: string; lamp?: number;
-}> = ({ pos = [0, 0, 0], spin = 0, engine = 0, cover = 1, gear = 1, collar, color = "#d6342c", lamp = 0 }) => {
-  const m = useMats();
-  const paint = useMemo(() => mat({ color, roughness: 0.25, metalness: 0.45 }), [color]);
-  const coverMat = useMemo(() => mat({ color: "#7d8693", roughness: 0.35, metalness: 0.75, transparent: true }), []);
-  coverMat.opacity = cover; coverMat.depthWrite = cover > 0.95; coverMat.visible = cover > 0.02;
-  const cylMat = useMemo(() => mat({ color: "#c9ced8", roughness: 0.2, metalness: 0.3, transparent: true, opacity: 0.25, depthWrite: false }), []);
-  cylMat.opacity = 0.15 + 0.75 * cover;
-  const R = 0.31, rear: V3 = [-0.72, R, 0], front: V3 = [0.74, R, 0];
-  const wheel = (p: V3, disc: boolean) => <group position={p}>
-    <mesh material={m.rubber} castShadow><torusGeometry args={[0.255, 0.055, 14, 48]} /></mesh>
-    <group rotation={[0, 0, spin]}>
-      <mesh material={m.black}><torusGeometry args={[0.205, 0.012, 8, 48]} /></mesh>
-      {Array.from({ length: 5 }).map((_, i) => { const a = (i / 5) * TAU; return <mesh key={i} material={m.black} position={[Math.cos(a) * 0.1, Math.sin(a) * 0.1, 0]} rotation={[0, 0, a - Math.PI / 2]}><boxGeometry args={[0.025, 0.2, 0.02]} /></mesh>; })}
-      {disc ? <mesh material={m.steel} position={[0, 0, 0.05]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.15, 0.15, 0.006, 32]} /></mesh> : null}
-      <mesh material={m.alloy} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.04, 0.04, 0.14, 16]} /></mesh>
-    </group>
-  </group>;
-  // piston engine inside the cylinder (tilted forward): crank r 0.03, rod 0.1
-  const crank = engine, cr = 0.03, rod = 0.1;
-  const pinY = cr * Math.cos(crank), pinX = cr * Math.sin(crank);
-  const py = pinY + Math.sqrt(rod * rod - pinX * pinX);
-  const E = MOTO_ENGINE;
-  return (
-    <group position={pos}>
-      {wheel(rear, false)}
-      {wheel(front, true)}
-      {/* fork, swingarm, frame spine */}
-      {[-1, 1].map((sd) => <group key={sd}>
-        <Tube a={[front[0], front[1], sd * 0.08]} b={[0.5, 0.95, sd * 0.08]} r={0.022} m={m.chrome} />
-        <Tube a={[rear[0], rear[1], sd * 0.07]} b={[-0.18, 0.4, sd * 0.07]} r={0.025} m={m.darkSteel} />
-      </group>)}
-      <Tube a={[0.5, 0.95, 0]} b={[-0.25, 0.72, 0]} r={0.03} m={m.darkSteel} />
-      <Tube a={[0.48, 0.9, 0]} b={[0.25, 0.32, 0]} r={0.025} m={m.darkSteel} />
-      {/* tank, seat, tail, headlight, bar */}
-      <mesh material={paint} position={[0.18, 0.86, 0]} scale={[1, 0.55, 0.62]} castShadow><sphereGeometry args={[0.24, 24, 16]} /></mesh>
-      <CBox s={[0.42, 0.07, 0.24]} p={[-0.28, 0.8, 0]} c="#1e2026" />
-      <CBox s={[0.26, 0.08, 0.16]} p={[-0.6, 0.84, 0]} r={[0, 0, 0.18]} c={color} k="gloss" />
-      <group position={[0.6, 0.92, 0]}>
-        <mesh material={m.black} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.08, 0.075, 0.07, 20]} /></mesh>
-        <mesh position={[0.036, 0, 0]} rotation={[0, Math.PI / 2, 0]}><circleGeometry args={[0.068, 24]} />{lamp > 0.05 ? <Glow c="#fff6c8" /> : <Cel c="#e8eaee" rough={0.1} />}</mesh>
-        {lamp > 0.2 ? <GlowBulb p={[0.15, 0, 0]} r={0.01} c="#fff2b0" intensity={6 * lamp} dist={4} halo={0.4 * lamp} /> : null}
-      </group>
-      <Tube a={[0.5, 1.02, -0.32]} b={[0.5, 1.02, 0.32]} r={0.014} m={m.chrome} />
-      <Tube a={[0.5, 0.95, 0]} b={[0.5, 1.02, 0]} r={0.018} m={m.chrome} />
-      {/* exhaust on the far side */}
-      <Tube a={[0.12, 0.3, -0.12]} b={[-0.55, 0.42, -0.16]} r={0.03} m={m.chrome} />
-      <mesh material={m.steel} position={[-0.66, 0.45, -0.16]} rotation={[0, 0, Math.PI / 2 - 0.2]}><cylinderGeometry args={[0.055, 0.05, 0.26, 18]} /></mesh>
-      {/* ENGINE: crankcase (gearbox inside), cylinder with the piston, fins; the near side cover fades out */}
-      <group position={E}>
-        <group position={[-0.05, -0.02, 0]} rotation={[0, Math.PI / 2, 0]} scale={0.1}>
-          <GearboxCore spin={engine * 0.4} active={gear} collar={collar} shell={0} />
-        </group>
-        <mesh material={coverMat} position={[0, 0, 0]}><boxGeometry args={[0.34, 0.26, 0.26]} /></mesh>
-        <group position={[0.12, 0.13, 0]} rotation={[0, 0, -0.3]}>
-          <mesh material={cylMat} position={[0, 0.12, 0]}><cylinderGeometry args={[0.05, 0.05, 0.2, 24, 1, true]} /></mesh>
-          {[0.05, 0.08, 0.11, 0.14, 0.17].map((y) => <mesh key={y} material={m.steel} position={[0, y, 0]}><boxGeometry args={[0.15, 0.008, 0.15]} /></mesh>)}
-          <mesh material={m.alloy} position={[0, 0.1 + py - 0.09, 0]}><cylinderGeometry args={[0.044, 0.044, 0.05, 24]} /></mesh>
-          <Tube a={[pinX, pinY - 0.09 + 0.1, 0]} b={[0, 0.1 + py - 0.09, 0]} r={0.008} m={m.steel} />
-        </group>
-      </group>
-      <ContactShadow pos={[0, 0.01, 0]} size={2.4} opacity={0.35} />
-    </group>
-  );
-};
 
 export { useT, num };
 export type { N };

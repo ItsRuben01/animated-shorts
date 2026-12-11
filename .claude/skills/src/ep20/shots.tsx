@@ -16,8 +16,9 @@ import { AssetGate } from "../ep19/assets";
 import { Street } from "../ep19/sets";
 import { friend, maker } from "./cast";
 import { cam, closeLook, ease, macroLook, punchZoom, ramp, streetLook, whipPan } from "./world";
-import { BIKE, Bike20, COLLAR_1, COLLAR_2, DERAILLEUR, GearboxCore, Moto20, MOTO_ENGINE, SHIFTER, Stand, WorkStand, bikeAt, ratio, useT, zCog } from "./mech";
+import { BIKE, Bike20, COLLAR_1, COLLAR_2, DERAILLEUR, GearboxCore, SHIFTER, Stand, WorkStand, bikeAt, ratio, useT, zCog } from "./mech";
 import { SeriesSign20 } from "./sets";
+import { Moto20, motoWorld } from "./moto";
 
 export type Lang = "es";
 type P = { dur: number };
@@ -30,13 +31,23 @@ const BIKE_AT: V3 = [0, PAVE + LIFT, 4.7];
 const w = (p: V3): V3 => [BIKE_AT[0] + p[0], BIKE_AT[1] + p[1], BIKE_AT[2] + p[2]];   // bike frame → world
 const REAR = w([BIKE.rear[0], BIKE.rear[1], zCog(4)]);
 const BB = w([BIKE.bb[0], BIKE.bb[1], zCog(4)]);
+// the motorbike is parked at the kerb at an angle (front turned 20° toward the camera), leaning on its side stand
 const MOTO_AT: V3 = [3.3, 0, 3.0];
-const ENGINE = (): V3 => [MOTO_AT[0] + MOTO_ENGINE[0], MOTO_AT[1] + MOTO_ENGINE[1], MOTO_AT[2] + 0.13];
+const MOTO_ROT = -0.35;
+const mw = (p: V3) => motoWorld(MOTO_AT, MOTO_ROT, p);
+const MOTO_C = mw([0, 0.55, 0]);
+const ENGINE = (): V3 => mw([0.06, 0.37, 0.12]);
+const CYLINDER = mw([0.27, 0.62, 0.06]);
+/** camera point beside a moto target: right side + a bit of front, `d` m away, `up` m higher */
+const motoCam = (target: V3, d: number, up: number, front = 0.3): V3 => {
+  const p = mw([front * d, 0, d]), o = mw([0, 0, 0]);
+  return [target[0] + (p[0] - o[0]), target[1] + up, target[2] + (p[2] - o[2])];
+};
 const BOX_AT: V3 = [-2.4, PAVE, 4.6];
 const BOX_S = 0.22;
 const BOX_C: V3 = [BOX_AT[0], BOX_AT[1] + 0.97, BOX_AT[2]];
 const MAKER_AT: V3 = [0.62, 0.16, 5.2];
-const FRIEND_AT: V3 = [4.5, 0.16, 4.35];
+const FRIEND_AT: V3 = [2.4, 0.16, 4.1];
 
 const Maker: React.FC<{ pos?: V3; h?: number; pose?: Pose }> = ({ pos = MAKER_AT, h = 1.75, pose = {} }) => (
   <Toon spec={maker} pos={pos} h={h} seed={20} pose={{ armL: "down", armR: "down", talk: true, ...pose }} />
@@ -57,9 +68,11 @@ const BikeOnStand: React.FC<{ activo: (t: number) => number; rpm?: number; glow?
 type N = number | ((t: number) => number);
 const pulse = (a: number, b: number) => (t: number) => Math.max(0, Math.min(1, (t - a) / 0.15)) * (1 - Math.max(0, Math.min(1, (t - b) / 0.3)));
 
-const MotoOnRoad: React.FC<{ rpm?: number; cover?: N; gear?: number; collar?: number; lamp?: number }> = ({ rpm = 14, cover = 1, gear = 1, collar, lamp = 0 }) => {
+/** the parked motorbike with its engine idling/revving: `rpm` = crank rad/s in the picture (slowed so it reads) */
+const MotoOnRoad: React.FC<{ rpm?: number; cover?: N; see?: N; lamp?: number }> = ({ rpm = 14, cover = 1, see = 1, lamp = 0 }) => {
   const t = useT();
-  return <Moto20 pos={MOTO_AT} engine={t * rpm} cover={typeof cover === "function" ? cover(t) : cover} gear={gear} collar={collar} lamp={lamp} />;
+  const v = (x: N) => (typeof x === "function" ? x(t) : x);
+  return <Moto20 pos={MOTO_AT} rotY={MOTO_ROT} engine={-t * rpm} cover={v(cover)} see={v(see)} lamp={lamp} />;
 };
 
 /** the gearbox on the wooden stand (inside view, like ep19's motor) */
@@ -137,12 +150,12 @@ export const makeShots = (_lang: Lang): Record<number, React.FC<P>> => {
         </Sequence>
         <Sequence from={cut} durationInFrames={Math.max(1, dur - cut)}>
           <Stage look={closeLook} dur={Math.max(1, dur - cut)} focusTarget={ENGINE()}
-            cam={whipPan(cam([MOTO_AT[0] + 0.9, 0.95, MOTO_AT[2] + 1.9], [MOTO_AT[0], 0.5, MOTO_AT[2]], 40, [MOTO_AT[0] + 0.45, 0.72, MOTO_AT[2] + 1.35], ENGINE()), 0, 1, 0.5)}>
+            cam={whipPan(cam(motoCam(MOTO_C, 3.6, 0.9, 0.5), MOTO_C, 40, motoCam(ENGINE(), 0.95, 0.22, 0.15), ENGINE()), 0, 1, 0.5)}>
             <Street sign={false} />
-            <MotoOnRoad rpm={16} cover={0.22} />
-            <Friend pose={{ face: "smirk", armL: "point", look: -0.8 }} />
+            <MotoOnRoad rpm={10} cover={(t) => 1 - 0.85 * ease(ramp(t, 0.6, 1.6))} />
+            <Friend pose={{ face: "smirk", armR: "point", look: 0.8 }} />
           </Stage>
-          <Tag text="caja de cambios" x={0.5} y={0.47} appear={0.5} />
+          <Tag text="caja de cambios" x={0.5} y={0.4} appear={2.4} />
         </Sequence>
       </>;
     },
@@ -240,13 +253,13 @@ export const makeShots = (_lang: Lang): Record<number, React.FC<P>> => {
     10: ({ dur }) => {
       const d = S(dur);
       return <>
-        <Stage look={closeLook} dur={dur} focusTarget={ENGINE()}
-          cam={cam([MOTO_AT[0] + 1.9, 1.2, MOTO_AT[2] + 3.4], [MOTO_AT[0] + 0.1, 0.62, MOTO_AT[2]], 40, [MOTO_AT[0] + 1.0, 0.95, MOTO_AT[2] + 2.0], ENGINE())}>
+        <Stage look={closeLook} dur={dur} focusTarget={CYLINDER}
+          cam={cam(motoCam(MOTO_C, 3.6, 0.9, 0.55), MOTO_C, 40, motoCam(CYLINDER, 0.9, 0.18, 0.25), CYLINDER)}>
           <Street sign={false} />
-          <MotoOnRoad rpm={22} cover={0.35} lamp={1} />
-          <Friend pose={{ face: "happy", armL: "hold", look: -0.6, talk: false }} />
+          <MotoOnRoad rpm={16} see={(t) => 1 - 0.8 * ease(ramp(t, 1.0, 2.0))} lamp={1} />
+          <Friend pose={{ face: "happy", armR: "point", look: 0.8, talk: false }} />
         </Stage>
-        <Tag text="pistón" x={0.6} y={0.44} appear={0.6} />
+        <Tag text="pistón" x={0.5} y={0.4} appear={2.4} />
         <InfoPill icon="bolt" label="motor (rpm)" value={tween(900, 6000, 0.4, d * 0.65, esInt)} bar={(t) => 0.15 + 0.45 * ramp(t, 0.4, d * 0.65)} appear={0.25} y={0.8} w={0.5} />
       </>;
     },
@@ -290,14 +303,12 @@ export const makeShots = (_lang: Lang): Record<number, React.FC<P>> => {
     </Stage>,
 
     // 14 CLOSE — on the motorbike it all happens inside: the cover closes, the camera pulls back over both; series sign #20
-    14: ({ dur }) => <Stage look={streetLook} dur={dur} focusTarget={[MOTO_AT[0], 0.6, MOTO_AT[2]]}
-      cam={cam([MOTO_AT[0] + 0.9, 0.95, MOTO_AT[2] + 1.9], ENGINE(), 40, [2.4, 1.7, 9.6], [1.7, 0.75, 3.8])}>
+    14: ({ dur }) => <Stage look={streetLook} dur={dur} focusTarget={MOTO_C}
+      cam={cam(motoCam(ENGINE(), 0.95, 0.22, 0.15), ENGINE(), 40, [4.0, 1.65, 7.6], [3.15, 0.62, 3.55])}>
       <Street sign={false} />
-      <MotoOnRoad rpm={12} cover={(t) => 0.25 + 0.75 * ease(ramp(t, 0.2, 1.1))} lamp={1} />
-      <BikeOnStand activo={fixed(4)} />
-      <Friend pose={{ face: "smirk", armL: "hips", look: -0.4 }} />
-      <Maker pose={{ face: "happy", armL: "wave" }} />
-      <SeriesSign20 pos={[1.75, 0.16, 5.4]} />
+      <MotoOnRoad rpm={10} cover={(t) => 0.15 + 0.85 * ease(ramp(t, 0.15, 1.0))} lamp={1} />
+      <Friend pose={{ face: "smirk", armL: "hips", look: 0.5 }} />
+      <SeriesSign20 pos={[1.95, 0.16, 4.75]} s={0.7} />
     </Stage>,
   };
 };
