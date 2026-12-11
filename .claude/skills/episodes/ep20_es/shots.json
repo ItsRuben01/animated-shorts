@@ -1,0 +1,16 @@
+[
+  {"id": 1, "hookTitle": {"top": "TU BICI HACE", "accent": "LO IMPOSIBLE"}, "piece": 1, "voice": "Nebu", "emotion": "intrigued", "text": "Lo que hace tu bici al cambiar de marcha parece imposible, y al final entenderás por qué.", "red": ["imposible,", "entenderás"]},
+  {"id": 2, "piece": 2, "voice": "Nebu", "emotion": "amazed", "text": "Una cadena girando a toda velocidad salta de piñón en menos de 1 segundo, mientras una moto lo consigue sin mover ni un engranaje de sitio.", "say": "Una cadena girando a toda velocidad salta de piñón en menos de un segundo, mientras una moto lo consigue sin mover ni un engranaje de sitio.", "red": ["salta", "segundo,", "moto", "engranaje"]},
+  {"id": 3, "piece": 4, "voice": "Nebu", "emotion": "curious", "text": "¿Cuál es el secreto?", "red": ["secreto?"]},
+  {"id": 4, "piece": 3, "voice": "Nebu", "emotion": "playful", "text": "Está en tus piernas.", "red": ["piernas."]},
+  {"id": 5, "piece": 3, "voice": "Nebu", "emotion": "analytical", "text": "Solo empujan bien a unas 90 pedaladas por minuto.", "say": "Solo empujan bien a unas noventa pedaladas por minuto.", "red": ["90"]},
+  {"id": 6, "piece": 3, "voice": "Nebu", "emotion": "analytical", "text": "Los cambios existen para mantener ese ritmo, subas una cuesta o vayas lanzado.", "red": ["ritmo,", "cuesta", "lanzado."]},
+  {"id": 7, "piece": 5, "voice": "Nebu", "emotion": "curious", "text": "Cuando tocas la maneta, el desviador empuja la cadena hacia un lado y la obliga a saltar.", "red": ["maneta,", "desviador", "saltar."]},
+  {"id": 8, "piece": 5, "voice": "Nebu", "emotion": "dramatic", "text": "Piñón grande atrás: menos velocidad, pero más fuerza.", "red": ["grande", "fuerza."]},
+  {"id": 9, "piece": 5, "voice": "Nebu", "emotion": "playful", "text": "Piñón pequeño: vas más rápido, pero cuesta más.", "red": ["pequeño:", "rápido,"]},
+  {"id": 10, "piece": 6, "voice": "Nebu", "emotion": "amazed", "text": "En la moto, el motor hace de piernas y también tiene su ritmo ideal.", "red": ["moto,", "motor", "ideal."]},
+  {"id": 11, "piece": 7, "voice": "Nebu", "emotion": "dramatic", "text": "Pero sus engranajes van escondidos en una caja, bañados en aceite y siempre unidos.", "red": ["caja,", "aceite", "unidos."]},
+  {"id": 12, "piece": 7, "voice": "Nebu", "emotion": "curious", "text": "Al cambiar, unas piezas eligen qué pareja trabaja, y el embrague corta la fuerza un instante.", "red": ["pareja", "embrague"]},
+  {"id": 13, "piece": 8, "voice": "Nebu", "emotion": "warm", "text": "En la bici, todo pasa a la vista.", "red": ["vista."]},
+  {"id": 14, "piece": 8, "voice": "Nebu", "emotion": "warm", "text": "En la moto, todo pasa por dentro.", "red": ["dentro."]}
+]

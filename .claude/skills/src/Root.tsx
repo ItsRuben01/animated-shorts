@@ -15,6 +15,7 @@ import { Ep13EN, Ep13ES, Ep13ShotEN, Ep13ShotES, totalFrames as ep13Frames } fro
 import { Ep14EN, Ep14ES, Ep14ShotEN, Ep14ShotES, totalFrames as ep14Frames } from "./ep14/Episode";
 import { Ep17EN, Ep17ES, Ep17ShotEN, Ep17ShotES, totalFrames as ep17Frames } from "./ep17/Episode";
 import { Ep19EN, Ep19ES, Ep19ShotEN, Ep19ShotES, totalFrames as ep19Frames } from "./ep19/Episode";
+import { Ep20ES, Ep20ShotES, totalFrames as ep20Frames } from "./ep20/Episode";
 import { Ep15EN, Ep15ES, Ep15ShotEN, Ep15ShotES, totalFrames as ep15Frames } from "./ep15/Episode";
 import { Ep7LongES, Ep7LongShotES, totalFrames as ep7LongFrames } from "./ep7long/Episode";
 import { Ep16LongES, Ep16LongEN, Ep16ShotES, Ep16ShotEN, Ep16VShotES, Ep16ShortES, Ep16ShortEN, shortFrames as ep16ShortFrames, totalFrames as ep16Frames } from "./ep16/Episode";
@@ -113,6 +114,9 @@ export const Root: React.FC = () => (
     <Composition id="Ep19Shot-ES" component={Ep19ShotES} width={1080} height={1920} fps={30} durationInFrames={300} defaultProps={{ id: 1 }} />
     <Composition id="Ep19Short-EN" component={Ep19EN} width={1080} height={1920} fps={30} durationInFrames={ep19Frames(30, "en")} defaultProps={{ captions: true, music: true }} />
     <Composition id="Ep19Shot-EN" component={Ep19ShotEN} width={1080} height={1920} fps={30} durationInFrames={300} defaultProps={{ id: 1 }} />
+    {/* ep20 — los cambios de la bici vs. las marchas de la moto (Short ES, voz Nebu del usuario, estilo ep19) */}
+    <Composition id="Ep20Short-ES" component={Ep20ES} width={1080} height={1920} fps={30} durationInFrames={ep20Frames(30)} defaultProps={{ captions: true, music: true }} />
+    <Composition id="Ep20Shot-ES" component={Ep20ShotES} width={1080} height={1920} fps={30} durationInFrames={300} defaultProps={{ id: 1 }} />
     {/* ep15 — crema inyectada en el bollo (Short bilingüe, flujo de retención de 8 piezas) */}
     <Composition id="Ep15Short-ES" component={Ep15ES} width={1080} height={1920} fps={30} durationInFrames={ep15Frames(30, "es")} defaultProps={{ captions: true, music: true }} />
     <Composition id="Ep15Short-EN" component={Ep15EN} width={1080} height={1920} fps={30} durationInFrames={ep15Frames(30, "en")} defaultProps={{ captions: true, music: true }} />
